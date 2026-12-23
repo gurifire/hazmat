@@ -14,7 +14,7 @@ function readLawData(d){
  const values=d.values.map(x=>{const b=LAW_BASE.values[x.key];if(!b||!validDate(x.from)||!Number.isInteger(x.v)||x.v<1||x.v/b.v>20||x.v/b.v<.05)throw Error('법령 값 범위 오류');return {key:x.key,from:x.from,v:x.v}}).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
  const changes=d.changes.map(x=>{if(!LAW[x.law]||!PART_RE.test(x.part)||!validDate(x.ef)||!['auto','hold','wording','notice'].includes(x.kind))throw Error('개정 내역 형식 오류');return {id:x.law+'|'+x.part+'|'+x.ef,law:x.law,part:x.part,title:str(x.title,80),ef:x.ef,no:str(x.no,60),kind:x.kind,keys:Array.isArray(x.keys)?x.keys.filter(k=>LAW_BASE.values[k]):[]}}).sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:0);
  const versions={};for(const k of Object.keys(LAW))if(Array.isArray(d.versions?.[k]))versions[k]=d.versions[k].filter(validDate).slice(0,50);
- return {schema:1,checkedAt:d.checkedAt,versions,values,changes};
+ return {schema:1,checkedAt:d.checkedAt,app:/^\d{1,3}(\.\d{1,3}){1,2}$/.test(d.app||'')?d.app:'',versions,values,changes};
 }
 function val(key,date){let v=LAW_BASE.values[key].v;const d=validDate(date)?date:TODAY();for(const x of LAW_DATA.values)if(x.key===key&&x.from<=d)v=x.v;return v}
 const lawDate=c=>validDate(c?.basis)?c.basis:TODAY();
@@ -38,9 +38,12 @@ const seenChanges=()=>{const v=prefs().seen;return Array.isArray(v)?v:[]};
 const newChanges=()=>{const s=seenChanges();return LAW_DATA.changes.filter(x=>x.ef>=dayAdd(TODAY(),-MARK_DAYS)&&!s.includes(x.id+'|'+x.kind))};
 function markSeen(){setPref('seen',LAW_DATA.changes.map(x=>x.id+'|'+x.kind).slice(-1000))}
 function changeRow(x){const n=daysBetween(TODAY(),x.ef);return '<li><strong>'+esc(LAW[x.law].name+' '+x.part)+(x.title?' ('+esc(x.title)+')':'')+'</strong> <span class="lawday">'+kday(x.ef)+' '+(n>0?'시행 예정 · '+n+'일 남음':'시행')+'</span><br>'+badge(...KIND[x.kind])+' '+esc(changeSummary(x))+' '+directLink('원문',lawLink(x.law,x.part))+'</li>'}
+// 내려받은 파일을 쓰는 PC에 새 앱이 나왔음을 알린다(웹·설치 앱은 항상 최신).
+const verNum=v=>String(v).split('.').reduce((a,x)=>a*1000+Number(x),0);
+function appNews(){return !location.protocol.startsWith('http')&&LAW_DATA.app&&verNum(LAW_DATA.app)>verNum(APP_VERSION)?'<section class="notice warn appnews"><strong>새 버전 V'+esc(LAW_DATA.app)+'이 있습니다</strong> (지금 V'+APP_VERSION+'). 백업한 뒤 새 파일을 받아 쓰세요. <a class="btn small" target="_blank" rel="noopener noreferrer" href="'+LAW_REMOTE.replace('hazmat-law.json','')+'">새 파일 받으러 가기 ↗</a></section>':''}
 function lawAlert(){
  const a=newChanges(),old=lawStale();
- return (a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+button('확인했음','law-seen','small primary')+'</div></section>':'')+(old?note(old,'warn'):'');
+ return appNews()+(a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+button('확인했음','law-seen','small primary')+'</div></section>':'')+(old?note(old,'warn'):'');
 }
 const LAW_STALE=10;
 function lawStale(){const c=LAW_DATA.checkedAt;if(!c)return '법령 자동 점검 자료를 아직 받지 못했습니다. 앱 기준일('+kday(LAW_BASE.dates.E)+' 시행령) 이후 개정은 원문에서 확인하세요.';const n=daysBetween(c,TODAY());return n>LAW_STALE?'법령 자동 점검 자료가 '+n+'일 지났습니다('+kday(c)+'). 인터넷에 연결해 다시 열거나 원문을 확인하세요.':''}

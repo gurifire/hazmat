@@ -1,0 +1,48 @@
+/* 홈 화면 설치 · QR 공유 · PC용 파일. 웹으로 열었을 때만 설치 기능을 켠다. */
+const APP_URL='{{URL}}',WEB=location.protocol==='https:'||location.protocol==='http:';
+const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(UA);
+const IN_APP=/KAKAOTALK|NAVER\(|DaumApps|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(UA);
+const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvent=null,installWaited=false;
+if(WEB){
+ const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l);
+ document.querySelector('link[rel=apple-touch-icon]').href='icons/icon-180.png';
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+const steps=a=>'<ol class="steps-list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+function installGuide(){
+ if(installed())return '<p>이미 앱으로 실행 중입니다.</p>';
+ if(!WEB)return '<p>휴대폰으로 아래 QR을 찍으면 설치할 수 있습니다.</p>';
+ if(installEvent)return '<p>누르면 홈 화면에 아이콘이 생깁니다.</p><button type="button" class="btn primary wide-btn" data-install="prompt">홈 화면에 설치</button>';
+ if(IN_APP&&ANDROID)return '<p>지금 화면에서는 설치할 수 없습니다. Chrome에서 열면 바로 설치됩니다.</p><a class="btn primary wide-btn" href="intent://'+APP_URL.replace('https://','')+'?install=1#Intent;scheme=https;package=com.android.chrome;end">Chrome에서 열기</a>';
+ if(IN_APP&&IOS)return '<p>지금 화면에서는 설치할 수 없습니다.</p>'+steps(['화면의 메뉴(⋯ 또는 공유)를 누릅니다.','<b>Safari로 열기</b>를 누릅니다.','다시 설치 안내가 나옵니다.']);
+ if(IOS)return '<p>아이폰은 아래 순서로 설치합니다.</p>'+steps(['Safari의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다. 안 보이면 ⋯ 안에 있습니다.','<b>홈 화면에 추가</b>를 누릅니다.','오른쪽 위 <b>추가</b>를 누릅니다.']);
+ if(!installWaited)return '<p>설치를 준비하고 있습니다…</p>';
+ return '<p>이미 설치했다면 홈 화면의 아이콘으로 여세요. 설치 버튼이 나오지 않으면 직접 추가할 수 있습니다.</p>'+steps(['브라우저 메뉴(⋮ 또는 ≡)를 누릅니다.','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.']);
+}
+const QR='{{QR}}';
+let dialogMode='';
+function drawDialog(){
+ if(!dialogMode)return;
+ const share=dialogMode==='share';
+ $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
+  '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
+  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="index.html" download="{{FILE}}">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
+  '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 위쪽 <b>복원</b>으로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>'):'');
+}
+function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}
+$('#installDialog').addEventListener('close',()=>{dialogMode=''});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-install]');if(!b)return;const a=b.dataset.install;
+ if(a==='open'||a==='share')openDialog(a);
+ else if(a==='close')$('#installDialog').close();
+ else if(a==='later'){setPref('installLater',true);render()}
+ else if(a==='prompt'&&installEvent){const ev=installEvent;installEvent=null;ev.prompt();const r=await ev.userChoice;installWaited=true;if(r.outcome==='accepted')$('#installDialog').close();drawDialog();render()}
+});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;drawDialog();if(state.view==='home'&&!dialogMode)render()});
+window.addEventListener('appinstalled',()=>{installEvent=null;setPref('installLater',true);if($('#installDialog').open)$('#installDialog').close();render();toast('설치했습니다. 홈 화면의 아이콘으로 여세요.')});
+// 홈 화면 상단 안내: 휴대폰 웹에서만, 한 번 닫으면 다시 띄우지 않는다.
+const homeBase=home;
+home=function(){homeBase();if(WEB&&(IOS||ANDROID)&&!installed()&&!prefs().installLater)main.insertAdjacentHTML('afterbegin','<section class="notice installbar"><span>홈 화면에 설치하면 앱처럼 바로 열 수 있습니다.</span><div class="row"><button type="button" class="btn small primary" data-install="open">설치</button><button type="button" class="btn small" data-install="later">닫기</button></div></section>')};
+if(WEB&&new URLSearchParams(location.search).has('install')){history.replaceState(null,'',location.pathname);if(!installed())openDialog('open')}
+render();

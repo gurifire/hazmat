@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 135,
-  "total": 135,
+  "passed": 153,
+  "total": 153,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -269,6 +269,78 @@
     },
     {
       "name": "폰360 개정 알림: 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "name": "QR 주소로 열면 설치 안내가 바로 열림",
+      "pass": true
+    },
+    {
+      "name": "Chrome 설치 조건 충족(매니페스트·아이콘·서비스워커)",
+      "pass": true
+    },
+    {
+      "name": "매니페스트 오류 없음",
+      "pass": true
+    },
+    {
+      "name": "안드로이드: 설치 버튼 한 번으로 설치 창 호출",
+      "pass": true
+    },
+    {
+      "name": "설치 완료 후 안내 배너 사라짐",
+      "pass": true
+    },
+    {
+      "name": "오프라인에서도 앱이 열리고 법령 자료 유지",
+      "pass": true
+    },
+    {
+      "name": "설치 창이 안 나오는 브라우저: 직접 추가 방법 안내",
+      "pass": true
+    },
+    {
+      "name": "카카오톡(안드로이드): Chrome으로 열기",
+      "pass": true
+    },
+    {
+      "name": "아이폰: 공유→홈 화면에 추가 안내",
+      "pass": true
+    },
+    {
+      "name": "카카오톡(아이폰): Safari로 열기 안내",
+      "pass": true
+    },
+    {
+      "name": "일반 접속: 창 대신 상단 설치 배너, 닫으면 유지",
+      "pass": true
+    },
+    {
+      "name": "설치·공유 창: QR·PC 파일·법령 자료, 넘침 없음",
+      "pass": true
+    },
+    {
+      "name": "화면 속 QR 인식",
+      "pass": true
+    },
+    {
+      "name": "PC용 파일 받기: 파일명·내용",
+      "pass": true
+    },
+    {
+      "name": "PC 파일: 개정 알림·시행일 판정 자동 반영",
+      "pass": true
+    },
+    {
+      "name": "PC 파일: 새 앱 버전 안내",
+      "pass": true
+    },
+    {
+      "name": "PC 파일: 설치 배너·매니페스트 없음",
+      "pass": true
+    },
+    {
+      "name": "인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지",
       "pass": true
     },
     {

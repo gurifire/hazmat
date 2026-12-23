@@ -208,3 +208,15 @@ body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;te
 .lawday{color:var(--muted);white-space:nowrap}
 .navcount{display:inline-block;min-width:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:var(--paper);font-size:12px;line-height:20px;text-align:center}
 @media print{.lawmark{min-height:0;border:1px solid #555;color:#111!important}}
+
+/* V2.0 — 설치·공유 */
+#installDialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+#installDialog::backdrop{background:#000a}
+#installDialog h2{padding-right:80px;margin-bottom:12px}#installDialog h3{margin:24px 0 6px;padding-top:18px;border-top:1px solid var(--line)}
+.dialog-close{position:absolute;top:16px;right:16px}.wide-btn{width:100%;margin-top:14px;min-height:56px!important;font-size:16px!important}
+.steps-list{margin:10px 0 0;padding-left:24px;font-size:16px;line-height:1.75}.steps-list li{margin:8px 0}
+.qr{width:216px;margin:14px auto 8px;padding:12px;background:#fff;border-radius:10px}.qr svg{display:block;width:100%;height:auto}.qr-url{text-align:center;font-size:14px;overflow-wrap:anywhere}
+.installbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}.appnews .btn{margin-left:8px}
+footer .btn{margin-top:10px}
+.top{padding-top:max(12px,env(safe-area-inset-top))!important}
+@media print{#installDialog{display:none}}

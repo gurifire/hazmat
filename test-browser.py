@@ -4,8 +4,11 @@ from pathlib import Path
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
-url=next(root.glob('*_V1.9.html')).as_uri();shots=Path(sys.argv[1]) if len(sys.argv)>1 else None
+url=next(root.glob('위험물*_V*.html')).as_uri();shots=Path(sys.argv[1]) if len(sys.argv)>1 else None
 res=[]
+def dlw(g):
+    with g.expect_download() as d:g.click('#installBody a[download$=".html"]')
+    return d.value
 def test(name,fn):
     try:v=fn();ok=v is None or bool(v);err='' if ok else repr(v)
     except Exception as e:ok,err=False,str(e).split('\n')[0]+repr(e)[:160]
@@ -75,7 +78,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V1.9' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V2.0' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -98,7 +101,7 @@ with sync_playwright() as p:
     test('저장 불가 환경 안내',lambda:'저장 안 됨' in g.inner_text('#storeStatus'));J("state.dirty=false");c.close()
     # 법령 개정 (가상 자료, 실제 개정 아님) — 웹 배포 상황 재현
     import http.server,threading,functools,tempfile,shutil,datetime as dt
-    srv=Path(tempfile.mkdtemp());shutil.copy(next(root.glob('*_V1.9.html')),srv/'index.html')
+    srv=Path(tempfile.mkdtemp());shutil.copy(next(root.glob('위험물*_V*.html')),srv/'index.html')
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self,*a):pass
     hs=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=str(srv)));threading.Thread(target=hs.serve_forever,daemon=True).start()
@@ -155,6 +158,43 @@ with sync_playwright() as p:
     test('폰360 개정 알림: 가로 넘침 없음',lambda:g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
+    # 설치(PWA)·QR·오프라인
+    for f in ('index.html','sw.js','app.webmanifest'):shutil.copy(root/f,srv/f)
+    shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
+    base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+    def phone(ua,q='?install=1'):
+        c=b.new_context(viewport={'width':360,'height':780},device_scale_factor=1.5,user_agent=ua,has_touch=True,is_mobile=True);g=c.new_page();g.set_default_timeout(4000);g.on('pageerror',lambda e:errs.append(str(e)));g.on('console',lambda m:errs.append(m.text) if m.type=='error' else None);g.goto(base+q);g.wait_for_timeout(500);return c,g
+    c,g=phone(AND);B=lambda:g.inner_text('#installBody');cdp=c.new_cdp_session(g)
+    test('QR 주소로 열면 설치 안내가 바로 열림',lambda:g.evaluate("$('#installDialog').open") and '홈 화면에 설치' in B() and '?' not in g.url)
+    test('Chrome 설치 조건 충족(매니페스트·아이콘·서비스워커)',lambda:(lambda e:not [x for x in e if x['errorId'] not in ('in-incognito',)] or e)(cdp.send('Page.getInstallabilityErrors')['installabilityErrors']))
+    test('매니페스트 오류 없음',lambda:(lambda m:not m['errors'] and 'standalone' in m['data'])(cdp.send('Page.getAppManifest')))
+    g.evaluate("(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.P=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)})()")
+    if shots:g.screenshot(path=str(shots/'install_android.png'))
+    test('안드로이드: 설치 버튼 한 번으로 설치 창 호출',lambda:(g.click('[data-install=prompt]'),g.wait_for_timeout(200),g.evaluate("window.P===1&&!$('#installDialog').open"))[-1])
+    test('설치 완료 후 안내 배너 사라짐',lambda:(g.evaluate("dispatchEvent(new Event('appinstalled'))"),g.wait_for_timeout(100),g.locator('.installbar').count()==0)[-1])
+    test('오프라인에서도 앱이 열리고 법령 자료 유지',lambda:(g.evaluate("navigator.serviceWorker.ready.then(()=>1)"),g.reload(),g.wait_for_timeout(500),c.set_offline(True),g.reload(),g.wait_for_timeout(500),g.locator('#nav button').count()==7 and g.evaluate("LAW_DATA.checkedAt")==today.isoformat())[-1])
+    c.close();errs[:]=[e for e in errs if 'ERR_INTERNET_DISCONNECTED' not in e]
+    c,g=phone(AND);test('설치 창이 안 나오는 브라우저: 직접 추가 방법 안내',lambda:(g.wait_for_timeout(3200),'홈 화면에 추가' in g.inner_text('#installBody'))[-1]);c.close()
+    c,g=phone(AND+' KAKAOTALK 25.1.0');test('카카오톡(안드로이드): Chrome으로 열기',lambda:g.get_attribute('#installBody a','href').startswith('intent://gurifire.github.io/hazmat/?install=1#Intent;'));c.close()
+    c,g=phone(IPH);test('아이폰: 공유→홈 화면에 추가 안내',lambda:'공유 버튼' in g.inner_text('#installBody') and '홈 화면에 추가' in g.inner_text('#installBody'))
+    if shots:g.screenshot(path=str(shots/'install_ios.png'))
+    c.close();c,g=phone(IPH+' KAKAOTALK 25.1.0');test('카카오톡(아이폰): Safari로 열기 안내',lambda:'Safari로 열기' in g.inner_text('#installBody'));c.close()
+    c,g=phone(AND,'')
+    test('일반 접속: 창 대신 상단 설치 배너, 닫으면 유지',lambda:(not g.evaluate("$('#installDialog').open") and g.locator('.installbar').count()==1 and (g.click('[data-install=later]'),g.reload(),g.wait_for_timeout(300),g.locator('.installbar').count()==0)[-1]))
+    test('설치·공유 창: QR·PC 파일·법령 자료, 넘침 없음',lambda:(g.click('footer [data-install=share]'),g.wait_for_timeout(200),g.locator('.qr svg path').count()==1 and g.locator('#installBody a[download]').count()==2 and g.evaluate("$('#installDialog').scrollWidth<=$('#installDialog').clientWidth"))[-1])
+    if shots:
+        g.evaluate("$('#installDialog').scrollTo(0,260)");g.screenshot(path=str(shots/'share.png'))
+        import cv2;im=cv2.imread(str(shots/'share.png'));test('화면 속 QR 인식',lambda:cv2.QRCodeDetector().detectAndDecode(im)[0]=='https://gurifire.github.io/hazmat/?install=1')
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V2.0.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    c.close()
+    # PC에서 파일로 직접 열기
+    good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
+    c=b.new_context();g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());g.route('https://gurifire.github.io/**',lambda r:r.fulfill(status=200,headers={'access-control-allow-origin':'*'},content_type='application/json',body=json.dumps(good)));g.goto(url);g.wait_for_timeout(500)
+    test('PC 파일: 개정 알림·시행일 판정 자동 반영',lambda:'법령 개정 알림 1건' in g.inner_text('main') and g.evaluate("d=>[val('prevent.3',d),val('prevent.3',dayAdd(d,-1))].join()",D(30))=='4000,200')
+    test('PC 파일: 새 앱 버전 안내',lambda:'새 버전 V9.1' in g.inner_text('main'))
+    test('PC 파일: 설치 배너·매니페스트 없음',lambda:g.locator('.installbar').count()==0 and g.locator('link[rel=manifest]').count()==0);c.close()
+    c=b.new_context();g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());g.route('https://gurifire.github.io/**',lambda r:r.abort());g.goto(url);g.wait_for_timeout(300);g.evaluate("newCase('closure')")
+    test('인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지',lambda:(g.set_input_files('#import',{'name':'법령자료.json','mimeType':'application/json','buffer':json.dumps(good).encode()}),g.wait_for_timeout(300),g.reload(),g.wait_for_timeout(300),g.evaluate("d=>val('prevent.3',d)==4000&&state.cases.length==1",D(30)))[-1]);c.close()
     # 화면
     for lab,w,h in (('폰360',360,780),('태블릿768',768,1024),('PC1440',1440,900)):
         c,g=page(w,h,device_scale_factor=1.5 if w<800 else 1);J=g.evaluate

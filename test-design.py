@@ -1,7 +1,7 @@
 from pathlib import Path
 import re,base64,hashlib,json
 p=Path(__file__).parent
-s=(p/'위험물_검토도우미_V1.9.html').read_text()
+s=(p/'index.html').read_text()
 r=[]
 def test(n,b):r.append({'name':n,'pass':bool(b)})
 scripts=re.findall(r'<script>(.*?)</script>',s,re.S)

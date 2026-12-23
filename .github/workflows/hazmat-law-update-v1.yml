@@ -25,12 +25,15 @@ jobs:
           LAW_API_OC: ${{ secrets.LAW_API_OC }}
           NOTICE: ${{ runner.temp }}/hazmat-notice.md
         run: python3 law_update.py
+      - name: Rebuild app with latest law data
+        run: |
+          if [ -n "$(git status --porcelain hazmat-law.json)" ]; then python3 build.py; fi
       - name: Save
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          for f in hazmat-law.json law-status.json law_snapshots; do if [ -e "$f" ]; then git add -A -- "$f"; fi; done
+          for f in hazmat-law.json law-status.json law_snapshots index.html 위험물*_V*.html; do if [ -e "$f" ]; then git add -A -- "$f"; fi; done
           if git diff --cached --quiet; then echo 'No change.'; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
