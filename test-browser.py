@@ -81,7 +81,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V2.1' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V2.2' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -175,7 +175,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'install_android.png'))
     test('안드로이드: 설치 버튼 한 번으로 설치 창 호출',lambda:(g.click('[data-install=prompt]'),g.wait_for_timeout(200),g.evaluate("window.P===1&&!$('#installDialog').open"))[-1])
     test('설치 완료 후 안내 배너 사라짐',lambda:(g.evaluate("dispatchEvent(new Event('appinstalled'))"),g.wait_for_timeout(100),g.locator('.installbar').count()==0)[-1])
-    test('오프라인에서도 앱이 열리고 법령 자료 유지',lambda:(g.evaluate("navigator.serviceWorker.ready.then(()=>1)"),g.reload(),g.wait_for_timeout(500),c.set_offline(True),g.reload(),g.wait_for_timeout(500),g.locator('#nav button').count()==7 and g.evaluate("LAW_DATA.checkedAt")==today.isoformat())[-1])
+    test('오프라인에서도 앱이 열리고 법령 자료 유지',lambda:(g.evaluate("navigator.serviceWorker.ready.then(()=>1)"),g.reload(),g.wait_for_timeout(500),c.set_offline(True),g.reload(),g.wait_for_timeout(500),g.locator('#nav button').count()==8 and g.evaluate("LAW_DATA.checkedAt")==today.isoformat())[-1])
     c.close();errs[:]=[e for e in errs if 'ERR_INTERNET_DISCONNECTED' not in e]
     c,g=phone(AND);test('설치 창이 안 나오는 브라우저: 직접 추가 방법 안내',lambda:(g.wait_for_timeout(3200),'홈 화면에 추가' in g.inner_text('#installBody'))[-1]);c.close()
     c,g=phone(AND+' KAKAOTALK 25.1.0');test('카카오톡(안드로이드): Chrome으로 열기',lambda:g.get_attribute('#installBody a','href').startswith('intent://gurifire.github.io/hazmat/?install=1#Intent;'));c.close()
@@ -191,15 +191,24 @@ with sync_playwright() as p:
     def contrast(mode):
         c2,h=page(1200,900);bad=[]
         h.evaluate("newCase('install');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:true}]})(active());checklist(active()).slice(0,5).forEach((x,i)=>active().checks[x.id]={status:['ok','fix','unknown','na','none'][i],note:'n'});Object.assign(state.standalone,{facility:'3',samePlace:'yes',materials:active().materials})");h.evaluate(f"setAppearance('{mode}')")
-        for v,s in [(x,0) for x in ('home','tasks','calc','cases','tools','sources','report')]+[('case',i) for i in range(4)]:
+        for v,s in [(x,0) for x in ('home','tasks','calc','cases','tools','enforce','sources','report')]+[('case',i) for i in range(4)]:
             h.evaluate(f"state.step={s};go('{v}');document.querySelectorAll('details').forEach(d=>d.open=true)");h.wait_for_timeout(320);bad+=[v+' '+x for x in h.evaluate(CON)]
         c2.close();return True if not bad else (_ for _ in ()).throw(Exception(' / '.join(bad[:4])))
     for mode in ('dark','light'):test('모든 화면 글자 대비 4.5:1 이상(펼침 포함): '+mode,lambda mode=mode:contrast(mode))
     def menus():
         c2,h=page(360,780);h.click('#menu');Q="[...document.querySelectorAll('#nav button')].map(b=>b.innerText.trim().replace(/\\s+/g,' '))"
-        m=h.evaluate(Q);ok=h.evaluate("[...document.querySelectorAll('#nav button')].every(b=>b.offsetParent&&b.offsetHeight>=44)");c2.close();c3,k=page(1440,900);pc=k.evaluate(Q);c3.close();return m==pc and len(m)==7 and ok
+        m=h.evaluate(Q);ok=h.evaluate("[...document.querySelectorAll('#nav button')].every(b=>b.offsetParent&&b.offsetHeight>=44)");c2.close();c3,k=page(1440,900);pc=k.evaluate(Q);c3.close();return m==pc and len(m)==8 and any("행정처분" in x for x in m) and ok
+    def enf():
+        c2,h=page(360,780);h.click('#menu');h.click('#nav [data-view=enforce]');a=h.inner_text('#crumb')=='행정처분' and '허가 취소·사용정지' in h.inner_text('main')
+        h.click('main [data-action=new-case][data-id=enforce]');a=a and h.evaluate("active().task")=='enforce';c2.close();return a
+    test('행정처분 메뉴 → 화면 → 새 검토',enf)
+    def heroes():
+        for w in (320,360,384,412,600,720):
+            c2,h=page(w,780);r=h.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),H=q('.hero'),t=q('.hero h1'),p=q('.hero p'),a=q('.motion-art'),b=q('.hero .btn'),s=q('.stat');return [document.documentElement.scrollWidth<=innerWidth,t.bottom<=p.top+1,p.right<=a.left,a.bottom<=b.top+1,b.bottom<H.bottom,H.height<=440,s.top<780]})()");c2.close()
+            if not all(r):raise Exception(str(w)+str(r))
+    test('모바일 홈: 제목·설명·그래픽·버튼 겹침 없음(320~720)',heroes)
     test('업무 메뉴: 모바일과 PC의 항목·순서 같음',menus)
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V2.1.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V2.2.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

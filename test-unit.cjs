@@ -131,6 +131,11 @@ test('실제 건별 수량 input 콜백: 정기점검 비대상 전환 시 기�
 });
 
 const need=(i,m,x='{}')=>run("(()=>{const c={...makeCase('install'),facility:'"+i+"',samePlace:'yes',materials:"+JSON.stringify(m.map(([mid,d,q])=>({mid,d,q,confirm:true})))+",..."+x+"},n=facilityNeeds(c);return n?n.rows.map(r=>(r.open?'?':'')+r.k+': '+r.v).join('\\n')+'\\n*'+n.asks.join('\\n*'):''})()");
+test('연계 업무: 설치허가·변경허가 둘 다, 임시저장·지정수량 미만은 제외',()=>{
+ equalExpr("routeTasks(oc(3000000)).map(x=>x.id).slice(0,2)",['install','change']);
+ equalExpr("['install','change'].map(id=>routeTasks(oc(3000000)).find(x=>x.id===id).reasons.some(r=>r.includes('기술검토')))",[true,true]);
+ equalExpr("routeTasks({...oc(3000000),task:'install'}).map(x=>x.id).filter(x=>['install','change'].includes(x))",['change']);
+ equalExpr("[routeTasks({...oc(3000000),permitMode:'temp'}),routeTasks(oc(100))].map(a=>a.some(x=>['install','change'].includes(x.id)))",[false,false])});
 test('설치 요약: 옥외탱크 60만 L·3,000배',()=>{const t=need('3',[['31','200','600000']]);for(const r of [/소화난이도 Ⅰ/,/고정식 포소화설비/,/보유공지: 12m/,/660,000 L/,/피뢰침/])assert.match(t,r);assert.doesNotMatch(t,/속보/)});
 test('설치 요약: 옥외탱크 1,000만 L 경계에서 자동화재속보·간막이 둑',()=>{const a=need('3',[['31','200','9999999']]),b=need('3',[['31','200','10000000']]);assert.doesNotMatch(a,/^경보설비.*속보/m);assert.match(b,/^경보설비.*속보/m);assert.match(b,/간막이 둑/);assert.doesNotMatch(a,/간막이 둑/)});
 test('설치 요약: 옥외탱크 24만 L 미만은 난이도 Ⅰ로 단정하지 않음',()=>{const t=need('3',[['31','200','239999']]);assert.match(t,/소화난이도 Ⅱ/);assert.match(t,/\*액표면적 40㎡/)});

@@ -167,10 +167,6 @@ body[data-theme="d01"] .topright #motionToggle{white-space:nowrap}
 body[data-theme="d01"] .hero-copy{min-width:0}
 body[data-theme="d01"] .desk .hero h1 span{overflow-wrap:normal}
 @media(max-width:430px){
- body[data-theme="d01"] .desk .hero{grid-template-columns:minmax(0,1fr);gap:0;padding:21px 16px;justify-items:stretch}
- body[data-theme="d01"] .desk .hero .motion-art{width:100%;max-width:310px;height:160px;justify-self:center;margin:0}
- body[data-theme="d01"] .desk .hero .hero-copy{width:100%}
- body[data-theme="d01"] .desk .hero h1{font-size:clamp(25px,7vw,30px)}
  body[data-theme="d01"] .topright{justify-content:flex-start;gap:6px}
  body[data-theme="d01"] .topright .btn{min-height:36px;font-size:12px;padding:7px 9px;white-space:nowrap}
  body[data-theme="d01"] .crumb{min-width:0;font-size:12px}
@@ -228,3 +224,18 @@ footer .btn{margin-top:10px}
 .needs-asks{padding-top:10px;border-top:1px solid var(--line);font-size:14px}.needs-asks strong{color:var(--warn)}
 .needs-asks ul{margin:5px 0 0;padding-left:18px;line-height:1.65;word-break:keep-all}.duty-row .needs .needs-foot{margin-top:10px;font-size:13px}
 @media(min-width:721px){.needs dl>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px}.needs dd{margin:0}}
+
+/* V2.2 — 모바일 홈: 제목 / 설명+그래픽 / 전체 폭 버튼. 기한 화면 탭 균등 배치 */
+@media(max-width:720px){
+ body[data-theme="d01"] .desk .hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,37vw,220px);grid-template-areas:"title title" "text art" "action action";align-items:center;gap:8px 12px;min-height:0;padding:20px 18px 18px}
+ body[data-theme="d01"] .desk .hero .hero-copy{display:contents}
+ body[data-theme="d01"] .desk .hero h1{grid-area:title;font-size:clamp(25px,7.4vw,34px)}
+ body[data-theme="d01"] .desk .hero p{grid-area:text;margin:0;max-width:none;font-size:14px;line-height:1.65;word-break:keep-all}
+ body[data-theme="d01"] .desk .hero .motion-art{grid-area:art;width:100%;max-width:none;height:clamp(116px,33vw,190px);margin:0}
+ body[data-theme="d01"] .desk .hero .btn{grid-area:action;width:100%;max-width:none;min-height:52px;margin:4px 0 0;font-size:16px}
+ .tool-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .tool-modes .btn{width:100%;min-height:48px;padding:8px 6px}
+ .deadline-panel .formgrid{gap:12px}
+}
+.reference-details .listentry{padding:12px 14px}.reference-details .list{margin-top:12px}
+@media(min-width:721px) and (max-width:1059px){body[data-theme^=d] .navgroup{gap:2px}body[data-theme^=d] #nav button{padding:8px 5px;gap:5px}}

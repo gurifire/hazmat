@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 155,
-  "total": 155,
+  "passed": 157,
+  "total": 157,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -325,6 +325,14 @@
     },
     {
       "name": "모든 화면 글자 대비 4.5:1 이상(펼침 포함): light",
+      "pass": true
+    },
+    {
+      "name": "행정처분 메뉴 → 화면 → 새 검토",
+      "pass": true
+    },
+    {
+      "name": "모바일 홈: 제목·설명·그래픽·버튼 겹침 없음(320~720)",
       "pass": true
     },
     {

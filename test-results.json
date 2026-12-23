@@ -498,6 +498,10 @@
       "pass": true
     },
     {
+      "name": "연계 업무: 설치허가·변경허가 둘 다, 임시저장·지정수량 미만은 제외",
+      "pass": true
+    },
+    {
       "name": "설치 요약: 옥외탱크 60만 L·3,000배",
       "pass": true
     },
@@ -562,7 +566,7 @@
       "pass": true
     }
   ],
-  "passed": 140,
-  "total": 140,
+  "passed": 141,
+  "total": 141,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
