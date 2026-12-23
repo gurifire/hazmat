@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 157,
-  "total": 157,
+  "passed": 159,
+  "total": 159,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -329,6 +329,14 @@
     },
     {
       "name": "행정처분 메뉴 → 화면 → 새 검토",
+      "pass": true
+    },
+    {
+      "name": "기준·서식: 시설 선택, 펼치기, 찾기",
+      "pass": true
+    },
+    {
+      "name": "PC 메뉴 9개가 한 줄(900~1440)",
       "pass": true
     },
     {

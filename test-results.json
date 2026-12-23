@@ -502,6 +502,18 @@
       "pass": true
     },
     {
+      "name": "기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치",
+      "pass": true
+    },
+    {
+      "name": "기준·서식: 별표·서식 찾기와 공식 링크",
+      "pass": true
+    },
+    {
+      "name": "기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값",
+      "pass": true
+    },
+    {
       "name": "설치 요약: 옥외탱크 60만 L·3,000배",
       "pass": true
     },
@@ -566,7 +578,7 @@
       "pass": true
     }
   ],
-  "passed": 141,
-  "total": 141,
+  "passed": 144,
+  "total": 144,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

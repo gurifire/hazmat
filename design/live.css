@@ -239,3 +239,23 @@ footer .btn{margin-top:10px}
 }
 .reference-details .listentry{padding:12px 14px}.reference-details .list{margin-top:12px}
 @media(min-width:721px) and (max-width:1059px){body[data-theme^=d] .navgroup{gap:2px}body[data-theme^=d] #nav button{padding:8px 5px;gap:5px}}
+
+/* V2.3 — 기준·서식 모음 */
+.guide-pick{margin-bottom:16px}.guide-list,#guideBody{display:grid;gap:12px}#guideBody>.guide-list{gap:12px}
+.guide-row{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-width:0}
+.guide-row h3{margin:0 0 8px;font-size:17px}.guide-row p{margin:6px 0;font-size:14px;line-height:1.65;word-break:keep-all}.guide-step h3{color:var(--blue)}
+.guide-row ul{margin:0;padding:0;list-style:none}.guide-row li+li{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.guide-row .btn{margin-top:8px}.guide-row .task-period{display:inline-block;margin-bottom:8px}
+#guideBody dl{margin:0}#guideBody dl>div{padding:9px 0;border-top:1px solid var(--line)}#guideBody dt{font-size:14px;font-weight:700;color:var(--ink)}
+#guideBody dd{margin:3px 0 0;font-size:15px;line-height:1.7;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.guide-part{border-top:1px solid var(--line)}.guide-part summary{display:list-item;padding:13px 2px;min-height:48px;cursor:pointer;font-weight:700;font-size:15px;line-height:1.5}.guide-part summary b{color:var(--blue);margin-right:4px}
+.guide-part[open]{padding-bottom:12px}.guide-sub{margin:22px 0 8px;font-size:16px}.guide-fire{margin-top:12px!important}
+.form-list li{display:grid;grid-template-columns:minmax(104px,auto) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:15px;line-height:1.5}.guide-row .form-list li+li{margin-top:0;padding-top:4px}.form-list li{padding-bottom:4px}
+.form-list .ref{min-height:44px;margin:0;display:inline-flex;align-items:center}.form-list .lawmark{grid-column:1/-1;justify-self:start}
+.guide-key{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--blue);border-radius:9px;color:var(--blue);font-size:12px;line-height:18px}
+@media(min-width:721px){#guideBody .guide-part dl>div,#guideBody .guide-row dl>div,.guide-fire>div{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:16px}#guideBody .guide-row dl>div{grid-template-columns:220px minmax(0,1fr)}#guideBody .guide-fire>div{grid-template-columns:150px minmax(0,1fr)}#guideBody .guide-part dl:not(.guide-fire)>div{grid-template-columns:52px minmax(0,1fr)}#guideBody dd{margin:0}#guideBody .form-list{columns:2;column-gap:28px}.form-list li{break-inside:avoid}}
+@media(max-width:720px){.guide-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.guide-tabs .btn{width:100%;min-height:48px;padding:8px 4px}}
+.guide-glance dt{color:var(--blue)!important}.guide-more summary{cursor:pointer;font-weight:700;font-size:16px;min-height:32px}.guide-more .guide-step{margin-top:18px}.guide-row>.guide-part{margin-top:4px}.guide-row>.guide-part summary{font-size:14px;color:var(--muted);padding:12px 2px}
+@media(min-width:1060px){body[data-theme^=d] .navgroup{gap:2px;flex-wrap:nowrap}body[data-theme^=d] #nav button{padding:8px 7px;gap:6px;font-size:13px}}
+@media(min-width:1060px) and (max-width:1239px){body[data-theme^=d] #nav .navicon{display:none}}
+@media(min-width:721px) and (max-width:899px){body[data-theme^=d] #nav .navicon{display:none}}

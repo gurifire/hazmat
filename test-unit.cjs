@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -136,6 +136,14 @@ test('연계 업무: 설치허가·변경허가 둘 다, 임시저장·지정수
  equalExpr("['install','change'].map(id=>routeTasks(oc(3000000)).find(x=>x.id===id).reasons.some(r=>r.includes('기술검토')))",[true,true]);
  equalExpr("routeTasks({...oc(3000000),task:'install'}).map(x=>x.id).filter(x=>['install','change'].includes(x))",['change']);
  equalExpr("[routeTasks({...oc(3000000),permitMode:'temp'}),routeTasks(oc(100))].map(a=>a.some(x=>['install','change'].includes(x.id)))",[false,false])});
+test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치',()=>{
+ for(let i=0;i<14;i++)for(const v of ['dutyGuideView(i?String(i):"")','standardGuideView(String(i||1))']){const h=run('((i)=>'+v+')('+i+')');assert.ok(h.length>800);assert.doesNotMatch(h,/undefined|NaN|null/)}
+ for(const [id,duty] of [['prevention','예방규정 작성·제출'],['technology','한국소방산업기술원 기술검토'],['evaluation','예방규정 이행실태 평가']])for(let i=1;i<14;i++){
+  const r=run("(()=>{const g=dutyGuide('2026-12-24').find(x=>x.n==='"+duty+"').f['"+i+"'],n=g?g[0]:null,at=q=>dutyStatus({...makeCase('install'),facility:'"+i+"',samePlace:'yes',gen:'other',materials:[{mid:'31',d:'200',q:String(q),confirm:true}]},'"+id+"');if(n===null)return [at(200*5000),'no'];const lim=n>=1e9?n-1e9:200*n;return n===0?[at(200),'yes']:[at(lim)+at(lim-1),'yesno']})()");
+  assert.equal(r[0],r[1],duty+' '+i)}});
+test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
+ for(const m of run("formGuideView('')").matchAll(/href="([^"]+)"/g))assert.match(m[1],/^https:\/\/www\.law\.go\.kr\//)});
+test('기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA={...LAW_DATA,values:[{key:'prevent.1',from:'2027-01-01',v:20}]};try{return ['2026-12-31','2027-01-01'].map(d=>dutyGuide(d).find(x=>x.n==='예방규정 작성·제출').f['1'][1])}finally{LAW_DATA=k}})()");assert.equal(String(r),'10배 이상,20배 이상')});
 test('설치 요약: 옥외탱크 60만 L·3,000배',()=>{const t=need('3',[['31','200','600000']]);for(const r of [/소화난이도 Ⅰ/,/고정식 포소화설비/,/보유공지: 12m/,/660,000 L/,/피뢰침/])assert.match(t,r);assert.doesNotMatch(t,/속보/)});
 test('설치 요약: 옥외탱크 1,000만 L 경계에서 자동화재속보·간막이 둑',()=>{const a=need('3',[['31','200','9999999']]),b=need('3',[['31','200','10000000']]);assert.doesNotMatch(a,/^경보설비.*속보/m);assert.match(b,/^경보설비.*속보/m);assert.match(b,/간막이 둑/);assert.doesNotMatch(a,/간막이 둑/)});
 test('설치 요약: 옥외탱크 24만 L 미만은 난이도 Ⅰ로 단정하지 않음',()=>{const t=need('3',[['31','200','239999']]);assert.match(t,/소화난이도 Ⅱ/);assert.match(t,/\*액표면적 40㎡/)});

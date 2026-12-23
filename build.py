@@ -18,7 +18,7 @@ for mode,p in palettes.items():
 style=(src/'style.css').read_text()+'\n'+'\n'.join(tokens)+'\n'+(design/'live.css').read_text()
 d=ds[0];areas=' '.join('"'+r+'"' for r in d['areas']);cols=' '.join('minmax(0,'+str(c)+'fr)' for c in d['cols']);layout=d['layout']
 style+=f'\n@media(min-width:1060px){{body[data-layout="{layout}"] .desk{{grid-template-columns:{cols};grid-template-areas:{areas}}}}}'
-data='\n'.join((src/x).read_text() for x in ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js'])
+data='\n'.join((src/x).read_text() for x in ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','guide-text.js','guide-text2.js','guide.js'])
 meta=json.loads((root/'app.json').read_text());FILE=meta['name'].replace(' 검토 도우미','_검토도우미').replace(' ','_')+'_V'+meta['version']+'.html'
 assert f"APP_VERSION='{meta['version']}'" in (src/'data.js').read_text(),'app.json과 src/data.js의 버전이 다릅니다'
 lf=root/'hazmat-law.json';law=json.loads(lf.read_text()) if lf.exists() else None

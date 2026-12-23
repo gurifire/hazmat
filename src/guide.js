@@ -1,0 +1,101 @@
+/* 기준·서식 모음: ① 수량·용량별 업무 ② 시설별 위치·구조·설비, 소화설비 ③ 업무별 별표·서식
+   ①의 기준값은 val()로 읽으므로 법령 개정이 자동 반영된다. ②의 문장은 guide-text*.js(원문 요약). */
+const ALL_FAC=FACILITIES.map(x=>x.id),facMap=(ids,v)=>Object.fromEntries(ids.map(i=>[i,v]));
+// 조건: [정렬값, 표시문]. 시설별로 언제 그 업무가 생기는지.
+function dutyGuide(D){
+ const V=k=>val(k,D),x=(n,t='')=>[n,num(n)+'배 이상'+t],L=(n,t='')=>[1e9+n,'탱크 용량 '+num(n)+'L 이상'+t],any=(t='전부 해당')=>[0,t],one=[1,'지정수량 이상'];
+ const pv={...Object.fromEntries(['1','2','3','8','13'].map(i=>[i,x(V('prevent.'+i))])),'9':any(),'12':any()};
+ const ug=[2,'지하에 매설한 취급탱크가 있으면'];
+ return [
+ {n:'설치허가, 변경허가, 완공검사',t:'install',r:'L:제6·9조',f:facMap(ALL_FAC,one),d:'주택 난방용 등 법 제6조제3항의 허가 예외는 따로 확인'},
+ {n:'위험물안전관리자 선임, 안전교육',t:'manager',r:'L:제15·28조;E:제13조·별표 6',f:facMap(ALL_FAC.filter(i=>i!=='7'),one),d:'이동탱크저장소와 허가 예외 시설은 선임 제외. 해임·퇴직 후 '+V('dl.4')+'일 이내 재선임, 선임 후 '+V('dl.5')+'일 이내 신고'},
+ {n:'위험물운송자 자격, 운송기준',t:'education',r:'L:제21조;E:제19조;R:별표 21',f:{'7':any()},d:'알킬알루미늄등은 운송책임자의 감독·지원'},
+ {n:'탱크안전성능검사(충수·수압)',t:'tanktest',r:'L:제8조;E:제8조',f:{...facMap(['3','4','5','6','7','10'],[3,'액체위험물 탱크가 있으면']),...facMap(['1','13'],[3,'지정수량 이상 액체위험물 탱크가 있으면'])},d:'고압가스 특정설비 검사 합격, 산업안전보건법 안전인증 탱크는 제외'},
+ {n:'탱크안전성능검사(기초·지반, 용접부)',t:'tanktest',r:'E:제8조·별표 4',f:{'3':L(V('tankGround'),' (특정옥외탱크)')}},
+ {n:'탱크안전성능검사(암반탱크)',t:'tanktest',r:'E:제8조·별표 4',f:{'9':any()}},
+ {n:'한국소방산업기술원 기술검토',t:'install',r:'E:제6조;R:제9조',f:{'1':x(V('techRatio')),'13':x(V('techRatio')),'3':L(V('techTank')),'9':any()}},
+ {n:'예방규정 작성·제출',t:'prevention',r:'L:제17조;E:제15조',f:pv,d:'일반취급소 예외: 제4류(특수인화물 제외)만 '+V('prevent.exMax')+'배 이하(제1석유류·알코올류 '+V('prevent.exLimited')+'배 이하)로 취급하는 보일러 등 소비, 옮겨 담기·차량탱크 주입'},
+ {n:'예방규정 이행실태 평가',t:'prevention',r:'L:제17조제4항;E:제15조',f:facMap(['1','2','3','8','9','12','13'],x(V('evaluation'),'(예방규정 대상 중)'))},
+ {n:'정기점검, 결과 제출',t:'periodic',r:'L:제18조;E:제16조',f:{...pv,'5':any(),'7':any()},d:'연 1회 이상, 점검일부터 '+V('dl.6')+'일 이내 결과 제출'},
+ {n:'정기점검(지하 취급탱크)',t:'periodic',r:'E:제16조',f:facMap(['1','10','13'],ug),d:'배수와 관계없이 대상'},
+ {n:'정기검사, 구조안전점검',t:'periodic',r:'L:제18조제3항;E:제17조;R:제65·70조',f:{'3':L(V('regular'),' (특정·준특정)')}},
+ {n:'자체소방대',t:'brigade',r:'L:제19조;E:제18조·별표 8;R:제73조',f:{...facMap(['1','13'],x(V('brigade'),'(사업소 제4류 합계)')),'3':x(V('brigadeTank'),'(제4류)')},d:'제조소·일반취급소 합계 12만배 미만 1대·5인, 24만배 미만 2대·10인, 48만배 미만 3대·15인, 48만배 이상 4대·20인. 옥외탱크 2대·10인. 보일러 소비 등 일부 일반취급소 제외'},
+ {n:'경보설비',r:'R:제42조·별표 17',f:{...facMap(ALL_FAC.filter(i=>!['7','12'].includes(i)),x(10)),'12':any()},d:'이동탱크저장소 제외'},
+ {n:'자동화재탐지설비',r:'R:별표 17',f:{'1':[100,'100배 이상(옥내 취급)'],'13':[100,'100배 이상(옥내 취급)'],'2':x(100)},d:'연면적·처마높이·복합건축물 조건은 시설별 기준에서 확인'},
+ {n:'자동화재탐지설비, 자동화재속보설비',r:'R:별표 17',f:{'3':L(10000000,' (특수인화물·제1석유류·알코올류)')}},
+ {n:'소화난이도 Ⅱ 소화설비',r:'R:별표 17',f:{'1':x(10),'13':x(10),'2':x(10),'8':[10,'10배 이상(제1석유류·알코올류·인화성고체)']},d:'그 밖의 시설과 면적·높이 조건은 시설별 기준에서 확인'},
+ {n:'소화난이도 Ⅰ 소화설비',r:'R:별표 17',f:{'1':x(100),'13':x(100),'2':x(150),'8':[100,'100배 이상(제1석유류·알코올류·인화성고체)'],'12':any()}},
+ {n:'피뢰설비',r:'R:별표 4·별표 5·별표 6·별표 15',f:{...facMap(['1','2','3','13'],x(10)),'12':any()},d:'제6류 제외, 주위 상황에 따른 예외'},
+ {n:'방유제 간막이 둑',r:'R:별표 6',f:{'3':L(10000000)}},
+ {n:'용량·수량 한도',r:'R:별표 7·별표 9·별표 10·별표 13·별표 14',f:{'4':[1e12,'40배 이하(제4석유류·동식물유류 외 제4류 2만 L 이하), 단층 외 건축물 2층 이상은 10배 이하(5천 L 이하)'],'6':[1e12,'탱크 1기 600L 이하, 3기 이하'],'7':[1e12,'알킬알루미늄등 1,900L 미만'],'10':[1e12,'전용탱크 5만 L(고속국도 6만 L), 보일러용 1만 L, 폐유탱크 합계 2,000L 이하'],'11':[1e12,'제1종 20배 이하, 제2종 40배 이하']}}
+ ];
+}
+// 안전관리자 자격: 이 범위 안이면 기능사(경력 무관)·교육이수자·소방공무원경력자도 가능. 그 밖은 기능장·산업기사 또는 2년 이상 경력 기능사.
+const O2='제2석유류·제3석유류·제4석유류·동식물유류';
+const MANAGER_EASY={'1':'제4류만 5배 이하','2':'제4류만 5배 이하, 또는 알코올류·'+O2+'만 40배 이하','3':'제4류만 5배 이하, 또는 '+O2+'만 40배 이하','4':'제4류만 5배 이하, 또는 '+O2+'만','5':'제4류만 40배 이하, 또는 제1석유류·알코올류·'+O2+'만 250배 이하','6':'제4류만','8':'제4류만 40배 이하','10':'모든 주유취급소','11':'제4류만 5배 이하, 또는 제1석유류·알코올류·'+O2+'만','13':'보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외) 50배 이하(제1석유류·알코올류 10배 이하), 제4류만 10배 이하, '+O2+'만 20배 이하, 농어촌 자가발전시설'};
+const TANK_EASY='보일러·버너 등에 공급하는 탱크저장소, 선박·철도·항공기 주유취급소에 공급하는 탱크저장소 250배 이하(제1석유류 100배 이하)도 같음';
+const guideHold=(r,D)=>holdsFor(r,D).length?' <span class="needs-open">개정, 원문 확인</span>':'';
+function dutyGuideView(fac){
+ const D=TODAY(),all=dutyGuide(D),link=x=>x.t?button('검토 시작','new-case','small','data-id="'+x.t+'" aria-label="'+esc(x.n)+' 검토 시작"'):'';
+ if(!fac)return '<div class="guide-list">'+all.map(x=>{const g=new Map();for(const i of ALL_FAC)if(x.f[i]){const [o,t]=x.f[i];if(!g.has(t))g.set(t,{o,f:[]});g.get(t).f.push(f(i).name)}
+  return '<section class="guide-row"><h3>'+esc(x.n)+guideHold(x.r,D)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.f.length>=12?'모든 시설'+(v.f.length<13?'('+ALL_FAC.filter(i=>!x.f[i]).map(i=>f(i).name).join(', ')+' 제외)':''):v.f.join(', '))+'</dd></div>').join('')+'</dl><details class="guide-part"><summary>설명과 근거</summary>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div class="refs">'+refs(x.r)+'</div></details></section>'}).join('')+'</div>';
+ const g=new Map();for(const x of all)if(x.f[fac]){const [o,t]=x.f[fac];if(!g.has(t))g.set(t,{o,a:[]});g.get(t).a.push(x)}
+ const list=[...g].sort((a,b)=>a[1].o-b[1].o);
+ return '<div class="guide-list"><section class="guide-row guide-glance"><h3>'+esc(f(fac).name)+' 한눈에</h3><dl>'+list.map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.a.map(x=>x.n).join(' / '))+'</dd></div>').join('')+'</dl></section><details class="guide-row guide-more"><summary>업무별 설명, 근거, 검토 시작</summary>'+list.map(([t,v])=>'<section class="guide-step"><h3>'+esc(t)+'</h3><ul>'+v.a.map(x=>'<li><strong>'+esc(x.n)+'</strong>'+guideHold(x.r,D)+(x.d?'<p class="muted">'+esc(x.d)+'</p>':'')+'<div class="refs">'+refs(x.r)+'</div>'+link(x)+'</li>').join('')+'</ul></section>').join('')+'</details>'+
+ (MANAGER_EASY[fac]?'<section class="guide-row"><h3>안전관리자 자격 완화 범위</h3><p>'+esc(MANAGER_EASY[fac])+'</p><p class="muted">이 범위면 위험물기능사(경력 무관), 안전관리자교육이수자, 소방공무원경력자도 가능합니다. 벗어나면 위험물기능장·산업기사 또는 2년 이상 실무경력 기능사입니다.'+(['2','3','4','5','6'].includes(fac)?' '+esc(TANK_EASY)+'.':'')+' 교육이수자·소방공무원경력자는 제4류만 취급할 수 있습니다.</p><div class="refs">'+refs('E:별표 5·별표 6')+'</div></section>':'')+'</div>';
+}
+function parseGuide(raw){const G={};let c,p;for(const l of raw.split('\n')){if(!l)continue;if(l[0]==='@'){c=G[l.slice(1)]=[];continue}const i=l.indexOf('|');if(l[0]==='='){p={k:l.slice(1,i),t:l.slice(i+1),a:[]};c.push(p)}else (p&&c.length?p.a:c).push([l.slice(0,i),l.slice(i+1)])}return G}
+const GUIDE=parseGuide(GUIDE_TEXT+GUIDE_TEXT2),FIRE=(()=>{const G={};let c;for(const l of FIRE_TEXT.split('\n')){if(!l)continue;if(l[0]==='@')c=G[l.slice(1)]=[];else{const i=l.indexOf('|');c.push([l.slice(0,i),l.slice(i+1)])}}return G})();
+const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl>'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl></details>').join('');
+const fireRows=a=>'<dl class="guide-fire">'+a.map(([k,t])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl>';
+function standardGuideView(fac){
+ const x=f(fac),D=TODAY(),ch=['별표 17','별표 '+x.annex,...(fac==='13'?['별표 4']:[])].flatMap(p=>changesOf('R',p)).filter(z=>z.ef<=D&&z.kind!=='wording');
+ return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
+ '<section class="card"><div class="row spread"><h2>위치·구조·설비 기준</h2>'+button('모두 펼치기','guide-open','small')+'</div><div class="refs">'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</div><p class="muted">"60분 방화문"은 60분+방화문 또는 60분방화문, "30분 이상 방화문"은 여기에 30분방화문까지 포함합니다. "호"는 별표의 호 번호입니다.</p>'+
+ guideParts(GUIDE[fac])+(fac==='13'?'<h3 class="guide-sub">준용하는 제조소 기준(별표 4 Ⅰ~Ⅹ)</h3>'+guideParts(GUIDE['1'].filter(p=>!['Ⅺ','Ⅻ'].includes(p.k))):'')+'</section>'+
+ '<section class="card"><h2>소화·경보·피난설비 기준</h2><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireRows(FIRE[fac])+
+ '<details class="guide-part"><summary>공통: 소요단위와 설비별 설치기준</summary>'+fireRows(FIRE['0'])+'</details><details class="guide-part"><summary>공통: 위험물별 맞는 소화설비(적응성)</summary>'+fireRows(FIT_ROWS)+'</details></section>'+
+ note('실무 확인용 요약입니다. 처분·허가 판단은 원문의 단서와 소방청 고시까지 확인하세요.','warn');
+}
+// ③ [법령, 별표·서식, 이름, 핵심 여부]
+const K=1;
+const FORMS=[
+['설치허가','install',[['R','서식 1','설치허가신청서',K],['R','서식 2','이송취급소 설치허가신청서'],['R','서식 3','구조설비명세표(제조소, 일반취급소)',K],['R','서식 4','구조설비명세표(옥내저장소)'],['R','서식 5','구조설비명세표(옥외탱크저장소)'],['R','서식 6','구조설비명세표(옥내탱크저장소)'],['R','서식 7','구조설비명세표(지하탱크저장소)'],['R','서식 8','구조설비명세표(간이탱크저장소)'],['R','서식 9','구조설비명세표(이동탱크저장소)'],['R','서식 11','구조설비명세표(옥외저장소)'],['R','서식 12','구조설비명세표(암반탱크저장소)'],['R','서식 13','구조설비명세표(주유취급소)'],['R','서식 14','구조설비명세표(판매취급소)'],['R','서식 15','구조설비명세표(이송취급소)'],['R','서식 17의2','기술검토신청서(제조소, 일반취급소)'],['R','서식 18','기술검토신청서(옥외탱크, 암반탱크)'],['R','별표 1','이송취급소 첨부서류'],['E','별표 1','위험물 및 지정수량',K],['E','별표 2','저장소의 구분'],['E','별표 3','취급소의 구분'],['R','별표 25','수수료 및 교육비',K]]],
+['시설 기준','',[['R','별표 4','제조소(안전거리 단축기준 포함)',K],['R','별표 5','옥내저장소'],['R','별표 6','옥외탱크저장소',K],['R','별표 7','옥내탱크저장소'],['R','별표 8','지하탱크저장소'],['R','별표 9','간이탱크저장소'],['R','별표 10','이동탱크저장소'],['R','별표 11','옥외저장소'],['R','별표 12','암반탱크저장소'],['R','별표 13','주유취급소',K],['R','별표 14','판매취급소'],['R','별표 15','이송취급소'],['R','별표 16','일반취급소',K],['R','별표 17','소화·경보·피난설비',K],['R','별표 18','저장·취급 기준',K]]],
+['변경허가','change',[['R','별표 1의2','변경허가를 받아야 하는 경우',K],['R','서식 16','변경허가신청서',K],['R','서식 17','이송취급소 변경허가신청서'],['R','서식 17의2','기술검토신청서(제조소, 일반취급소)'],['R','서식 18','기술검토신청서(옥외탱크, 암반탱크)'],['R','별표 25','수수료']]],
+['탱크안전성능검사','tanktest',[['R','서식 20','탱크안전성능검사(시험)신청서',K],['R','서식 21','탱크검사(시험)합격확인증'],['E','별표 4','탱크안전성능검사의 내용',K],['R','별표 25','수수료']]],
+['완공검사','complete',[['R','서식 22','완공검사신청서(전부, 부분)',K],['R','서식 23','이송취급소 완공검사신청서'],['R','서식 24','완공검사합격확인증',K],['R','서식 25','완공검사합격확인증(이동탱크)'],['R','서식 26','합격확인증 재교부신청서']]],
+['변경공사 중 가사용','usepart',[['R','서식 27','가사용승인신청서',K]]],
+['품명·수량·배수 변경신고','quantity',[['R','서식 19','품명, 수량 또는 배수의 변경신고서',K],['E','별표 1','위험물 및 지정수량',K]]],
+['지위승계','succession',[['R','서식 28','지위승계신고서',K]]],
+['용도폐지','closure',[['R','서식 29','용도폐지신고서',K]]],
+['사용 중지, 재개','pause',[['R','서식 29의2','사용(중지, 재개)신고서',K]]],
+['위험물안전관리자','manager',[['R','서식 32','안전관리자 선임신고서',K],['E','별표 5','위험물취급자격자의 자격',K],['E','별표 6','시설별 안전관리자 자격',K]]],
+['안전관리대행기관','',[['R','별표 22','지정기준'],['R','서식 33','지정신청서'],['R','서식 34','지정서'],['R','서식 35','변경신고서'],['R','서식 35의2','휴업, 폐업, 재개업 신고서']]],
+['예방규정','prevention',[['R','서식 39','예방규정(제정, 변경)제출서',K]]],
+['정기점검, 정기검사','periodic',[['R','서식 42','정기점검의뢰서'],['R','서식 43','정기점검결과서',K],['R','서식 44','정기검사(정밀, 중간)신청서',K],['R','서식 45','정기검사시기 변경승인신청서'],['R','서식 46','정기검사합격확인증'],['R','서식 39의2','구조안전점검 실시기간 연장신청서'],['R','서식 40','구조안전점검시기 연장신청서(부식방지 등)'],['R','서식 41','구조안전점검시기 연장신청서(저장관리 등)']]],
+['안전교육','education',[['R','별표 24','교육 과정·기간',K],['R','별표 25','교육비']]],
+['자체소방대','brigade',[['E','별표 8','화학소방자동차 및 인원',K],['R','별표 23','화학소방자동차 소화능력·설비',K]]],
+['출입·소방검사','inspection',[['R','서식 47','소방검사서',K],['R','별표 18','저장·취급 기준',K],['R','별표 17','소화·경보·피난설비']]],
+['행정처분, 과태료','enforce',[['R','별표 2','행정처분기준',K],['E','별표 9','과태료 부과기준',K],['R','별표 3','과징금 금액(제26조제1호)'],['R','별표 3의2','과징금 금액(제26조제2호)']]],
+['운반, 운송, 용기','',[['R','별표 19','운반 기준(혼재기준 포함)',K],['R','별표 20','기계 하역 운반용기'],['R','별표 21','운송 시 준수사항',K],['R','서식 48','위험물안전카드'],['R','서식 30','위험물용기 검사신청서'],['R','서식 31','위험물용기검사합격확인증']]],
+['탱크시험자','',[['E','별표 7','기술능력·시설·장비'],['R','서식 36','등록신청서'],['R','서식 37','등록증'],['R','서식 38','변경신고서']]]
+];
+function formLink([k,p,t,key]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/);return '<li>'+directLink((k==='E'?'영 ':'규칙 ')+p,annexUrl(k,kind,no))+'<span>'+esc(t)+(key?' <b class="guide-key">핵심</b>':'')+'</span>'+lawMark(k,p)+'</li>'}
+function formGuideView(q){
+ const s=String(q||'').trim().toLowerCase(),hit=(g,x)=>!s||(g+' '+(x[0]==='E'?'영 ':'규칙 ')+x[1]+' '+x[2]).toLowerCase().replace(/\s/g,'').includes(s.replace(/\s/g,''));
+ const out=FORMS.map(([g,t,a])=>[g,t,a.filter(x=>hit(g,x)).sort((x,y)=>(y[3]||0)-(x[3]||0))]).filter(x=>x[2].length);
+ const local=!s||'임시저장 임시승인 소량위험물 지정수량 미만 조례 별지 승인신청서'.includes(s);
+ return (out.map(([g,t,a])=>'<section class="guide-row"><h3>'+esc(g)+'</h3>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(formLink).join('')+'</ul></section>').join('')+
+ (local?'<section class="guide-row"><h3>임시저장·취급, 소량위험물(경기도 조례)</h3><p class="muted">별지 서식은 조례 전문에서 엽니다. 2027. 2. 17.부터 전부개정 조례를 적용합니다.</p><div class="refs">'+refs('O:제11조;N:제10조;O:제3조;N:제3조')+'</div></section>':''))||'<div class="empty">찾는 별표·서식이 없습니다.</div>';
+}
+function guideView(){
+ const s=state.guide,tab=s.tab,fac=s.facility;
+ const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 변경허가, 과태료, 서식 32"></label>':
+ '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
+ main.innerHTML=head('기준·서식 모음','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "수량·시설 판단"을 쓰세요.')+
+ '<div class="tooltabs guide-tabs">'+[['duty','수량별 업무'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
+ '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?dutyGuideView(fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
+ $('#guideFacility')?.addEventListener('change',e=>{s.facility=e.target.value;render()});
+ $('#formSearch')?.addEventListener('input',e=>{s.q=e.target.value;$('#guideBody').innerHTML=formGuideView(s.q)});
+}
