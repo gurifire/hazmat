@@ -99,7 +99,8 @@ const ANNEX_USE={'1':[6,7,8],'2':[4],'3':[4],'4':[4,5,6],'5':[4,6,7],'6':[4,5,6,
 const FAC_WORDS={'7':'탱크로리 유조차 유조차량','10':'주유소 셀프주유소','12':'송유배관','13':'보일러 충전소'};
 const FORM_WORDS={'R|별표 1의2':'변경허가 대상 구조 설비 변경','R|별표 2':'허가취소 사용정지 위반 차수','R|별표 3':'과징금','E|별표 9':'과태료 위반 금액','R|별표 18':'저장 취급 화기 온도 용기 적재 유별','R|별표 19':'운반용기 적재 혼재 위험등급','R|별표 21':'운송책임자 이동탱크 운송','R|별표 24':'교육 실무교육 강습','R|별표 25':'수수료 교육비','E|별표 1':'지정수량 품명 유별','E|별표 6':'자격 기능사 산업기사 기능장','E|별표 5':'자격 소방공무원경력자 교육이수자','R|서식 32':'선임 해임 퇴직','R|서식 43':'점검표 점검결과','R|서식 47':'검사 현장'};
 const squash=s=>String(s||'').toLowerCase().replace(/[\s·.,()]/g,'');
-function facMatch(q){return q.length<2?[]:FACILITIES.filter(x=>squash(x.name).includes(q)||q.includes(squash(x.name))||(FAC_WORDS[x.id]||'').split(' ').some(w=>w&&(w===q||q.length>2&&w.includes(q)))).map(x=>x.id)}
+// '제조소등'은 제조소·저장소·취급소 전체를 가리키는 법령 용어다.
+function facMatch(q){return q.length<2?[]:q==='제조소등'?[...ALL_FAC]:FACILITIES.filter(x=>squash(x.name).includes(q)||q.includes(squash(x.name))||(FAC_WORDS[x.id]||'').split(' ').some(w=>w&&(w===q||q.length>2&&w.includes(q)))).map(x=>x.id)}
 // 별표 4~17은 편람 요약문 안에서도 찾아 어느 부분인지 알려 준다.
 function annexHit(p,q){const n=Number((p.match(/^별표 (\d+)$/)||[])[1]);if(!q||!n)return '';
  if(n===17){for(const k of ['0',...ALL_FAC])for(const [a,t] of FIRE[k])if(squash(a+t).includes(q))return a;return ''}
