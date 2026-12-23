@@ -67,6 +67,9 @@ nb=(root/'src/needs.js').read_text();nb=nb[nb.index('const BUILD_1='):nb.index('
 for f,txt in [('1',b1)]+re.findall(r"'(\d+)':(\[\[.*?\]\])",rest):
     n=ANNEX[f];x=own(n)+(own(6) if f in '4' else '');miss=absent(mine(re.sub(r'별표 \d+|제\d종|30분 이상','',txt)),set(nums(x)),x);need(not miss,f'구조 요약 {n} {miss}')
 need(len(re.findall(r"'(\d+)':(?:\[\[|BUILD_1)",rest))==13,'구조 요약 시설 누락')
+# 준용 관계가 원문에 있는지
+for f,l in re.findall(r"'(\d+)':\[([\d,]+)\]",re.search(r'const ANNEX_USE=(.*)',(root/'src/guide.js').read_text()).group(1)):
+    for n in l.split(','):need('별표'+n in R[f'별표 {ANNEX[f]}']['x'],f'준용 별표 {ANNEX[f]} → {n}')
 # 별표·서식 모음에 모든 별표·서식이 있는지
 fm=(root/'src/guide.js').read_text() if (root/'src/guide.js').exists() else ''
 if fm:

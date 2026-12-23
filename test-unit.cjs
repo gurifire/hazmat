@@ -146,6 +146,14 @@ test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치
 test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("dutyGuideView('7')");assert.match(h,/<dt>용량·수량 한도<\/dt><dd>알킬알루미늄등 1,900L 미만/);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
 test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
  for(const m of run("formGuideView('')").matchAll(/href="([^"]+)"/g))assert.match(m[1],/^https:\/\/www\.law\.go\.kr\//)});
+test('실무 편람: 시설 13종 검색에 전용·공통 별표와 서식이 모두 나옴',()=>{
+ const S={1:'3',2:'4',3:'5',4:'6',5:'7',6:'8',7:'9',8:'11',9:'12',10:'13',11:'14',12:'15',13:'3'};
+ for(let i=1;i<14;i++){const r=JSON.parse(run("JSON.stringify((()=>{const r=formSearch(f('"+i+"').name);return {fac:r.fac,ids:r.groups.flatMap(g=>g[2].map(x=>x[0]+'|'+x[1]))}})())")),has=x=>r.ids.includes(x);assert.deepEqual(r.fac,[String(i)]);
+  for(const x of ['R|별표 '+(i+3),'R|별표 17','R|별표 18','R|별표 1의2','R|서식 '+S[i],i===12?'R|서식 2':'R|서식 1',i===12?'R|서식 17':'R|서식 16',i===12?'R|서식 23':'R|서식 22','R|서식 19','R|서식 28','R|서식 29','R|서식 47','R|별표 2','E|별표 9'])assert.ok(has(x),i+' '+x);
+  for(const [n,s] of Object.entries(S))if(s!==S[i])assert.ok(!has('R|서식 '+s),i+' 서식 '+s)}
+ equalExpr("formSearch('주유').fac",['10']);equalExpr("formSearch('탱크로리').fac",['7']);equalExpr("formSearch('주유취급소').groups[0][2][0][1]",'별표 13')});
+test('실무 편람: 내용 검색과 과태료',()=>{equalExpr("formSearch('누설검사관').groups.flatMap(g=>g[2].map(x=>x[1]))",['별표 8']);assert.match(run("formGuideView('방유제')"),/내용: Ⅸ 방유제/);assert.doesNotMatch(run("formGuideView('과태료')"),/규칙 별표 9</)});
+test('실무 편람: 파일 번호가 있으면 받기 단추, 형식이 다르면 버림',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA=readLawData({schema:1,checkedAt:'2026-12-24',values:[],changes:[],files:{'R|서식 32':[111,222],'R|서식 1':['1\"',2],'X|서식 2':[1,2]}});try{return [formGuideView('서식 32'),Object.keys(LAW_DATA.files).length]}finally{LAW_DATA=k}})()");assert.match(r[0],/LSW\/flDownload\.do\?flSeq=111/);assert.match(r[0],/flSeq=222/);assert.equal(r[1],1)});
 test('기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA={...LAW_DATA,values:[{key:'prevent.1',from:'2027-01-01',v:20}]};try{return ['2026-12-31','2027-01-01'].map(d=>dutyGuide(d).find(x=>x.n==='예방규정 작성·제출').f['1'][1])}finally{LAW_DATA=k}})()");assert.equal(String(r),'10배 이상,20배 이상')});
 test('설치 요약: 옥외탱크 60만 L·3,000배',()=>{const t=need('3',[['31','200','600000']]);for(const r of [/소화난이도 Ⅰ/,/고정식 포소화설비/,/보유공지: 12m/,/660,000 L/,/피뢰침/])assert.match(t,r);assert.doesNotMatch(t,/속보/)});
 test('설치 요약: 옥외탱크 1,000만 L 경계에서 자동화재속보·간막이 둑',()=>{const a=need('3',[['31','200','9999999']]),b=need('3',[['31','200','10000000']]);assert.doesNotMatch(a,/^경보설비.*속보/m);assert.match(b,/^경보설비.*속보/m);assert.match(b,/간막이 둑/);assert.doesNotMatch(a,/간막이 둑/)});

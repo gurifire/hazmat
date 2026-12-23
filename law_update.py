@@ -194,6 +194,24 @@ def analyse(api, base, refs, today):
             prev = cur
     return data, notes
 
+def form_files(api, old, today):
+    """시행 중인 시행규칙·시행령의 별표·서식 파일 번호(한글, PDF). 시행본이 같으면 다시 읽지 않는다."""
+    files, of = {}, {}
+    for k in ('R', 'E'):
+        vs = [v for e, v in versions(api, k).items() if e <= today]
+        if not vs: continue
+        v = max(vs, key=lambda x: x['ef']); of[k] = v['seq']
+        if (old.get('filesOf') or {}).get(k) == v['seq']:
+            files.update({p: a for p, a in old.get('files', {}).items() if p.startswith(k+'|')}); continue
+        for b in api.get('lawService.do', target='eflaw', MST=v['seq'], efYd=v['ef'].replace('-', '')).iter('별표단위'):
+            no, br = (b.findtext('별표번호') or '').strip().lstrip('0'), (b.findtext('별표가지번호') or '').strip().lstrip('0')
+            cls = (b.findtext('별표구분') or '').strip(); got = [0, 0]
+            for x in b:
+                m = re.search(r'flSeq=(\d+)', x.text or '')
+                if m: got[1 if 'PDF' in x.tag.upper() else 0] = int(m.group(1))
+            key = k+'|'+cls+' '+no+('의'+br if br else '')
+            if cls in ('별표', '서식') and no and any(got) and key not in files: files[key] = got
+    return files, of
 def load_base(): 
     t = (ROOT/'src'/'lawbase.js').read_text(encoding='utf-8'); return json.loads(t[t.index('{'):t.rindex('}')+1])
 def main():
@@ -204,6 +222,8 @@ def main():
     try: data, notes = analyse(Api(oc), base, refs, today)
     except Fail as e: sys.exit('점검 실패, 기존 자료 유지: '+str(e))
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
+    try: data['files'], data['filesOf'] = form_files(Api(oc), old, today)
+    except Fail as e: data['files'], data['filesOf'] = old.get('files', {}), old.get('filesOf', {}); print('서식 파일 번호를 읽지 못해 기존 자료 유지: '+str(e))
     strip = lambda d: {k: v for k, v in d.items() if k != 'checkedAt'}
     changed = strip(old) != strip(data)
     age = (dt.date.fromisoformat(today)-dt.date.fromisoformat(old['checkedAt'])).days if old.get('checkedAt') else 99
@@ -216,5 +236,5 @@ def main():
         how = {'auto': '자동 반영', 'hold': '**판정 보류 — 앱 수정 필요**', 'wording': '문구 변경(판정 유지)', 'notice': '원문 확인'}
         lines = [f"- {c['ef']} 시행 · {NAMES[c['law']]} {c['part']} {c['title']} → {how[c['kind']]}"+''.join(f"\n  - {base['values'][x['key']]['label']}: {x['v']:,}{base['values'][x['key']]['unit']}" for x in data['values'] if x['key'] in c['keys'] and x['from'] == c['ef']) for c in new]
         Path(os.environ['NOTICE']).write_text('\n'.join((['## 개정 내역', *lines, ''] if lines else [])+(['## 점검 메모', *('- '+n for n in new_notes)] if new_notes else [])), encoding='utf-8')
-    print(json.dumps({'changed': changed, 'changes': len(data['changes']), 'values': len(data['values']), 'notes': len(notes)}, ensure_ascii=False))
+    print(json.dumps({'changed': changed, 'changes': len(data['changes']), 'values': len(data['values']), 'notes': len(notes), 'files': len(data['files'])}, ensure_ascii=False))
 if __name__ == '__main__': main()

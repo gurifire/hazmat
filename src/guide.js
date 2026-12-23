@@ -1,4 +1,4 @@
-/* 기준·서식 모음: ① 수량·용량별 업무 ② 시설별 위치·구조·설비, 소화설비 ③ 업무별 별표·서식
+/* 실무 편람: ① 수량·용량별 업무 ② 시설별 위치·구조·설비, 소화설비 ③ 업무별 별표·서식
    ①의 기준값은 val()로 읽으므로 법령 개정이 자동 반영된다. ②의 문장은 guide-text*.js(원문 요약). */
 const ALL_FAC=FACILITIES.map(x=>x.id),facMap=(ids,v)=>Object.fromEntries(ids.map(i=>[i,v]));
 // 조건: [정렬값, 표시문]. 시설별로 언제 그 업무가 생기는지.
@@ -83,19 +83,53 @@ const FORMS=[
 ['운반, 운송, 용기','',[['R','별표 19','운반 기준(혼재기준 포함)',K],['R','별표 20','기계 하역 운반용기'],['R','별표 21','운송 시 준수사항',K],['R','서식 48','위험물안전카드'],['R','서식 30','위험물용기 검사신청서'],['R','서식 31','위험물용기검사합격확인증']]],
 ['탱크시험자','',[['E','별표 7','기술능력·시설·장비'],['R','서식 36','등록신청서'],['R','서식 37','등록증'],['R','서식 38','변경신고서']]]
 ];
-function formLink([k,p,t,key]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/);return '<li>'+directLink((k==='E'?'영 ':'규칙 ')+p,annexUrl(k,kind,no))+'<span>'+esc(t)+(key?' <b class="guide-key">핵심</b>':'')+'</span>'+lawMark(k,p)+'</li>'}
-function formGuideView(q){
- const s=String(q||'').trim().toLowerCase(),hit=(g,x)=>!s||(g+' '+(x[0]==='E'?'영 ':'규칙 ')+x[1]+' '+x[2]).toLowerCase().replace(/\s/g,'').includes(s.replace(/\s/g,''));
- const out=FORMS.map(([g,t,a])=>[g,t,a.filter(x=>hit(g,x)).sort((x,y)=>(y[3]||0)-(x[3]||0))]).filter(x=>x[2].length);
- const local=!s||'임시저장 임시승인 소량위험물 지정수량 미만 조례 별지 승인신청서'.includes(s);
- return (out.map(([g,t,a])=>'<section class="guide-row"><h3>'+esc(g)+'</h3>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(formLink).join('')+'</ul></section>').join('')+
+// 시설별로 쓰는 별표·서식. 없으면 모든 시설 공통, 빈 배열이면 시설과 무관(시설 검색에서 제외).
+const but=(...x)=>ALL_FAC.filter(i=>!x.includes(i)),TANKS=['1','3','4','5','6','7','9','10','13'];
+const FORM_FAC={'R|서식 1':but('12'),'R|서식 2':['12'],'R|별표 1':['12'],'R|서식 3':['1','13'],'R|서식 4':['2'],'R|서식 5':['3'],'R|서식 6':['4'],'R|서식 7':['5'],'R|서식 8':['6'],'R|서식 9':['7'],'R|서식 11':['8'],'R|서식 12':['9'],'R|서식 13':['10'],'R|서식 14':['11'],'R|서식 15':['12'],'R|서식 17의2':['1','13'],'R|서식 18':['3','9'],
+'R|서식 16':but('12'),'R|서식 17':['12'],'E|별표 2':['2','3','4','5','6','7','8','9'],'E|별표 3':['10','11','12','13'],
+...Object.fromEntries(FACILITIES.map(x=>['R|별표 '+x.annex,[x.id]])),
+'R|서식 20':TANKS,'R|서식 21':TANKS,'E|별표 4':TANKS,'R|서식 22':but('12'),'R|서식 23':['12'],'R|서식 24':but('7'),'R|서식 25':['7'],
+'R|서식 32':but('7'),'E|별표 5':but('7'),'E|별표 6':but('7'),'R|서식 39':['1','2','3','8','9','12','13'],
+'R|서식 42':['1','2','3','5','7','8','9','10','12','13'],'R|서식 43':['1','2','3','5','7','8','9','10','12','13'],
+...Object.fromEntries(['44','45','46','39의2','40','41'].map(n=>['R|서식 '+n,['3']])),
+'E|별표 8':['1','3','13'],'R|별표 23':['1','3','13'],'R|별표 21':['7'],'R|서식 48':['7'],
+...Object.fromEntries(['R|별표 22','R|서식 33','R|서식 34','R|서식 35','R|서식 35의2','R|별표 19','R|별표 20','R|서식 30','R|서식 31','E|별표 7','R|서식 36','R|서식 37','R|서식 38'].map(k=>[k,[]]))};
+// 그 시설의 별표가 준용하는 다른 시설의 별표(test_guide.py가 원문과 대조)
+const ANNEX_USE={'1':[6,7,8],'2':[4],'3':[4],'4':[4,5,6],'5':[4,6,7],'6':[4,5,6,7,13],'7':[4,6,13],'8':[4],'9':[4,6],'10':[4,7,8,9,10],'11':[4],'12':[4],'13':[4,7,8,13]};
+const FAC_WORDS={'7':'탱크로리 유조차 유조차량','10':'주유소 셀프주유소','12':'송유배관','13':'보일러 충전소'};
+const FORM_WORDS={'R|별표 1의2':'변경허가 대상 구조 설비 변경','R|별표 2':'허가취소 사용정지 위반 차수','R|별표 3':'과징금','E|별표 9':'과태료 위반 금액','R|별표 18':'저장 취급 화기 온도 용기 적재 유별','R|별표 19':'운반용기 적재 혼재 위험등급','R|별표 21':'운송책임자 이동탱크 운송','R|별표 24':'교육 실무교육 강습','R|별표 25':'수수료 교육비','E|별표 1':'지정수량 품명 유별','E|별표 6':'자격 기능사 산업기사 기능장','E|별표 5':'자격 소방공무원경력자 교육이수자','R|서식 32':'선임 해임 퇴직','R|서식 43':'점검표 점검결과','R|서식 47':'검사 현장'};
+const squash=s=>String(s||'').toLowerCase().replace(/[\s·.,()]/g,'');
+function facMatch(q){return q.length<2?[]:FACILITIES.filter(x=>squash(x.name).includes(q)||q.includes(squash(x.name))||(FAC_WORDS[x.id]||'').split(' ').some(w=>w&&(w===q||q.length>2&&w.includes(q)))).map(x=>x.id)}
+// 별표 4~17은 편람 요약문 안에서도 찾아 어느 부분인지 알려 준다.
+function annexHit(p,q){const n=Number((p.match(/^별표 (\d+)$/)||[])[1]);if(!q||!n)return '';
+ if(n===17){for(const k of ['0',...ALL_FAC])for(const [a,t] of FIRE[k])if(squash(a+t).includes(q))return a;return ''}
+ const x=FACILITIES.find(x=>x.annex===n);if(!x)return '';const g=GUIDE[x.id],m=g.find(p=>p.k!=='부표'&&squash(p.t).includes(q))||g.find(p=>p.a.some(a=>squash(a[1]).includes(q)));return m?(m.k?m.k+' ':'')+m.t:''}
+const fileUrl=n=>LAW_SITE+'LSW/flDownload.do?flSeq='+n;
+function formLink([k,p,t,key,tag]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/),name=(k==='E'?'영 ':'규칙 ')+p,[h,d]=LAW_DATA.files?.[k+'|'+p]||[0,0],dl=(n,l)=>n?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+fileUrl(n)+'" aria-label="'+esc(name+' '+l+' 파일 받기')+'">'+l+'</a>':'';
+ return '<li><div class="form-name"><strong>'+esc(name)+(key?' <b class="guide-key">핵심</b>':'')+(tag==='준용'?' <b class="guide-key">준용</b>':'')+'</strong><span>'+esc(t)+(tag&&tag!=='준용'?'<small>내용: '+esc(tag)+'</small>':'')+'</span>'+lawMark(k,p)+'</div><div class="form-get">'+dl(h,'한글')+dl(d,'PDF')+directLink('원문',annexUrl(k,kind,no))+'</div></li>'}
+function formSearch(raw){
+ const q=squash(raw),fac=facMatch(q);
+ const pick=(g,x)=>{const [k,p,t,key]=x,id=k+'|'+p,own=FORM_FAC[id];
+  if(fac.length){const n=Number((k==='R'&&p.match(/^별표 (\d+)$/)||[])[1]);
+   if(!own||own.some(i=>fac.includes(i)))return [k,p,t,key,''];
+   if(n&&fac.some(i=>ANNEX_USE[i].includes(n)))return [k,p,t,0,'준용']}
+  if(!q||squash(g+(k==='E'?'영':'규칙')+p+t+(FORM_WORDS[id]||'')).includes(q))return [k,p,t,key,''];
+  const h=!fac.length&&k==='R'?annexHit(p,q):'';return h?[k,p,t,key,h]:null};
+ const own=x=>{const o=FORM_FAC[x[0]+'|'+x[1]];return x[4]==='준용'?0:fac.length&&o&&o.length<4?3:x[3]?2:1};
+ return {fac,groups:FORMS.map(([g,t,a])=>[g,t,a.map(x=>pick(g,x)).filter(Boolean).sort((x,y)=>own(y)-own(x))]).filter(x=>x[2].length).sort((a,b)=>fac.length?(b[0]==='시설 기준')-(a[0]==='시설 기준'):0)};
+}
+function formGuideView(raw){
+ const s=String(raw||'').trim(),{fac,groups}=formSearch(s),n=groups.reduce((a,g)=>a+g[2].length,0);
+ const local=!s||fac.some(i=>TEMP_TYPES.includes(i))||'임시저장 임시승인 소량위험물 지정수량 미만 조례 별지 승인신청서'.includes(s);
+ return ((s&&n?'<p class="form-count" role="status">'+esc(fac.length?(fac.length>3?'"'+s+'" 시설 '+fac.length+'종':fac.map(i=>f(i).name).join(', '))+'에 쓰는 별표·서식 '+n+'개':'"'+s+'" 검색 결과 '+n+'개')+'</p>':'')+
+ groups.map(([g,t,a])=>'<section class="guide-row"><h3>'+esc(g)+'</h3>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(formLink).join('')+'</ul></section>').join('')+
  (local?'<section class="guide-row"><h3>임시저장·취급, 소량위험물(경기도 조례)</h3><p class="muted">별지 서식은 조례 전문에서 엽니다. 2027. 2. 17.부터 전부개정 조례를 적용합니다.</p><div class="refs">'+refs('O:제11조;N:제10조;O:제3조;N:제3조')+'</div></section>':''))||'<div class="empty">찾는 별표·서식이 없습니다.</div>';
 }
 function guideView(){
  const s=state.guide,tab=s.tab,fac=s.facility;
- const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 변경허가, 과태료, 서식 32"></label>':
+ const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 주유취급소, 방유제, 과태료, 서식 32"></label>':
  '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?'<optgroup label="── 모든 시설 공통 ──"><option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option></optgroup>':'')+'</select></label>';
- main.innerHTML=head('기준·서식 모음','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "수량·시설 판단"을 쓰세요.')+
+ main.innerHTML=head('실무 편람','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "위험물 업무판단"을 쓰세요.')+
  '<div class="tooltabs guide-tabs">'+[['duty','시설별 업무'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
  '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?dutyGuideView(fac==='0'?'':fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
  $('#guideFacility')?.addEventListener('change',e=>{s.facility=e.target.value;render()});

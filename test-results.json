@@ -522,6 +522,18 @@
       "pass": true
     },
     {
+      "name": "실무 편람: 시설 13종 검색에 전용·공통 별표와 서식이 모두 나옴",
+      "pass": true
+    },
+    {
+      "name": "실무 편람: 내용 검색과 과태료",
+      "pass": true
+    },
+    {
+      "name": "실무 편람: 파일 번호가 있으면 받기 단추, 형식이 다르면 버림",
+      "pass": true
+    },
+    {
       "name": "기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값",
       "pass": true
     },
@@ -590,7 +602,7 @@
       "pass": true
     }
   ],
-  "passed": 147,
-  "total": 147,
+  "passed": 150,
+  "total": 150,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

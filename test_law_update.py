@@ -101,4 +101,15 @@ except SystemExit as e:code=e.code
 test('조회 실패 시 기존 자료 유지, 인증값 비노출',code and U.OUT.read_text()=='{"keep":1}' and 'SECRETKEY' not in str(code))
 U.Api=lambda oc:Fake({'E':{'2027-03-01':(edit('E','17',('50만','30만')),A1)}});os.environ['NOTICE']=str(tmp/'n.md');U.main();first=(tmp/'n.md').read_text();(tmp/'n.md').unlink();U.main()
 test('알림은 새 개정에 한 번만',('정기검사' in first) and not (tmp/'n.md').exists())
+class Files(Fake):
+    n=0
+    def get(s,path,**p):
+        r=super().get(path,**p)
+        if path=='lawService.do' and p.get('target')=='eflaw':
+            Files.n+=1
+            for i,b in enumerate(r.iter('별표단위')):
+                for tag,v in (('별표서식파일링크',f'/LSW/flDownload.do?flSeq={100+i}'),('별표서식PDF파일링크',f'/LSW/flDownload.do?flSeq={500+i}')):ET.SubElement(b,tag).text=v
+        return r
+fs,of=U.form_files(Files(),{},'2026-12-24');n1=Files.n;fs2,_=U.form_files(Files(),{'files':fs,'filesOf':of},'2026-12-24')
+test('별표·서식 파일 번호: 한글·PDF 구분, 시행본이 같으면 다시 읽지 않음',fs['E|별표 1']==[100,500] and 'R|서식 22' in fs and fs2==fs and Files.n==n1)
 ok=sum(x['pass'] for x in res);(R0/'test-law-results.json').write_text(json.dumps({'passed':ok,'total':len(res),'results':res},ensure_ascii=False,indent=2));print(ok,'/',len(res));sys.exit(ok!=len(res))
