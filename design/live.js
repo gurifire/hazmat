@@ -3,17 +3,17 @@ let colorMode=prefs().appearance==='light'?'light':'dark';
 function art(d){return '<div class="motion-art" aria-hidden="true"><canvas data-motion-art="m01" width="310" height="270"></canvas></div>'}
 const FIELD_MENU=[
  ['home','◈','홈'],
- ['tasks','＋','새 검토'],['case','✓','진행 건'],['cases','▤','검토함'],
- ['calc','∑','수량·시설 판단'],['tools','◷','기한·수치 산정'],['guide','▦','기준·서식'],['enforce','!','행정처분'],['sources','§','판단 근거']
+ ['tasks','＋','새 검토'],['cases','▤','검토함'],
+ ['calc','∑','수량·시설 판단'],['tools','◷','기한·수치 산정'],['guide','▦','기준·서식'],['enforce','!','행정처분'],['sources','§','법령·개정 내역']
 ];
 renderNav=function(){
- const current=state.view==='report'?'case':state.view;
+ const current=['report','case'].includes(state.view)?'cases':state.view;
  $('#crumb').textContent=FIELD_MENU.find(x=>x[0]===current)?.[2]||'검토 결과';
  $('#nav').innerHTML='<div class="navgroup">'+FIELD_MENU.map(([k,i,t])=>'<button type="button" class="'+(current===k?'active':'')+'" data-view="'+k+'" '+(current===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+i+'</span><span>'+t+(k==='sources'&&newChanges().length?' <b class="navcount" aria-label="새 개정 알림">'+newChanges().length+'</b>':'')+'</span></button>').join('')+'</div>';
 }
 home=function(){
  const d=TANKFIELD_BASE;
- const tiles=[['calc','∑','수량·시설 판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','기한·수치 산정','신고·처리기한과 전문 계산'],['guide','▦','기준·서식','수량별 업무, 시설별 기준, 별표·서식 모음'],['sources','§','판단 근거','법령 원문, 개정 및 검증 자료']];
+ const tiles=[['calc','∑','수량·시설 판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','기한·수치 산정','신고·처리기한과 전문 계산'],['guide','▦','기준·서식','수량별 업무, 시설별 기준, 별표·서식 모음'],['sources','§','법령·개정 내역','법령 원문, 개정 및 검증 자료']];
  main.innerHTML=lawAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section><div class="desk-notice">'+note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요. 검토 기록은 이 기기에만 자동 저장되니 중요한 건은 백업하세요.','warn')+'</div></div>';
 }
 const baseRender=render;

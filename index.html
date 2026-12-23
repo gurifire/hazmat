@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xxNfYOJl6+TUfudtpaLrlTbkI/eNoRSjS9P/kSdRKoE=' 'sha256-Kx7bXvgKfdu7sbNqbuD4cU+cqACOt2P49re3yGy9yEA=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-xwILPqX5TRe/ynLKNicv8YmDmslDPsYmnytYJRV3sW0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tiPwsrde/ScGK2WRzmLRH/WvFTVvQJ+z2+JvBjwvfHg=' 'sha256-XcmXO3qWu+bcePcmd7J5rvOg2zaFyynF25VByBRjQDU=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-yMld6NmoXok9MnLwpFH0IeGfY2WncinmKJ/+vItifD4='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHJlY3Qgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIiByeD0iMTciIGZpbGw9IiNlOGM3ODkiLz48cGF0aCBkPSJNMTYgMjF2MzBjMCA1IDkgOSAyMCA5czIwLTQgMjAtOVYyMXoiIGZpbGw9IiMyMjFlMTYiLz48ZWxsaXBzZSBjeD0iMzYiIGN5PSIyMSIgcng9IjIwIiByeT0iOCIgZmlsbD0iI2U4Yzc4OSIgc3Ryb2tlPSIjMjIxZTE2IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjYgNDNsNyA3IDEzLTEzIiBzdHJva2U9IiNlOGM3ODkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -688,10 +688,13 @@ footer .btn{margin-top:10px}
 .guide-key{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--blue);border-radius:9px;color:var(--blue);font-size:12px;line-height:18px}
 @media(min-width:721px){#guideBody .guide-part dl>div,#guideBody .guide-row dl>div,.guide-fire>div{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:16px}#guideBody .guide-row dl>div{grid-template-columns:220px minmax(0,1fr)}#guideBody .guide-fire>div{grid-template-columns:150px minmax(0,1fr)}#guideBody .guide-part dl:not(.guide-fire)>div{grid-template-columns:52px minmax(0,1fr)}#guideBody dd{margin:0}#guideBody .form-list{columns:2;column-gap:28px}.form-list li{break-inside:avoid}}
 @media(max-width:720px){.guide-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.guide-tabs .btn{width:100%;min-height:48px;padding:8px 4px}}
-.guide-glance dt{color:var(--blue)!important}.guide-more summary{cursor:pointer;font-weight:700;font-size:16px;min-height:32px}.guide-more .guide-step{margin-top:18px}.guide-row>.guide-part{margin-top:4px}.guide-row>.guide-part summary{font-size:14px;color:var(--muted);padding:12px 2px}
+.guide-glance dt{color:var(--blue)!important}
 @media(min-width:1060px){body[data-theme^=d] .navgroup{gap:2px;flex-wrap:nowrap}body[data-theme^=d] #nav button{padding:8px 7px;gap:6px;font-size:13px}}
 @media(min-width:1060px) and (max-width:1239px){body[data-theme^=d] #nav .navicon{display:none}}
 @media(min-width:721px) and (max-width:899px){body[data-theme^=d] #nav .navicon{display:none}}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.resume{margin-bottom:16px;border-color:var(--blue)!important}.resume small{color:var(--blue);font-weight:700;font-size:13px}.resume h2{border:0!important;margin:2px 0!important;padding:0!important}.resume p{margin:2px 0}
+@media(max-width:720px){.resume .btn{width:100%}}
+.needs-build{border-top:1px solid var(--line)}.needs-build summary{display:list-item;cursor:pointer;padding:13px 2px;min-height:48px;font-weight:700;font-size:15px;color:var(--blue)}.needs .needs-build dl{margin:0}
 
 @media(min-width:1060px){body[data-layout="topbar"] .desk{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"hero status" "actions records" "notice notice"}}</style>
 </head>
@@ -701,7 +704,7 @@ footer .btn{margin-top:10px}
   <div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="17" fill="#e8c789"/><path d="M16 21v30c0 5 9 9 20 9s20-4 20-9V21z" fill="#221e16"/><ellipse cx="36" cy="21" rx="20" ry="8" fill="#e8c789" stroke="#221e16" stroke-width="5"/><path d="M26 43l7 7 13-13" stroke="#e8c789" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>위험물 검토 도우미</strong><small>허가·신고 검토와 기한 계산</small></div></div>
   
   <nav id="nav" aria-label="업무 메뉴"></nav><button type="button" id="closeMenu" aria-label="메뉴 닫기">닫기 ×</button>
-  <div class="sidefoot">V2.4</div>
+  <div class="sidefoot">V2.5</div>
 </aside>
 <div class="shell">
   <header class="top"><button class="mobile-menu" id="menu" aria-label="메뉴 열기">☰</button><div class="crumb">위험물 검토 도우미 <span>/</span> <strong id="crumb">홈</strong></div><div class="topright"><span class="topstatus" id="storeStatus" role="status">이 기기에 자동 저장</span><button type="button" class="btn small" id="appearanceToggle" aria-pressed="false">☀ 밝게</button><button type="button" class="btn small" id="motionToggle" aria-pressed="false">Ⅱ 멈춤</button><button class="btn small" id="backup" aria-label="백업 파일 저장">백업</button><label class="btn small file" title="백업 파일 열기">복원<input type="file" accept=".json,application/json" id="import"></label></div></header>
@@ -1302,7 +1305,7 @@ const LAW_BASE={"dates":{"L":"2025-08-07","E":"2026-07-01","R":"2026-07-01","N":
 "proc.periodicChange":{"v":5,"label":"처리기간 · 정기검사 시기 변경승인","unit":"일","law":"R","part":"서식 45"}
 }};
 
-const APP_VERSION='2.4';
+const APP_VERSION='2.5';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)
 // date=앱 판정 로직이 근거로 삼은 시행일. 링크에는 날짜·일련번호를 넣지 않아 국가법령정보센터의 현재 원문이 열린다.
 // 예외: O(종전 조례)는 경과조치 확인용이므로 일부러 옛 시행본에 고정한다.
@@ -1383,7 +1386,7 @@ const DEADLINES=[
    LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
-const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-23", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "app": "2.4"};
+const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-23", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "app": "2.5"};
 let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[]};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
@@ -1944,14 +1947,29 @@ function facilityNeeds(c){
  const changed=['별표 17','별표 '+x.annex].flatMap(p=>changesOf('R',p)).filter(z=>z.ef<=D&&z.kind!=='wording');
  return {facility:x.name,annex:x.annex,ratio:N,volume:vol,level:lv,rows,asks,changed};
 }
+// 설치할 설비 말고 함께 볼 위치·구조 기준(규칙 별표 4~16 요약). test_guide.py가 숫자를 원문과 대조한다.
+const BUILD_1=[['건축물','지하층 금지, 벽·기둥·바닥·보·지붕 불연재료(연소 우려 외벽은 내화구조), 30분 이상 방화문, 망입유리'],['취급탱크','지정수량 5분의 1 이상이면 옥외는 방유제(1기 용량의 50% 이상), 옥내는 전량을 수용하는 방유턱'],['배관','강관 등 금속성, 내압시험(액체 1.5배, 기체 1.1배 이상), 부식방지, 지하 접합부 점검구'],['안전장치','온도측정장치, 압력계와 안전장치, 정전기 제거설비, 누출·비산 방지 구조']];
+const NEEDS_BUILD={'1':BUILD_1,'13':BUILD_1,
+'2':[['창고 규모','독립된 단층 전용 창고, 처마높이 6m 미만, 바닥면적 1,000㎡ 또는 2,000㎡ 이하(품명별)'],['창고 구조','벽·기둥·바닥 내화구조, 보·서까래 불연재료, 지붕은 가벼운 불연재료에 천장 금지, 망입유리'],['수납장','불연재료로 견고한 기초에 고정, 용기 낙하 방지'],['별도 기준','다층, 복합용도, 소규모, 고인화점, 지정과산화물 등은 특례 기준 확인']],
+'3':[['탱크 본체','두께 3.2mm 이상 강철판 등, 충수시험(압력탱크는 수압시험), 외면·밑판 부식방지, 지진·풍압에 견디게 고정'],['기초·지반','50만 L 이상 준특정, 100만 L 이상 특정옥외저장탱크 기준'],['펌프·배관','펌프설비 공지 3m 이상, 탱크와는 보유공지의 3분의 1 이상, 배관은 지진 등에 탱크 결합부가 손상되지 않게']],
+'4':[['배치','탱크와 벽, 탱크 상호 간 0.5m 이상'],['전용실','벽·기둥·바닥 내화구조, 보·지붕 불연재료, 천장 금지, 30분 이상 방화문, 채광·조명·환기·배출설비. 단층 외 건축물은 별도 기준'],['탱크 본체','충수시험 또는 수압시험, 외면 녹 방지, 주입구·펌프·배관은 별표 6 준용']],
+'5':[['매설 위치','전용실은 벽·피트·대지경계선 등에서 0.1m 이상, 탱크 윗부분은 지면에서 0.6m 이상 아래, 탱크 상호 간 1m 이상(합계 100배 이하 0.5m)'],['탱크 본체','용량별 강판 두께 3.20mm 이상, 수압시험 70kPa로 10분간, 외면 부식방지'],['배관·주입구','배관은 탱크 윗부분에 설치, 주입구는 옥외, 맨홀은 지면까지 올라오지 않게']],
+'6':[['탱크 본체','두께 3.2mm 이상 강판, 70kPa로 10분간 수압시험, 외면 녹 방지, 움직이거나 넘어지지 않게 고정']],
+'7':[['탱크 본체','두께 3.2mm 이상 강철판 등, 70kPa로 10분간 수압시험, 외면 부식방지'],['상치장소','옥외는 화기 취급장소·인근 건축물에서 5m 이상(1층 건축물 3m), 옥내는 내화·불연 건축물의 1층'],['주입설비','불꽃이 나지 않는 결합금속구, 길이 50m 이내, 분당 200L 이하'],['차량 고정','컨테이너식은 하중의 4배에 견디는 체결금속구']],
+'8':[['장소·품명','영 별표 2의 허용 품명만, 습기 없고 배수가 잘되는 곳'],['선반','불연재료로 고정, 높이 6m 이하, 용기 낙하 방지'],['덩어리 황','경계표시 안 100㎡ 이하, 높이 1.5m 이하, 배수구와 분리장치']],
+'9':[['암반','투수계수 1초당 10만분의 1m 이하 천연암반, 지하수면 아래, 내벽 낙반 방지'],['수리조건','유입 지하수는 충전량보다 적게, 지하수압은 최대운영압보다 크게, 필요 시 수벽공'],['펌프·배관','펌프는 전용공동에 설치, 압력계·안전장치·정전기 제거·배관·주입구는 별표 4·별표 6 준용']],
+'10':[['고정주유설비','도로경계선 4m, 부지경계선·담·벽 2m 이상, 주유관 5m 이내'],['건축물','허용 용도만, 직원 외 출입 부분 1,000㎡ 이하, 내화구조 또는 불연재료, 30분 이상 방화문'],['캐노피·펌프실','캐노피 안 배관은 점검구, 펌프실은 집유·환기·배출설비'],['별도 기준','옥내, 셀프, 고속국도, 자가용, 선박, 항공기, 철도, 수소충전 특례 확인']],
+'11':[['건축물','보·천장 불연재료, 상층 바닥 내화구조, 망입유리. 제2종은 벽·기둥·바닥·보도 내화구조']],
+'12':[['설치장소','터널 안, 고속국도 차도·갓길, 수원, 붕괴 위험 급경사지 금지(예외 있음)'],['배관','강관 등, 외경별 두께 4.5mm 이상, 부식방지, 용접부 비파괴시험, 1.25배 이상으로 4시간 이상 내압시험'],['매설','건축물과 1.5m 이상, 깊이 산·들 0.9m, 그 밖 1.2m 이상. 도로·철도·하천은 별도 기준']]};
 function needsBlock(c){
  const n=facilityNeeds(c);if(!n)return '';
  const cond=[n.facility,n.ratio===null?'배수 미입력':prettyNumber(fmt(n.ratio,2))+'배',n.volume===null?'':'탱크 '+prettyNumber(fmt(n.volume,0))+' L'].filter(Boolean).join(' · ');
- return '<section class="needs" aria-label="이 조건에서 설치할 것"><h4>이 조건에서 설치할 것</h4><p class="needs-cond">'+esc(cond)+'</p>'+
+ return '<section class="needs" aria-label="이 조건의 설치·구조 기준"><h4>이 조건의 설치·구조 기준</h4><p class="needs-cond">'+esc(cond)+'</p>'+
  (n.changed.length?note('개정된 '+n.changed.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래는 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
  '<dl>'+n.rows.map(r=>'<div><dt>'+esc(r.k)+(r.open?' <span class="needs-open">확인 필요</span>':'')+'</dt><dd>'+esc(r.v)+'</dd></div>').join('')+'</dl>'+
  (n.asks.length?'<div class="needs-asks"><strong>더 확인할 조건</strong><ul>'+n.asks.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>':'')+
- '<p class="needs-foot">주요 설비만 요약했습니다. 전기설비 장소는 100㎡마다 소형수동식소화기 1개 이상을 더합니다. 세부 기준과 특례는 별표 '+n.annex+', 별표 17 원문으로 확정하세요.</p></section>';
+ '<details class="needs-build"><summary>함께 볼 위치·구조 기준</summary><dl>'+NEEDS_BUILD[c.facility].map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></details>'+
+ '<p class="needs-foot">주요 기준만 요약했습니다. 전기설비 장소는 100㎡마다 소형수동식소화기 1개 이상을 더합니다. 세부 기준과 특례는 별표 '+n.annex+', 별표 17 원문으로 확정하세요.</p></section>';
 }
 
 /* 시설별 위치·구조·설비 기준 요약(규칙 별표 4~16)과 소화·경보·피난설비 요약(별표 17).
@@ -2616,25 +2634,25 @@ function dutyGuide(D){
  const pv={...Object.fromEntries(['1','2','3','8','13'].map(i=>[i,x(V('prevent.'+i))])),'9':any(),'12':any()};
  const ug=[2,'지하에 매설한 취급탱크가 있으면'];
  return [
- {n:'설치허가, 변경허가, 완공검사',t:'install',r:'L:제6·9조',f:facMap(ALL_FAC,one),d:'주택 난방용 등 법 제6조제3항의 허가 예외는 따로 확인'},
- {n:'위험물안전관리자 선임, 안전교육',t:'manager',r:'L:제15·28조;E:제13조·별표 6',f:facMap(ALL_FAC.filter(i=>i!=='7'),one),d:'이동탱크저장소와 허가 예외 시설은 선임 제외. 해임·퇴직 후 '+V('dl.4')+'일 이내 재선임, 선임 후 '+V('dl.5')+'일 이내 신고'},
- {n:'위험물운송자 자격, 운송기준',t:'education',r:'L:제21조;E:제19조;R:별표 21',f:{'7':any()},d:'알킬알루미늄등은 운송책임자의 감독·지원'},
- {n:'탱크안전성능검사(충수·수압)',t:'tanktest',r:'L:제8조;E:제8조',f:{...facMap(['3','4','5','6','7','10'],[3,'액체위험물 탱크가 있으면']),...facMap(['1','13'],[3,'지정수량 이상 액체위험물 탱크가 있으면'])},d:'고압가스 특정설비 검사 합격, 산업안전보건법 안전인증 탱크는 제외'},
+ {n:'설치허가, 변경허가, 완공검사',t:'install',r:'L:제6·9조',f:facMap(ALL_FAC,one)},
+ {n:'위험물안전관리자 선임, 안전교육',t:'manager',r:'L:제15·28조;E:제13조·별표 6',f:facMap(ALL_FAC.filter(i=>i!=='7'),one)},
+ {n:'위험물운송자 자격, 운송기준',t:'education',r:'L:제21조;E:제19조;R:별표 21',f:{'7':any()}},
+ {n:'탱크안전성능검사(충수·수압)',t:'tanktest',r:'L:제8조;E:제8조',f:{...facMap(['3','4','5','6','7','10'],[3,'액체위험물 탱크가 있으면']),...facMap(['1','13'],[3,'지정수량 이상 액체위험물 탱크가 있으면'])}},
  {n:'탱크안전성능검사(기초·지반, 용접부)',t:'tanktest',r:'E:제8조·별표 4',f:{'3':L(V('tankGround'),' (특정옥외탱크)')}},
  {n:'탱크안전성능검사(암반탱크)',t:'tanktest',r:'E:제8조·별표 4',f:{'9':any()}},
  {n:'한국소방산업기술원 기술검토',t:'install',r:'E:제6조;R:제9조',f:{'1':x(V('techRatio')),'13':x(V('techRatio')),'3':L(V('techTank')),'9':any()}},
- {n:'예방규정 작성·제출',t:'prevention',r:'L:제17조;E:제15조',f:pv,d:'일반취급소 예외: 제4류(특수인화물 제외)만 '+V('prevent.exMax')+'배 이하(제1석유류·알코올류 '+V('prevent.exLimited')+'배 이하)로 취급하는 보일러 등 소비, 옮겨 담기·차량탱크 주입'},
+ {n:'예방규정 작성·제출',t:'prevention',r:'L:제17조;E:제15조',f:pv},
  {n:'예방규정 이행실태 평가',t:'prevention',r:'L:제17조제4항;E:제15조',f:facMap(['1','2','3','8','9','12','13'],x(V('evaluation'),'(예방규정 대상 중)'))},
- {n:'정기점검, 결과 제출',t:'periodic',r:'L:제18조;E:제16조',f:{...pv,'5':any(),'7':any()},d:'연 1회 이상, 점검일부터 '+V('dl.6')+'일 이내 결과 제출'},
- {n:'정기점검(지하 취급탱크)',t:'periodic',r:'E:제16조',f:facMap(['1','10','13'],ug),d:'배수와 관계없이 대상'},
+ {n:'정기점검, 결과 제출',t:'periodic',r:'L:제18조;E:제16조',f:{...pv,'5':any(),'7':any()}},
+ {n:'정기점검(지하 취급탱크)',t:'periodic',r:'E:제16조',f:facMap(['1','10','13'],ug)},
  {n:'정기검사, 구조안전점검',t:'periodic',r:'L:제18조제3항;E:제17조;R:제65·70조',f:{'3':L(V('regular'),' (특정·준특정)')}},
- {n:'자체소방대',t:'brigade',r:'L:제19조;E:제18조·별표 8;R:제73조',f:{...facMap(['1','13'],x(V('brigade'),'(사업소 제4류 합계)')),'3':x(V('brigadeTank'),'(제4류)')},d:'제조소·일반취급소 합계 12만배 미만 1대·5인, 24만배 미만 2대·10인, 48만배 미만 3대·15인, 48만배 이상 4대·20인. 옥외탱크 2대·10인. 보일러 소비 등 일부 일반취급소 제외'},
- {n:'경보설비',r:'R:제42조·별표 17',f:{...facMap(ALL_FAC.filter(i=>!['7','12'].includes(i)),x(10)),'12':any()},d:'이동탱크저장소 제외'},
- {n:'자동화재탐지설비',r:'R:별표 17',f:{'1':[100,'100배 이상(옥내 취급)'],'13':[100,'100배 이상(옥내 취급)'],'2':x(100)},d:'연면적·처마높이·복합건축물 조건은 시설별 기준에서 확인'},
+ {n:'자체소방대',t:'brigade',r:'L:제19조;E:제18조·별표 8;R:제73조',f:{...facMap(['1','13'],x(V('brigade'),'(사업소 제4류 합계)')),'3':x(V('brigadeTank'),'(제4류)')}},
+ {n:'경보설비',r:'R:제42조·별표 17',f:{...facMap(ALL_FAC.filter(i=>!['7','12'].includes(i)),x(10)),'12':any()}},
+ {n:'자동화재탐지설비',r:'R:별표 17',f:{'1':[100,'100배 이상(옥내 취급)'],'13':[100,'100배 이상(옥내 취급)'],'2':x(100)}},
  {n:'자동화재탐지설비, 자동화재속보설비',r:'R:별표 17',f:{'3':L(10000000,' (특수인화물·제1석유류·알코올류)')}},
- {n:'소화난이도 Ⅱ 소화설비',r:'R:별표 17',f:{'1':x(10),'13':x(10),'2':x(10),'8':[10,'10배 이상(제1석유류·알코올류·인화성고체)']},d:'그 밖의 시설과 면적·높이 조건은 시설별 기준에서 확인'},
+ {n:'소화난이도 Ⅱ 소화설비',r:'R:별표 17',f:{'1':x(10),'13':x(10),'2':x(10),'8':[10,'10배 이상(제1석유류·알코올류·인화성고체)']}},
  {n:'소화난이도 Ⅰ 소화설비',r:'R:별표 17',f:{'1':x(100),'13':x(100),'2':x(150),'8':[100,'100배 이상(제1석유류·알코올류·인화성고체)'],'12':any()}},
- {n:'피뢰설비',r:'R:별표 4·별표 5·별표 6·별표 15',f:{...facMap(['1','2','3','13'],x(10)),'12':any()},d:'제6류 제외, 주위 상황에 따른 예외'},
+ {n:'피뢰설비',r:'R:별표 4·별표 5·별표 6·별표 15',f:{...facMap(['1','2','3','13'],x(10)),'12':any()}},
  {n:'방유제 간막이 둑',r:'R:별표 6',f:{'3':L(10000000)}},
  {n:'용량·수량 한도',r:'R:별표 7·별표 9·별표 10·별표 13·별표 14',f:{'4':[1e12,'40배 이하(제4석유류·동식물유류 외 제4류 2만 L 이하), 단층 외 건축물 2층 이상은 10배 이하(5천 L 이하)'],'6':[1e12,'탱크 1기 600L 이하, 3기 이하'],'7':[1e12,'알킬알루미늄등 1,900L 미만'],'10':[1e12,'전용탱크 5만 L(고속국도 6만 L), 보일러용 1만 L, 폐유탱크 합계 2,000L 이하'],'11':[1e12,'제1종 20배 이하, 제2종 40배 이하']}}
  ];
@@ -2642,28 +2660,30 @@ function dutyGuide(D){
 // 안전관리자 자격: 이 범위 안이면 기능사(경력 무관)·교육이수자·소방공무원경력자도 가능. 그 밖은 기능장·산업기사 또는 2년 이상 경력 기능사.
 const O2='제2석유류·제3석유류·제4석유류·동식물유류';
 const MANAGER_EASY={'1':'제4류만 5배 이하','2':'제4류만 5배 이하, 또는 알코올류·'+O2+'만 40배 이하','3':'제4류만 5배 이하, 또는 '+O2+'만 40배 이하','4':'제4류만 5배 이하, 또는 '+O2+'만','5':'제4류만 40배 이하, 또는 제1석유류·알코올류·'+O2+'만 250배 이하','6':'제4류만','8':'제4류만 40배 이하','10':'모든 주유취급소','11':'제4류만 5배 이하, 또는 제1석유류·알코올류·'+O2+'만','13':'보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외) 50배 이하(제1석유류·알코올류 10배 이하), 제4류만 10배 이하, '+O2+'만 20배 이하, 농어촌 자가발전시설'};
-const TANK_EASY='보일러·버너 등에 공급하는 탱크저장소, 선박·철도·항공기 주유취급소에 공급하는 탱크저장소 250배 이하(제1석유류 100배 이하)도 같음';
 const guideHold=(r,D)=>holdsFor(r,D).length?' <span class="needs-open">개정, 원문 확인</span>':'';
+const refRow=r=>'<section class="guide-row"><h3>원문</h3><div class="refs">'+refs(r)+'</div></section>';
 function dutyGuideView(fac){
- const D=TODAY(),all=dutyGuide(D),link=x=>x.t?button('검토 시작','new-case','small','data-id="'+x.t+'" aria-label="'+esc(x.n)+' 검토 시작"'):'';
+ const D=TODAY(),V=k=>val(k,D),all=dutyGuide(D);
  if(!fac)return '<div class="guide-list">'+all.map(x=>{const g=new Map();for(const i of ALL_FAC)if(x.f[i]){const [o,t]=x.f[i];if(!g.has(t))g.set(t,{o,f:[]});g.get(t).f.push(f(i).name)}
-  return '<section class="guide-row"><h3>'+esc(x.n)+guideHold(x.r,D)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.f.length>=12?'모든 시설'+(v.f.length<13?'('+ALL_FAC.filter(i=>!x.f[i]).map(i=>f(i).name).join(', ')+' 제외)':''):v.f.join(', '))+'</dd></div>').join('')+'</dl><details class="guide-part"><summary>설명과 근거</summary>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div class="refs">'+refs(x.r)+'</div></details></section>'}).join('')+'</div>';
- const g=new Map();for(const x of all)if(x.f[fac]){let [o,t]=x.f[fac],y=x;if(o===1e12){y={...x,n:t};t=x.n}if(!g.has(t))g.set(t,{o,a:[]});g.get(t).a.push(y)}
- const list=[...g].sort((a,b)=>a[1].o-b[1].o);
- return '<div class="guide-list"><section class="guide-row guide-glance"><h3>'+esc(f(fac).name)+' 한눈에</h3><dl>'+list.map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.a.map(x=>x.n).join(' / '))+'</dd></div>').join('')+'</dl></section><details class="guide-row guide-more"><summary>업무별 설명, 근거, 검토 시작</summary>'+list.map(([t,v])=>'<section class="guide-step"><h3>'+esc(t)+'</h3><ul>'+v.a.map(x=>'<li><strong>'+esc(x.n)+'</strong>'+guideHold(x.r,D)+(x.d?'<p class="muted">'+esc(x.d)+'</p>':'')+'<div class="refs">'+refs(x.r)+'</div>'+link(x)+'</li>').join('')+'</ul></section>').join('')+'</details>'+
- (MANAGER_EASY[fac]?'<section class="guide-row"><h3>안전관리자 자격 완화 범위</h3><p>'+esc(MANAGER_EASY[fac])+'</p><p class="muted">이 범위면 위험물기능사(경력 무관), 안전관리자교육이수자, 소방공무원경력자도 가능합니다. 벗어나면 위험물기능장·산업기사 또는 2년 이상 실무경력 기능사입니다.'+(['2','3','4','5','6'].includes(fac)?' '+esc(TANK_EASY)+'.':'')+' 교육이수자·소방공무원경력자는 제4류만 취급할 수 있습니다.</p><div class="refs">'+refs('E:별표 5·별표 6')+'</div></section>':'')+'</div>';
+  return '<section class="guide-row"><h3>'+esc(x.n)+guideHold(x.r,D)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.f.length>=12?'모든 시설'+(v.f.length<13?'('+ALL_FAC.filter(i=>!x.f[i]).map(i=>f(i).name).join(', ')+' 제외)':''):v.f.join(', '))+'</dd></div>').join('')+'</dl></section>'}).join('')+refRow('E:제6조·제8조·제15~18조;R:별표 17')+'</div>';
+ const g=new Map();for(const x of all)if(x.f[fac]){const [o,t]=x.f[fac],lim=o===1e12,k=lim?x.n:t;if(!g.has(k))g.set(k,{o,a:[]});g.get(k).a.push(esc(lim?t:x.n)+guideHold(x.r,D))}
+ const ex=fac==='13'?'예방규정은 보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외)만 '+V('prevent.exMax')+'배 이하(제1석유류·알코올류 '+V('prevent.exLimited')+'배 이하) 취급하면 제외. 자체소방대는 보일러 소비 등 일부 제외':'';
+ return '<div class="guide-list"><section class="guide-row guide-glance"><h3>'+esc(f(fac).name)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+v.a.join(' / ')+'</dd></div>').join('')+
+ (ex?'<div><dt>예외</dt><dd>'+esc(ex)+'</dd></div>':'')+
+ (MANAGER_EASY[fac]?'<div><dt>기능사·교육이수자·소방경력자도 안전관리자 가능</dt><dd>'+esc(MANAGER_EASY[fac])+'</dd></div>':'')+'</dl></section>'+
+ refRow('R:별표 '+f(fac).annex+'·별표 17;E:제15~18조·별표 6')+'</div>';
 }
 function parseGuide(raw){const G={};let c,p;for(const l of raw.split('\n')){if(!l)continue;if(l[0]==='@'){c=G[l.slice(1)]=[];continue}const i=l.indexOf('|');if(l[0]==='='){p={k:l.slice(1,i),t:l.slice(i+1),a:[]};c.push(p)}else (p&&c.length?p.a:c).push([l.slice(0,i),l.slice(i+1)])}return G}
 const GUIDE=parseGuide(GUIDE_TEXT+GUIDE_TEXT2),FIRE=(()=>{const G={};let c;for(const l of FIRE_TEXT.split('\n')){if(!l)continue;if(l[0]==='@')c=G[l.slice(1)]=[];else{const i=l.indexOf('|');c.push([l.slice(0,i),l.slice(i+1)])}}return G})();
 const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl>'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl></details>').join('');
 const fireRows=a=>'<dl class="guide-fire">'+a.map(([k,t])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl>';
 function standardGuideView(fac){
+ if(fac==='0')return '<section class="card"><span class="tag blue">모든 시설 공통</span><h2 class="topgap">소화설비 설치기준</h2><p class="muted">특정 시설이 아니라 해당 설비를 설치하는 모든 시설에 적용합니다.</p><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireRows(FIRE['0'])+'</section><section class="card"><span class="tag blue">모든 시설 공통</span><h2 class="topgap">위험물별 맞는 소화설비(적응성)</h2>'+fireRows(FIT_ROWS)+'</section>';
  const x=f(fac),D=TODAY(),ch=['별표 17','별표 '+x.annex,...(fac==='13'?['별표 4']:[])].flatMap(p=>changesOf('R',p)).filter(z=>z.ef<=D&&z.kind!=='wording');
  return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
  '<section class="card"><div class="row spread"><h2>위치·구조·설비 기준</h2>'+button('모두 펼치기','guide-open','small')+'</div><div class="refs">'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</div><p class="muted">"60분 방화문"은 60분+방화문 또는 60분방화문, "30분 이상 방화문"은 여기에 30분방화문까지 포함합니다. "호"는 별표의 호 번호입니다.</p>'+
  guideParts(GUIDE[fac])+(fac==='13'?'<h3 class="guide-sub">준용하는 제조소 기준(별표 4 Ⅰ~Ⅹ)</h3>'+guideParts(GUIDE['1'].filter(p=>!['Ⅺ','Ⅻ'].includes(p.k))):'')+'</section>'+
- '<section class="card"><h2>소화·경보·피난설비 기준</h2><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireRows(FIRE[fac])+
- '<details class="guide-part"><summary>공통: 소요단위와 설비별 설치기준</summary>'+fireRows(FIRE['0'])+'</details><details class="guide-part"><summary>공통: 위험물별 맞는 소화설비(적응성)</summary>'+fireRows(FIT_ROWS)+'</details></section>'+
+ '<section class="card"><h2>소화·경보·피난설비 기준</h2><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireRows(FIRE[fac])+'</section>'+
  note('실무 확인용 요약입니다. 처분·허가 판단은 원문의 단서와 소방청 고시까지 확인하세요.','warn');
 }
 // ③ [법령, 별표·서식, 이름, 핵심 여부]
@@ -2701,10 +2721,10 @@ function formGuideView(q){
 function guideView(){
  const s=state.guide,tab=s.tab,fac=s.facility;
  const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 변경허가, 과태료, 서식 32"></label>':
- '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
+ '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?'<optgroup label="── 모든 시설 공통 ──"><option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option></optgroup>':'')+'</select></label>';
  main.innerHTML=head('기준·서식 모음','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "수량·시설 판단"을 쓰세요.')+
- '<div class="tooltabs guide-tabs">'+[['duty','수량별 업무'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
- '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?dutyGuideView(fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
+ '<div class="tooltabs guide-tabs">'+[['duty','시설별 업무'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
+ '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?dutyGuideView(fac==='0'?'':fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
  $('#guideFacility')?.addEventListener('change',e=>{s.facility=e.target.value;render()});
  $('#formSearch')?.addEventListener('input',e=>{s.q=e.target.value;$('#guideBody').innerHTML=formGuideView(s.q)});
 }
@@ -2811,7 +2831,7 @@ function caseCount(k){return state.cases.filter(c=>caseMatches(c,k)).length}
 function openCases(k='all'){state.caseFilter=CASE_FILTERS.some(([id])=>id===k)?k:'all';go('cases')}
 function caseListView(){
  const k=state.caseFilter,filtered=state.cases.filter(c=>caseMatches(c,k));
- main.innerHTML=head('검토 기록','현황별 검토 기록을 조회하고 해당 건을 계속 검토합니다.','<div class="row">'+button('새 검토','new-menu','primary')+button('이 기기 기록 전체 삭제','erase-all','small danger')+'</div>')+
+ main.innerHTML=head('검토함','현황별 검토 기록을 조회하고 해당 건을 계속 검토합니다.','<div class="row">'+button('새 검토','new-menu','primary')+button('이 기기 기록 전체 삭제','erase-all','small danger')+'</div>')+(active()?(c=>'<section class="card resume"><div><small>이어서 하기</small><h2>'+esc(c.label)+' · '+esc(T(c.task).name)+'</h2><p class="muted">확인 '+progress(c).done+' / '+progress(c).total+'</p></div>'+button('계속 검토','go-case','primary')+'</section>')(active()):'')+
  '<div class="tooltabs case-filters" role="group" aria-label="검토 기록 상태 필터">'+CASE_FILTERS.map(([id,label])=>button(label+' '+caseCount(id),'case-filter',k===id?'on':'','data-filter="'+id+'" aria-pressed="'+(k===id)+'"')).join('')+'</div>'+
  (filtered.length?caseList([...filtered].reverse()):'<div class="empty">해당 상태의 검토 기록이 없습니다.'+(k==='all'?' 업무를 선택하여 시작하세요.':' 다른 상태 또는 전체 기록을 선택하세요.')+'</div>');
 }
@@ -2823,7 +2843,7 @@ main.innerHTML='<div class="home-overview"><section class="hero"><div><h1><span>
 '<div class="sectionhead"><h2>최근 검토 기록</h2>'+button('전체 기록 보기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+
 note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요.','warn')}
 function caseList(cases=state.cases,manage=true){if(!cases.length)return '<div class="empty">아직 등록된 검토 건이 없습니다. 업무를 선택하여 시작하세요.</div>';return '<div class="list">'+cases.map(c=>{const p=progress(c),dl=deadlineFor(c);return '<div class="listentry"><div><h3>'+esc(c.label)+' · '+esc(T(c.task).name)+'</h3><div class="sub">'+esc(c.basis||'기준일 미정')+' · '+p.done+'/'+p.total+' 확인'+(dl?' · 신고/승인 '+dl:'')+(caseProcessDate(c)?' · 민원 처리 '+caseProcessDate(c):'')+'</div></div><div class="row">'+badge(c.status,c.status==='검토 기록 완료'?'good':'blue')+button('열기','open-case','small','data-id="'+esc(c.id)+'"')+(manage?button('삭제','delete-case','small danger','data-id="'+esc(c.id)+'"'):'')+'</div></div>'}).join('')+'</div>'}
-function tasks(){main.innerHTML=head('업무 유형 선택','민원·검사·안전관리 업무 유형별 확인 목록을 만듭니다.')+'<div class="card"><label class="field">업무 검색<input id="taskSearch" value="'+esc(state.filter)+'" placeholder="예: 임시저장, 지위승계, 예방규정"></label><div class="tooltabs topgap">'+['전체',...GROUPS].map(g=>button(g,'group',state.group===g?'small on':'small','data-group="'+esc(g)+'"')).join('')+'</div></div><div id="taskResults"></div>';taskResults();$('#taskSearch').addEventListener('input',e=>{state.filter=e.target.value;taskResults()})}
+function tasks(){main.innerHTML=head('새 검토','민원·검사·안전관리 업무 유형별 확인 목록을 만듭니다.')+'<div class="card"><label class="field">업무 검색<input id="taskSearch" value="'+esc(state.filter)+'" placeholder="예: 임시저장, 지위승계, 예방규정"></label><div class="tooltabs topgap">'+['전체',...GROUPS].map(g=>button(g,'group',state.group===g?'small on':'small','data-group="'+esc(g)+'"')).join('')+'</div></div><div id="taskResults"></div>';taskResults();$('#taskSearch').addEventListener('input',e=>{state.filter=e.target.value;taskResults()})}
 function taskCard(t){return '<button class="tile taskcard" data-action="new-case" data-id="'+t.id+'"><strong>'+esc(t.name)+'</strong><p>'+esc(t.desc)+'</p>'+taskPeriodText(t.id)+'<span class="go">검토 시작 →</span></button>'}
 function enforceView(){main.innerHTML=head('행정처분','위반사항의 처분 근거와 절차를 검토하고, 처분별 법령 원문을 확인합니다.')+'<div class="grid taskgrid">'+['enforce','inspection'].map(id=>taskCard(T(id))).join('')+'</div><div class="topgap">'+enforceReference(true)+'</div>'}
 function taskResults(){const q=state.filter.trim().toLowerCase();let any=0;$('#taskResults').innerHTML=GROUPS.filter(g=>state.group==='전체'||state.group===g).map(g=>{const a=TASKS.filter(t=>t.group===g&&(!q||(t.name+t.desc+t.ref).toLowerCase().includes(q)));any+=a.length;if(!a.length)return '';return '<section class="taskgroups"><h2>'+g+' <small>'+a.length+'</small></h2><div class="grid taskgrid">'+a.map(taskCard).join('')+'</div></section>'}).join('');if(!any)$('#taskResults').innerHTML='<div class="empty topgap">검색 결과가 없습니다.</div>'}
@@ -2870,7 +2890,7 @@ function caseDeadlinePanel(c){
 function calcBody(c,inCase){const r=ratio(c);return '<section class="card"><div class="row spread"><h2>지정수량 합산</h2>'+(c.samePlace==='yes'?badge('동일 장소 확인','good'):c.samePlace==='no'?badge('각 장소별 계산 필요','warn'):badge('동일 장소 미확인','warn'))+'</div><div class="formgrid">'+select('samePlace','같은 장소 최대 저장·취급량 기준인가요?',c.samePlace,[['yes','확인함'],['no','아님 / 각각 계산 필요'],['unknown','확인 필요']])+(inCase?'':field('basis','판정 기준일 (비우면 오늘)',c.basis||'','date'))+'</div><div id="materialRows">'+materialRows(c)+'</div><div class="row topgap">'+button('＋ 품목 추가','add-material')+button('품목 초기화','clear-material','small danger')+'</div>'+note('품명은 성상·시험·분류 자료로 먼저 확정하세요. kg와 L는 법정 단위를 그대로 사용하며 질량↔부피를 자동 변환하지 않습니다.')+'<div id="ratioResult">'+ratioResult(c)+'</div><p>'+refs('L:제5조제5항;E:제3조·별표 1')+'</p>'+'</section>'}
 function materialRows(c){if(!c.materials.length)return '<div class="empty topgap">품목을 추가하면 법정 지정수량 후보와 단위가 표시됩니다.</div>';return c.materials.map((r,i)=>{const m=material(r.mid);return '<div class="material" data-index="'+i+'"><label class="field material-name">품명<select data-mat="mid" data-i="'+i+'"><option value="">품명 선택</option>'+['제1류','제2류','제3류','제4류','제5류','제6류'].map(g=>'<optgroup label="'+g+'">'+MATERIALS.filter(x=>x.group===g).map(x=>'<option value="'+x.id+'" '+(x.id===r.mid?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><label class="field">지정수량 '+esc(m?.units||'')+'<select data-mat="d" data-i="'+i+'" '+(!m?'disabled':'')+'><option value="">선택</option>'+(m?matOptions(m,lawDate(c)).map((o,_,all)=>'<option value="'+o+'" '+(String(o)===String(r.d)||all.length===1&&r.d?'selected':'')+'>'+o.toLocaleString('ko-KR')+'</option>').join(''):'')+'</select></label><label class="field">최대수량 '+esc(m?.units||'')+'<input data-mat="q" data-i="'+i+'" inputmode="decimal" maxlength="20" value="'+esc(r.q)+'" placeholder="0"></label>'+button('삭제','remove-material','remove small','data-i="'+i+'"')+(m?.options.length>1?'<label class="row wide"><input type="checkbox" data-mat="confirm" data-i="'+i+'" '+(r.confirm?'checked':'')+'> <small>성상·시험성적서 등으로 해당 지정수량을 확인했습니다.</small></label>':'')+'</div>'}).join('')}
 function ratioResult(c){const r=ratio(c),h=holdsFor('E:별표 1',lawDate(c)),hn=h.length?note('개정 확인 필요: '+holdText(h)+'. 지정수량이 개정 전 기준일 수 있습니다.','bad'):'';if(!r.ok)return hn+note(r.err,'warn');return hn+'<div class="card topgap ratio-display" style="box-shadow:none"><span class="muted">합산 배수</span><div class="bigvalue">'+esc(prettyNumber(ratioLabel(r)))+' 배</div><p>'+esc(classification(r))+'</p><div class="tablewrap"><table class="table"><thead><tr><th>품명</th><th>최대량 / 지정수량</th><th>배수</th></tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+esc(x.m.group+' '+x.m.name)+'</td><td>'+esc(x.q)+' / '+x.d+' '+esc(x.m.units)+'</td><td>'+esc(fmt(x.v))+'</td></tr>').join('')+'</tbody></table></div><small>판정은 정확한 분수 합계 기준, 소수점 6자리 표시는 반올림.</small></div>'}
-function calcView(){const c=state.standalone;main.innerHTML=head('지정수량·법정대상','독립 계산 · 품목과 시설 조건을 입력하면 법정의무, 기술기준 및 연계 업무가 함께 갱신됩니다.',active()?button('현재 검토 건 열기','go-case','small'):'')+integratedWorkspace(c,false);bindFields(c);bindMaterials(c)}
+function calcView(){const c=state.standalone;main.innerHTML=head('수량·시설 판단','독립 계산 · 품목과 시설 조건을 입력하면 법정의무, 기술기준 및 연계 업무가 함께 갱신됩니다.',active()?button('현재 검토 건 열기','go-case','small'):'')+integratedWorkspace(c,false);bindFields(c);bindMaterials(c)}
 function integratedWorkspace(c,inCase){
  const t=inCase?T(c.task):null,facilityRelevant=!inCase||t.facility||(c.task==='education'&&c.facility);
  const side=facilityRelevant?'<section class="card assessment-panel"><div class="row spread"><h2>시설 및 법정대상</h2><span class="live-label">입력 연동</span></div><div class="formgrid topgap">'+dutyFields(c,true)+'</div><div id="dutyBasis" class="inline-context" aria-live="polite">'+dutyBasis(c)+'</div><div id="dutyResult" aria-live="polite">'+dutyOverview(c,false)+'</div></section><div id="techPanel">'+technicalPanel(c)+'</div>':
@@ -2881,7 +2901,8 @@ function integratedWorkspace(c,inCase){
 }
 function dutyBasis(c){const dr=dutyRatio(c);return c.facility?'지정수량 배수: '+(dr.total===null?'미확인':esc(prettyNumber(fmt(dr.total)))+'배')+' · '+esc(dr.source):'품목별 합산 결과와 시설 조건을 함께 확인합니다.'}
 function smallStorage(c){return '<h2>소량위험물 저장 조건</h2>'+(['under','over'].includes(smallLevel(c))?note('입력한 배수에 맞는 기준을 체크리스트에 반영합니다.'):select('smallType','저장 방식',c.smallType,SMALL_TYPES))}
-function technicalPanel(c){const x=f(c.facility);if(!x)return '';const items=facilityItems({...c,task:isTemp(c)||c.permitMode==='temp'?'temporary':(c.task||'inspection'),basis:c.basis||TODAY()});
+// 허가시설은 '이 조건의 설치·구조 기준'(needs.js)에 합쳤다. 임시저장은 그 요약이 없어 준용 기준 목록을 그대로 쓴다.
+function technicalPanel(c){const x=f(c.facility);if(!x||!(isTemp(c)||c.permitMode==='temp'))return '';const items=facilityItems({...c,task:isTemp(c)||c.permitMode==='temp'?'temporary':(c.task||'inspection'),basis:c.basis||TODAY()});
  return '<details class="card technical-panel"><summary><span>'+esc(x.name)+' 기술기준</span><small>'+items.length+'개 항목 · 별표 '+x.annex+'</small></summary><p>'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</p><div class="list">'+items.map(a=>'<div class="listentry"><div><h3>'+esc(a.title)+'</h3>'+refs(a.ref)+'</div></div>').join('')+'</div></details>'}
 function routeTasks(c){
  const groups=new Map(),add=(id,reason)=>{if(!T(id)||id===c.task)return;if(!groups.has(id))groups.set(id,[]);if(reason&&!groups.get(id).includes(reason))groups.get(id).push(reason)};
@@ -2991,7 +3012,7 @@ function copyDutyContext(from,to){
  if(isTemp(to)||isTemp(from)&&to.task==='inspection')to.permitMode='temp';
  if(to.task==='inspection'&&to.permitMode==='temp')to.eventType='';
 }
-function toolsView(){const o=state.toolValues,tab=state.tools;let html=head('기한·전문 계산','공식 적용 기준과 구분된 보조 계산입니다.')+'<div class="tooltabs tool-modes">'+[['deadline','신고·제출 기한'],['processing','민원 처리기한'],['tank','탱크 용적 추정'],['compare','기준 수치 대조']].map(([k,t])=>button(t,'tool-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>';
+function toolsView(){const o=state.toolValues,tab=state.tools;let html=head('기한·수치 산정','공식 적용 기준과 구분된 보조 계산입니다.')+'<div class="tooltabs tool-modes">'+[['deadline','신고·제출 기한'],['processing','민원 처리기한'],['tank','탱크 용적 추정'],['compare','기준 수치 대조']].map(([k,t])=>button(t,'tool-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>';
 if(tab==='deadline'){const idx=o.deadline||'2',d=DEADLINES[Number(idx)],r=filingCalc(idx,o.date||'',o.midnight==='yes',o.holidays);html+='<div class="workspace"><section class="card deadline-panel"><h2>민원인의 신고·제출기한</h2><div class="formgrid"><label class="field wide">업무<select data-tool="deadline">'+DEADLINES.map((a,i)=>'<option value="'+i+'" '+(String(i)===idx?'selected':'')+'>'+esc(a[0]+' · '+filingText(i,o.date))+'</option>').join('')+'</select></label><label class="field">'+d[3]+'<input type="date" data-tool="date" value="'+esc(o.date||'')+'"></label>'+(d[1]>0?'<label class="field">기산점<select data-tool="midnight"><option value="no">일반 (초일 불산입)</option><option value="yes" '+(o.midnight==='yes'?'selected':'')+'>오전 0시 시작 확인 (초일 산입)</option></select></label>':'')+'</div>'+filingResultHTML(r,idx)+holidayField(o,'data-tool')+note('도달·접수 여부 및 개별 특칙 확인. 예정일 전 신고는 법정 선행기간을 보전하도록 휴일이면 직전 근무일을 권장합니다.','warn')+'</section><section class="card"><h2>임시저장 승인기간</h2><div class="formgrid"><label class="field">시작일<input type="date" data-tool="start" value="'+esc(o.start||'')+'"></label><label class="field">기간(일)<input type="number" min="1" max="'+val('temp',o.start)+'" data-tool="period" value="'+esc(o.period||'')+'"></label></div><div class="date-result"><span class="result-eyebrow">시작일 포함 · 주말/공휴일 포함 · 말일 순연 없음</span><div class="bigvalue">'+esc(periodEnd(o)||'—')+'</div><p>'+refs('L:제5조제2항제1호')+'</p></div>'+note('승인된 사용 가능 기간은 신고기한과 다릅니다. 1~'+val('temp',o.start)+'일, 반복승인·조례 경과조치 별도 확인.','warn')+'</section></div>'}
 if(tab==='processing'){html+='<div class="workspace"><section class="card deadline-panel"><h2>접수한 민원의 처리기한</h2>'+procFields(o,null,'tool')+processResultHTML(o,null)+holidayField(o,'data-tool')+processingNote()+'</section><section class="card"><h2>처리기간 기준표</h2><p class="muted">서식별 조건 및 공식 처리기간</p><div class="proc-list">'+PROCESS.map(p=>'<div class="proc-row"><span>'+esc(p.label)+'</span><strong>'+esc(processLabel(p))+'</strong><div>'+(p.url?directLink(p.source,p.url)+lawMark('R',formPart(p.source)):esc(p.source||''))+'</div></div>').join('')+'</div></section></div>'}
 if(tab==='tank'){const shape=o.shape||'box',nums=[o.a,o.b,o.h].map(Number),good=[o.a,o.b,o.h].every(v=>v!==''&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=1e5),valid=shape==='box'?good:[o.a,o.h].every(v=>v!==''&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=1e5);const vol=valid?(shape==='box'?nums[0]*nums[1]*nums[2]:Math.PI*(nums[0]/2)**2*nums[2]):NaN;const space=Number(o.space),validSpace=o.space!==''&&o.space!==undefined&&Number.isFinite(space)&&space>=0&&space<vol;html+='<div class="workspace"><section class="card"><h2>기하학적 내용적</h2><div class="formgrid"><label class="field wide">단순 형상<select data-tool="shape"><option value="box" '+(shape==='box'?'selected':'')+'>직육면체</option><option value="cylinder" '+(shape==='cylinder'?'selected':'')+'>원기둥 (평평한 양단)</option></select></label><label class="field">'+(shape==='box'?'가로':'내경')+'(m)<input data-tool="a" inputmode="decimal" value="'+esc(o.a||'')+'"></label>'+(shape==='box'?'<label class="field">세로(m)<input data-tool="b" inputmode="decimal" value="'+esc(o.b||'')+'"></label>':'')+'<label class="field">'+(shape==='box'?'높이':'길이/높이')+'(m)<input data-tool="h" inputmode="decimal" value="'+esc(o.h||'')+'"></label><label class="field">공간용적(㎥) · 직접 확인값<input data-tool="space" inputmode="decimal" value="'+esc(o.space||'')+'"></label></div><div class="metric topgap"><span>기하학적 내용적</span><b>'+ (valid?vol.toLocaleString('ko-KR',{maximumFractionDigits:6})+' ㎥':'—')+'</b></div><div class="metric"><span>단순 차감값</span><b>'+(valid&&validSpace?(vol-space).toLocaleString('ko-KR',{maximumFractionDigits:6})+' ㎥':'—')+'</b></div>'+note('단순 형상의 기하학 추정만 제공합니다. 법정 탱크 내용적·공간용적 산정은 소방청 고시와 실제 탱크 형상, 특례, 이동탱크 최대 적재량 기준 확인 필요.','warn')+refs('R:제5조')+'</section><section class="card"><h2>산정식</h2><p>'+(shape==='box'?'가로 × 세로 × 높이':'π × (내경 ÷ 2)² × 길이')+'</p><p>단순 차감값 = 내용적 − 사용자가 확인한 공간용적</p><p class="muted">곡면 경판·특수형상·부대설비·법정 공간용적은 자동 추정하지 않습니다.</p></section></div>'}
@@ -2999,7 +3020,7 @@ if(tab==='compare'){const a=dec(o.actual||''),b=dec(o.required||''),mode=o.compa
 function enforceReference(open=false){return '<details class="reference-details"'+(open?' open':'')+'><summary>처분 종류별 법령 원문</summary><div class="list">'+[['허가 취소·사용정지','L:제12조;R:제25조·별표 2'],['과징금','L:제13조;R:제26·27조'],['과태료','L:제39조;E:제23조'],['벌칙','L:제33~38조'],['청문','L:제29조;A:제21·22조']].map(([x,r])=>'<div class="listentry"><div><h3>'+x+'</h3>'+refs(r)+'</div></div>').join('')+'</div>'+note('과태료 금액, 처분 차수·기간 및 청문 필요 여부는 위반행위 당시 법령과 각 처분절차 특례를 별도 대조해야 합니다.','warn')+'</details>'}
 function lawRows(){return Object.entries(LAW).map(([k,l])=>{const n=LAW_DATA.changes.filter(x=>x.law===k).length;return '<div class="listentry lawrow"><div><h3>'+esc(l.name)+' '+(l.fixed?badge('종전본 고정'):n?badge('개정 '+n+'건','warn'):'')+'</h3><div class="sub">'+esc(l.fixed?'2024-03-20 시행본':lawVersionRow(k))+'</div></div><div class="row"><a class="btn small" target="_blank" rel="noopener noreferrer" href="'+esc(l.url)+'">'+(l.fixed?'종전 원문':'최신 원문')+' ↗</a></div></div>'}).join('')}
 function lawHistory(){const a=[...LAW_DATA.changes].reverse();return a.length?'<ul class="lawlist">'+a.map(changeRow).join('')+'</ul>':'<p>앱 기준일 이후 확인된 개정이 없습니다.</p>'}
-function sources(){main.innerHTML=head('법령 및 검증 자료','법령 기준일, 법정대상 판단 및 검증 범위를 명확히 구분합니다.')+'<div class="card"><h2>조례 변경 일정</h2><div class="grid two"><div class="card" style="box-shadow:none">'+badge('종전 시행본')+'<h3 class="topgap">2024. 3. 20.</h3><p>종전 제11조를 기준으로 임시저장·취급 승인 검토</p>'+refs('O:제11조')+'</div><div class="card" style="box-shadow:none">'+badge('전부개정 시행','warn')+'<h3 class="topgap">2027. 2. 17.</h3><p>제9009호(2026. 12. 16. 공포): 제10조 승인절차 및 부칙 적용관계</p>'+refs('N:제10조·부칙')+'</div></div>'+note('기존 시설, 처분·신청, 시행일 경계는 부칙을 개별 확인하세요. 기준일에 따른 체크리스트 분기는 법률상 경과조치 판단을 대체하지 않습니다.','warn')+'</div><section class="card topgap" id="lawHistory"><h2>개정 내역과 자동 반영</h2><p class="muted">'+(LAW_DATA.checkedAt?'국가법령정보센터 자동 점검: '+kday(LAW_DATA.checkedAt):'')+'</p>'+lawHistory()+(lawStale()?note(lawStale(),'warn'):'')+note('배수·용량·기한처럼 숫자가 바뀐 개정은 시행일부터 새 값으로 판정합니다. 조문 구조가 바뀐 개정은 시행일부터 해당 판정을 보류하고 추가 확인으로 표시합니다. 판정은 검토 건의 적용 기준일을 따르며 경과조치는 부칙에서 확인하세요.')+'</section><div class="sectionhead"><h2>공식 원문</h2></div>'+'<div class="list">'+lawRows()+'</div><section class="card topgap"><h2>기간 산정 자료</h2><p>'+HOLIDAY_URLS.map(([name,url])=>directLink(name,url)).join('')+'</p><p>2026~2027년 공식 달력, 2028년은 추정값. 임시공휴일은 직접 추가. 법령은 해당 조문·별표·서식이 열리고, 조례와 훈령은 전문이 열립니다. 항·호는 링크 이름으로 확인하세요.</p><h2 class="topgap">검증 및 데이터 정책</h2><p>기준일: 2026. 12. 23. 국가법령정보센터에서 법 제5조, 시행령 제3·15조, 시행규칙 제6조, 경기도 조례 시행일·제10조 등 핵심 근거를 확인하였으며, 나머지는 첨부 제공 법령 데이터와 실무 검토 항목을 연결했습니다.</p><p>지정수량표: 본부 파일에 수록된 시행령 별표 1(2026. 7. 1. 시행본) 데이터와 공식 별표를 참조. 복수 후보값은 선택하고 성상 근거 확인을 요구합니다.</p><p>본 시스템은 공식 행정 시스템이 아니며, 정밀한 공개 법령 원문 대조·관서별 검증 전까지 보조적 검토용으로 사용하세요. 기관 서버, 사용자 인증, 전자결재 연동은 제공하지 않습니다.</p><p>기록은 이 기기의 브라우저에만 자동 저장되고 외부로 전송되지 않습니다. 브라우저 데이터를 지우면 사라지므로 백업 파일을 따로 보관하세요. 공용 PC에서는 사용 후 검토함에서 전체 삭제하세요. 저장 내용과 백업은 암호화되지 않습니다. 개인정보·비밀정보·시설 상세도면을 입력하지 마세요.</p></section>'}
+function sources(){main.innerHTML=head('법령·개정 내역','법령 기준일, 법정대상 판단 및 검증 범위를 명확히 구분합니다.')+'<div class="card"><h2>조례 변경 일정</h2><div class="grid two"><div class="card" style="box-shadow:none">'+badge('종전 시행본')+'<h3 class="topgap">2024. 3. 20.</h3><p>종전 제11조를 기준으로 임시저장·취급 승인 검토</p>'+refs('O:제11조')+'</div><div class="card" style="box-shadow:none">'+badge('전부개정 시행','warn')+'<h3 class="topgap">2027. 2. 17.</h3><p>제9009호(2026. 12. 16. 공포): 제10조 승인절차 및 부칙 적용관계</p>'+refs('N:제10조·부칙')+'</div></div>'+note('기존 시설, 처분·신청, 시행일 경계는 부칙을 개별 확인하세요. 기준일에 따른 체크리스트 분기는 법률상 경과조치 판단을 대체하지 않습니다.','warn')+'</div><section class="card topgap" id="lawHistory"><h2>개정 내역과 자동 반영</h2><p class="muted">'+(LAW_DATA.checkedAt?'국가법령정보센터 자동 점검: '+kday(LAW_DATA.checkedAt):'')+'</p>'+lawHistory()+(lawStale()?note(lawStale(),'warn'):'')+note('배수·용량·기한처럼 숫자가 바뀐 개정은 시행일부터 새 값으로 판정합니다. 조문 구조가 바뀐 개정은 시행일부터 해당 판정을 보류하고 추가 확인으로 표시합니다. 판정은 검토 건의 적용 기준일을 따르며 경과조치는 부칙에서 확인하세요.')+'</section><div class="sectionhead"><h2>공식 원문</h2></div>'+'<div class="list">'+lawRows()+'</div><section class="card topgap"><h2>기간 산정 자료</h2><p>'+HOLIDAY_URLS.map(([name,url])=>directLink(name,url)).join('')+'</p><p>2026~2027년 공식 달력, 2028년은 추정값. 임시공휴일은 직접 추가. 법령은 해당 조문·별표·서식이 열리고, 조례와 훈령은 전문이 열립니다. 항·호는 링크 이름으로 확인하세요.</p><h2 class="topgap">검증 및 데이터 정책</h2><p>기준일: 2026. 12. 23. 국가법령정보센터에서 법 제5조, 시행령 제3·15조, 시행규칙 제6조, 경기도 조례 시행일·제10조 등 핵심 근거를 확인하였으며, 나머지는 첨부 제공 법령 데이터와 실무 검토 항목을 연결했습니다.</p><p>지정수량표: 본부 파일에 수록된 시행령 별표 1(2026. 7. 1. 시행본) 데이터와 공식 별표를 참조. 복수 후보값은 선택하고 성상 근거 확인을 요구합니다.</p><p>본 시스템은 공식 행정 시스템이 아니며, 정밀한 공개 법령 원문 대조·관서별 검증 전까지 보조적 검토용으로 사용하세요. 기관 서버, 사용자 인증, 전자결재 연동은 제공하지 않습니다.</p><p>기록은 이 기기의 브라우저에만 자동 저장되고 외부로 전송되지 않습니다. 브라우저 데이터를 지우면 사라지므로 백업 파일을 따로 보관하세요. 공용 PC에서는 사용 후 검토함에서 전체 삭제하세요. 저장 내용과 백업은 암호화되지 않습니다. 개인정보·비밀정보·시설 상세도면을 입력하지 마세요.</p></section>'}
 function reportRows(c){return checklist(c).map(a=>({a,st:c.checks[a.id]?.status||'none',memo:c.checks[a.id]?.note||''}))}
 function report(c){const {r,p,t,bl}=resultSummary(c);return '<div class="row print-actions">'+button('검토 화면으로','step','','data-step="3"')+button('인쇄 / PDF 저장','print','primary')+button('TXT 다운로드','report-txt')+button('CSV 다운로드','report-csv')+'</div><article class="paper"><h1>위험물 '+esc(t.name)+' 검토 기록</h1><p class="muted">실무 참고용 초안 · 공식 처분 또는 허가 결과 아님 · 앱 V'+APP_VERSION+'</p><div class="tablewrap"><table class="table"><tbody>'+[['검토명',c.label],['기준일',c.basis],['시설 유형',f(c.facility)?.name||c.smallType||'미지정'],['검토 상태',c.status],['기간',isTemp(c)?(c.start||'—')+' ~ '+(periodEnd(c)||'—'):'—'],['신고·승인 기한',deadlineFor(c)||'—'],['민원 접수일시',c.receipt||'—'],['민원 처리기간',caseProcessLabel(c)],['민원 처리기한',caseProcessDate(c)||'—'],['기간 계산 조건', (c.midnight==='yes'?'초일 산입 선택':'기산일 일반')+' / 확인 제외·연장 '+(c.adjust||'0')+' / 추가휴일 '+(c.holidays||'없음')],['합산 배수',ratioLabel(r)],['검토 완료',p.done+'/'+p.total],['상세 조건',c.facts||'—']].map(([a,b])=>'<tr><th>'+esc(a)+'</th><td>'+esc(b)+'</td></tr>').join('')+'</tbody></table></div><p>근거: '+refs(legalRefs(c,t))+'</p>'+note(bl.length?'미완료 사항: '+bl.join(' / '):'생성된 체크리스트 확인 기록 완료. 승인·처분 최종판정 아님.',bl.length?'warn':'good')+
 (r.ok?'<h2>위험물 품목</h2><table class="table"><thead><tr><th>품명</th><th>최대량</th><th>지정수량</th><th>배수</th></tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+esc(x.m.group+' '+x.m.name)+'</td><td>'+esc(x.q+' '+x.m.units)+'</td><td>'+x.d+'</td><td>'+esc(fmt(x.v))+'</td></tr>').join('')+'</tbody></table>':'')+
@@ -3089,17 +3110,17 @@ let colorMode=prefs().appearance==='light'?'light':'dark';
 function art(d){return '<div class="motion-art" aria-hidden="true"><canvas data-motion-art="m01" width="310" height="270"></canvas></div>'}
 const FIELD_MENU=[
  ['home','◈','홈'],
- ['tasks','＋','새 검토'],['case','✓','진행 건'],['cases','▤','검토함'],
- ['calc','∑','수량·시설 판단'],['tools','◷','기한·수치 산정'],['guide','▦','기준·서식'],['enforce','!','행정처분'],['sources','§','판단 근거']
+ ['tasks','＋','새 검토'],['cases','▤','검토함'],
+ ['calc','∑','수량·시설 판단'],['tools','◷','기한·수치 산정'],['guide','▦','기준·서식'],['enforce','!','행정처분'],['sources','§','법령·개정 내역']
 ];
 renderNav=function(){
- const current=state.view==='report'?'case':state.view;
+ const current=['report','case'].includes(state.view)?'cases':state.view;
  $('#crumb').textContent=FIELD_MENU.find(x=>x[0]===current)?.[2]||'검토 결과';
  $('#nav').innerHTML='<div class="navgroup">'+FIELD_MENU.map(([k,i,t])=>'<button type="button" class="'+(current===k?'active':'')+'" data-view="'+k+'" '+(current===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+i+'</span><span>'+t+(k==='sources'&&newChanges().length?' <b class="navcount" aria-label="새 개정 알림">'+newChanges().length+'</b>':'')+'</span></button>').join('')+'</div>';
 }
 home=function(){
  const d=TANKFIELD_BASE;
- const tiles=[['calc','∑','수량·시설 판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','기한·수치 산정','신고·처리기한과 전문 계산'],['guide','▦','기준·서식','수량별 업무, 시설별 기준, 별표·서식 모음'],['sources','§','판단 근거','법령 원문, 개정 및 검증 자료']];
+ const tiles=[['calc','∑','수량·시설 판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','기한·수치 산정','신고·처리기한과 전문 계산'],['guide','▦','기준·서식','수량별 업무, 시설별 기준, 별표·서식 모음'],['sources','§','법령·개정 내역','법령 원문, 개정 및 검증 자료']];
  main.innerHTML=lawAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section><div class="desk-notice">'+note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요. 검토 기록은 이 기기에만 자동 저장되니 중요한 건은 백업하세요.','warn')+'</div></div>';
 }
 const baseRender=render;
@@ -3192,7 +3213,7 @@ function drawDialog(){
  const share=dialogMode==='share';
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
-  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="index.html" download="위험물_검토도우미_V2.4.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
+  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="index.html" download="위험물_검토도우미_V2.5.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 위쪽 <b>복원</b>으로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>'):'');
 }
 function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}

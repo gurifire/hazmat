@@ -62,6 +62,11 @@ for l in block('FIRE_TEXT').splitlines():
     k,s=l.split('|',1);FK.setdefault(cur,[]).append(k)
     miss=absent(mine(re.sub(r'(별표|제)\s?\d+[류종조]?|제\d석유류|-\d+|1/5','',s)),pool,F);need(not miss,f'별표 17 @{cur} {k} 숫자 {miss}')
 need(set(FK)=={*ANNEX,'0'},'소화 요약 시설 누락');[need('경보설비' in FK[f] and any('소화설비' in k for k in FK[f]),'소화 '+f) for f in ANNEX]
+# 판정 화면의 위치·구조 요약 숫자
+nb=(root/'src/needs.js').read_text();nb=nb[nb.index('const BUILD_1='):nb.index('function needsBlock')];b1,rest=nb.split('const NEEDS_BUILD=')
+for f,txt in [('1',b1)]+re.findall(r"'(\d+)':(\[\[.*?\]\])",rest):
+    n=ANNEX[f];x=own(n)+(own(6) if f in '4' else '');miss=absent(mine(re.sub(r'별표 \d+|제\d종|30분 이상','',txt)),set(nums(x)),x);need(not miss,f'구조 요약 {n} {miss}')
+need(len(re.findall(r"'(\d+)':(?:\[\[|BUILD_1)",rest))==13,'구조 요약 시설 누락')
 # 별표·서식 모음에 모든 별표·서식이 있는지
 fm=(root/'src/guide.js').read_text() if (root/'src/guide.js').exists() else ''
 if fm:
