@@ -259,8 +259,7 @@ function dutyFields(c,includeFacility=false){
 function dutyOverview(c,actions){
  const ds=legalDuties(c),dr=dutyRatio(c);if(!ds.length)return note('제조소등 유형을 선택하면 법정 의무 여부와 해당 조건이 표시됩니다.');
  const yes=ds.filter(d=>d.status==='yes'),unknown=ds.filter(d=>d.status==='unknown'||d.status==='conditional'),no=ds.filter(d=>d.status==='no');
- const row=d=>'<div class="duty-row"><div class="row spread"><strong>'+esc(d.name)+'</strong>'+badge(DUTY_TEXT[d.status],d.status==='yes'?'good':d.status==='no'?'':'warn')+'</div><p>'+esc(d.why)+'</p><div class="refs">'+refs(d.ref)+'</div>'+
- '</div>';
+ const row=d=>'<div class="duty-row"><div class="row spread"><strong>'+esc(d.name)+'</strong>'+badge(DUTY_TEXT[d.status],d.status==='yes'?'good':d.status==='no'?'':'warn')+'</div><p>'+esc(d.why)+'</p><div class="refs">'+refs(d.ref)+'</div>'+(d.id==='maintenance'?needsBlock(c):'')+'</div>';
  return '<div class="duty-overview topgap"><div class="row spread"><h3>시설별 법정의무</h3>'+badge('대상 '+yes.length+' · 추가 확인 '+unknown.length,'blue')+'</div>'+
  '<p class="muted duty-sub">'+(validDate(c.basis)?kday(c.basis):'오늘('+kday(TODAY())+')')+' 시행 기준 · 허가대장상 최대수량 기준. 사업소 합산·특례·법령 적용일을 확인하세요.</p>'+
  (dr.total!==null&&cmp(dr.total,integer(1))<0?note('1배 미만 입력: 허가시설 여부 및 최대 허가량인지 재확인하세요. 실제 재고량으로 법정 의무를 면제하지 않습니다.','warn'):'')+

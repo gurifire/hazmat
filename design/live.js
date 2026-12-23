@@ -6,11 +6,10 @@ const FIELD_MENU=[
  ['tasks','＋','새 검토'],['case','✓','진행 건'],['cases','▤','검토함'],
  ['calc','∑','수량·시설 판단'],['tools','◷','기한·수치 산정'],['sources','§','판단 근거']
 ];
-const FIELD_GROUPS=[['개요',FIELD_MENU.slice(0,1)],['검토 절차',FIELD_MENU.slice(1,4)],['판단 지원',FIELD_MENU.slice(4)]];
 renderNav=function(){
  const current=state.view==='report'?'case':state.view;
  $('#crumb').textContent=FIELD_MENU.find(x=>x[0]===current)?.[2]||'검토 결과';
- $('#nav').innerHTML=FIELD_GROUPS.map(([label,items])=>'<div class="navgroup"><span class="navgroup-label">'+label+'</span>'+items.map(([k,i,t])=>'<button type="button" class="'+(current===k?'active':'')+'" data-view="'+k+'" '+(current===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+i+'</span><span>'+t+(k==='sources'&&newChanges().length?' <b class="navcount" aria-label="새 개정 알림">'+newChanges().length+'</b>':'')+'</span></button>').join('')+'</div>').join('');
+ $('#nav').innerHTML='<div class="navgroup">'+FIELD_MENU.map(([k,i,t])=>'<button type="button" class="'+(current===k?'active':'')+'" data-view="'+k+'" '+(current===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+i+'</span><span>'+t+(k==='sources'&&newChanges().length?' <b class="navcount" aria-label="새 개정 알림">'+newChanges().length+'</b>':'')+'</span></button>').join('')+'</div>';
 }
 home=function(){
  const d=TANKFIELD_BASE;

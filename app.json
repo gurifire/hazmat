@@ -2,6 +2,6 @@
  "name": "위험물 검토 도우미",
  "short_name": "위험물 검토",
  "tagline": "허가·신고 검토와 기한 계산",
- "version": "2.0",
+ "version": "2.1",
  "url": "https://gurifire.github.io/hazmat/"
 }

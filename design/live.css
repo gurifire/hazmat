@@ -105,7 +105,6 @@ body[data-theme=d01] .stat::before{height:2px;width:24px}body[data-theme=d01] .c
 body[data-theme^=d] .checkstatus button[data-state=ok].on{color:var(--good);background:var(--soft);border-color:var(--good)}
 body[data-theme^=d] select:focus-visible,body[data-theme^=d] button:focus-visible,body[data-theme^=d] input:focus-visible{outline-color:var(--blue)}
 body[data-theme^=d] .navgroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.navgroup-label{display:none;color:var(--muted);font-size:11px;font-weight:600}
 body[data-theme^=d] #nav button{white-space:nowrap;line-height:1.45}
 body[data-theme^=d] #nav button span:last-child{min-width:0}
 body[data-theme^=d] .desk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "status" "actions" "records" "notice";gap:18px;align-items:stretch}
@@ -152,7 +151,6 @@ body[data-theme^=d] .top{background:var(--bg);border-color:var(--line)}
 }
 @media(max-width:720px){
  body[data-theme^=d] .navgroup{display:grid;gap:4px}
- body[data-theme^=d] .navgroup-label{display:block;margin:6px 0 2px}
  body[data-theme^=d] #nav{display:grid;gap:7px}
  body[data-theme^=d] .desk .hero{padding:19px 14px;gap:5px;min-height:210px}
  body[data-theme^=d] .desk .hero h1{font-size:clamp(23px,5.3vw,32px)}
@@ -177,7 +175,7 @@ body[data-theme="d01"] .desk .hero h1 span{overflow-wrap:normal}
  body[data-theme="d01"] .topright .btn{min-height:36px;font-size:12px;padding:7px 9px;white-space:nowrap}
  body[data-theme="d01"] .crumb{min-width:0;font-size:12px}
 }
-@media(max-width:720px){body[data-theme^=d] #sidebar #nav{grid-template-columns:1fr}body[data-theme^=d] #sidebar .navgroup{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-theme^=d] #sidebar .navgroup-label{grid-column:1/-1}body[data-theme^=d] #sidebar #nav button{white-space:normal}}
+@media(max-width:720px){body[data-theme^=d] #sidebar #nav{grid-template-columns:1fr}body[data-theme^=d] #sidebar .navgroup{grid-template-columns:minmax(0,1fr)}body[data-theme^=d] #sidebar #nav button{white-space:normal}}
 @media(prefers-reduced-motion:reduce){body[data-theme^=d] .app *,body[data-theme^=d] .app *::after{scroll-behavior:auto;animation:none!important;transition:none!important}}
 @media print{body[data-theme^=d] #sidebar{display:none!important}body[data-theme^=d] .app{padding:0!important}body[data-theme^=d] .shell{width:100%!important}}
 
@@ -220,3 +218,13 @@ body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;te
 footer .btn{margin-top:10px}
 .top{padding-top:max(12px,env(safe-area-inset-top))!important}
 @media print{#installDialog{display:none}}
+
+/* V2.1 — 조건별 설치 대상 요약 */
+.needs{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.needs h4{margin:0;font-size:16px;color:var(--ink)}.duty-row .needs p{margin:4px 0 0}.duty-row .needs .needs-cond{color:var(--blue);font-weight:600;font-size:14px}
+.needs dl{margin:10px 0 0}.needs dl>div{padding:9px 0;border-top:1px solid var(--line)}
+.needs dt{font-size:14px;font-weight:700;color:var(--ink)}.needs dd{margin:3px 0 0;font-size:14px;line-height:1.65;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.needs-open{margin-left:4px;font-size:12px;color:var(--warn)}
+.needs-asks{padding-top:10px;border-top:1px solid var(--line);font-size:14px}.needs-asks strong{color:var(--warn)}
+.needs-asks ul{margin:5px 0 0;padding-left:18px;line-height:1.65;word-break:keep-all}.duty-row .needs .needs-foot{margin-top:10px;font-size:13px}
+@media(min-width:721px){.needs dl>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px}.needs dd{margin:0}}

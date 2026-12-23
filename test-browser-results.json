@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 153,
-  "total": 153,
+  "passed": 155,
+  "total": 155,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -320,7 +320,15 @@
       "pass": true
     },
     {
-      "name": "화면 속 QR 인식",
+      "name": "모든 화면 글자 대비 4.5:1 이상(펼침 포함): dark",
+      "pass": true
+    },
+    {
+      "name": "모든 화면 글자 대비 4.5:1 이상(펼침 포함): light",
+      "pass": true
+    },
+    {
+      "name": "업무 메뉴: 모바일과 PC의 항목·순서 같음",
       "pass": true
     },
     {

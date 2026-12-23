@@ -6,6 +6,9 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
 url=next(root.glob('위험물*_V*.html')).as_uri();shots=Path(sys.argv[1]) if len(sys.argv)>1 else None
 res=[]
+CON="""()=>{const P=s=>{const m=s.match(/[\\d.]+/g).map(Number);return m.length<4?[...m,1]:m},L=c=>{const f=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]};const out=[];
+document.querySelectorAll('body *').forEach(e=>{if(e.textContent.trim()==='/'||!e.offsetParent||![...e.childNodes].some(n=>n.nodeType==3&&n.data.trim())||e.closest('.hero,option,script,style,[aria-hidden=true]'))return;let b=e,bg=null;while(b){const c=getComputedStyle(b),q=P(c.backgroundColor);if(c.backgroundImage.includes('gradient')&&b.tagName!='SELECT')return;if(q[3]>=.99){bg=q;break}b=b.parentElement}
+if(!bg)return;const f=P(getComputedStyle(e).color),a=L(f),z=L(bg),r=(Math.max(a,z)+.05)/(Math.min(a,z)+.05);if(r<4.5)out.push(r.toFixed(1)+' '+e.tagName+'.'+String(e.className).slice(0,30)+' '+e.textContent.trim().slice(0,24))});return [...new Set(out)]}"""
 def dlw(g):
     with g.expect_download() as d:g.click('#installBody a[download$=".html"]')
     return d.value
@@ -78,7 +81,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V2.0' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V2.1' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -185,7 +188,18 @@ with sync_playwright() as p:
     if shots:
         g.evaluate("$('#installDialog').scrollTo(0,260)");g.screenshot(path=str(shots/'share.png'))
         import cv2;im=cv2.imread(str(shots/'share.png'));test('화면 속 QR 인식',lambda:cv2.QRCodeDetector().detectAndDecode(im)[0]=='https://gurifire.github.io/hazmat/?install=1')
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V2.0.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    def contrast(mode):
+        c2,h=page(1200,900);bad=[]
+        h.evaluate("newCase('install');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:true}]})(active());checklist(active()).slice(0,5).forEach((x,i)=>active().checks[x.id]={status:['ok','fix','unknown','na','none'][i],note:'n'});Object.assign(state.standalone,{facility:'3',samePlace:'yes',materials:active().materials})");h.evaluate(f"setAppearance('{mode}')")
+        for v,s in [(x,0) for x in ('home','tasks','calc','cases','tools','sources','report')]+[('case',i) for i in range(4)]:
+            h.evaluate(f"state.step={s};go('{v}');document.querySelectorAll('details').forEach(d=>d.open=true)");h.wait_for_timeout(320);bad+=[v+' '+x for x in h.evaluate(CON)]
+        c2.close();return True if not bad else (_ for _ in ()).throw(Exception(' / '.join(bad[:4])))
+    for mode in ('dark','light'):test('모든 화면 글자 대비 4.5:1 이상(펼침 포함): '+mode,lambda mode=mode:contrast(mode))
+    def menus():
+        c2,h=page(360,780);h.click('#menu');Q="[...document.querySelectorAll('#nav button')].map(b=>b.innerText.trim().replace(/\\s+/g,' '))"
+        m=h.evaluate(Q);ok=h.evaluate("[...document.querySelectorAll('#nav button')].every(b=>b.offsetParent&&b.offsetHeight>=44)");c2.close();c3,k=page(1440,900);pc=k.evaluate(Q);c3.close();return m==pc and len(m)==7 and ok
+    test('업무 메뉴: 모바일과 PC의 항목·순서 같음',menus)
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V2.1.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

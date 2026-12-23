@@ -343,7 +343,7 @@ select::-ms-expand{display:none}
 .duty-row .row strong{min-width:0;font-size:15px}
 .duty-row p{font-size:13px;color:var(--muted);margin:6px 0;line-height:1.65}
 .duty-row .btn{margin-top:7px}
-.excluded-duties{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#f5f6f2}
+.excluded-duties{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .excluded-duties summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)}
 
 /* V1.4 — integrated assessment and bespoke, offline hero artwork. */
