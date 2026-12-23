@@ -24,6 +24,7 @@ def annex1():
     rows=[];i=0;last=''
     for k,b in BASE['values'].items():
         if not k.startswith('mat.'):continue
+        if k=='mat.51':rows.append('│제6류 산화성 액체│')
         n=b['label'].split(' · ')[1];q=f"{b['v']:,}"+('킬로그램' if b['unit']=='kg' else '리터');i+=1
         if n.startswith('제') and '석유류' in n and '용성' in n:
             h,c=n.split(' ',1);rows.append(('│%d. %s │%s │%s│' if h!=last else '│ │%s │%s│')%((i,h,c,q) if h!=last else (c,q)));last=h
@@ -81,6 +82,10 @@ d,_=run({'R':{'2027-06-01':({**ART['R'],'28':('제조소의 기준','법 제5조
 e1=edit('E','17',('50만리터','30만리터'));e2={**e1,'17':(e1['17'][0],e1['17'][1].replace('30만','20만'))}
 d,_=run({'E':{'2027-03-01':(e1,A1),'2028-01-01':(e2,A1)}});test('연속 개정: 시행일별로 각각 반영',[(x['from'],x['v']) for x in d['values']]==[('2027-03-01',300000),('2028-01-01',200000)])
 d,_=run({'E':{'2027-03-01':(edit('E','17',('이상의','초과의')),A1),'2028-01-01':(edit('E','17',('이상의','초과의'),('50만','20만')),A1)}});test('보류된 조문은 이후 개정도 보류',[c['kind'] for c in d['changes']]==['hold','hold'] and not d['values'])
+real={k:sorted((R0/'law_snapshots').glob(k+'-'+BASE['dates'][k]+'-*.json')) for k in ('L','E','R')}
+if all(real.values()):
+    txt={k:json.loads(v[-1].read_text()) for k,v in real.items()};miss=[k for k,y in BASE['values'].items() if (U.read(k,y,txt[y['law']].get(y['part'],{}).get('x','')) or [None])[0]!=y['v']]
+    test('실제 법령 원문에서 기준값 71개 모두 앱과 일치',not miss);print('원문 불일치:',miss) if miss else None
 wrong=json.loads(json.dumps(BASE));wrong['values']['regular']['v']=400000
 shutil.rmtree(U.SNAP,ignore_errors=True);d,n=U.analyse(Fake({'E':{'2027-03-01':(edit('E','17',('50만','30만')),A1)}}),wrong,REFS,'2026-12-24');test('앱 값이 원문과 다르면 자동 반영하지 않고 알림',one(d,'제17조')=='hold' and any('정기검사' in x for x in n))
 d,n=run({'E':{'2027-03-01':(ART['E'],A1)}},drop=['E']);test('비교할 기준본이 없으면 판정 조문 보류',one(d,'제15조')=='hold' and n)

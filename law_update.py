@@ -44,7 +44,9 @@ RULES = {
 }
 def rule_for(key, base):
     if key in RULES: return RULES[key]
-    if key.startswith('proc.'): return r'처리기간\D{0,12}'+N+'일'
+    if key.startswith('proc.'): return r'처리기(?:간\D{0,12})?'+N+'일'  # 서식 19처럼 칸 줄바꿈으로 "처리기1일간"이 되는 경우 포함
+    if key == 'mat.54': return r'제6류.{0,80}?그밖에행정안전부령으로정하는것'+N+'킬로그램'  # 같은 이름이 여러 유에 있어 제6류로 한정
+    if key == 'mat.55': return r'제4호의1에해당하는\D{0,20}?'+N+'킬로그램'
     if key.startswith('mat.'):
         name = base['label'].split(' · ', 1)[1].replace(' ', ''); unit = '킬로그램' if base['unit'] == 'kg' else '리터'
         m = re.match(r'(제\d석유류)(비?수용성액체)', name)
@@ -63,6 +65,7 @@ def norm(s):
     s = html.unescape(html.unescape(s or ''))
     s = re.sub(r'<(?:개정|신설|본조신설|전문개정|제목개정|단서|종전|삭제|시행일)[^>]*>', '', s)
     s = re.sub(r'\[(?:본조신설|전문개정|제목개정|시행일|종전|본조)[^\]]*\]', '', s)
+    s = re.sub(r'</?[a-zA-Z][^>]*>', '', s)  # 조례 표의 HTML 서식
     s = re.sub(r'[\u2500-\u257f]', '', s)
     s = re.sub(r'[ㆍ․・‧∙]', '·', s)
     s = re.sub(r'["\'“”‘’]', '', s)
