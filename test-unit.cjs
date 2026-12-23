@@ -141,6 +141,7 @@ test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치
  for(const [id,duty] of [['prevention','예방규정 작성·제출'],['technology','한국소방산업기술원 기술검토'],['evaluation','예방규정 이행실태 평가']])for(let i=1;i<14;i++){
   const r=run("(()=>{const g=dutyGuide('2026-12-24').find(x=>x.n==='"+duty+"').f['"+i+"'],n=g?g[0]:null,at=q=>dutyStatus({...makeCase('install'),facility:'"+i+"',samePlace:'yes',gen:'other',materials:[{mid:'31',d:'200',q:String(q),confirm:true}]},'"+id+"');if(n===null)return [at(200*5000),'no'];const lim=n>=1e9?n-1e9:200*n;return n===0?[at(200),'yes']:[at(lim)+at(lim-1),'yesno']})()");
   assert.equal(r[0],r[1],duty+' '+i)}});
+test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("dutyGuideView('7')");assert.match(h,/<dt>용량·수량 한도<\/dt><dd>알킬알루미늄등 1,900L 미만/);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
 test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
  for(const m of run("formGuideView('')").matchAll(/href="([^"]+)"/g))assert.match(m[1],/^https:\/\/www\.law\.go\.kr\//)});
 test('기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA={...LAW_DATA,values:[{key:'prevent.1',from:'2027-01-01',v:20}]};try{return ['2026-12-31','2027-01-01'].map(d=>dutyGuide(d).find(x=>x.n==='예방규정 작성·제출').f['1'][1])}finally{LAW_DATA=k}})()");assert.equal(String(r),'10배 이상,20배 이상')});

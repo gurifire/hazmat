@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U29B4Dw0+8wcu3w9+Lz3sBRseZnQAw4GmXGJG0vzOVI=' 'sha256-Kx7bXvgKfdu7sbNqbuD4cU+cqACOt2P49re3yGy9yEA=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-eFmsRacMC90PfhM480y9bpnTHuHx9BT5UXhp26nryx0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xxNfYOJl6+TUfudtpaLrlTbkI/eNoRSjS9P/kSdRKoE=' 'sha256-Kx7bXvgKfdu7sbNqbuD4cU+cqACOt2P49re3yGy9yEA=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-xwILPqX5TRe/ynLKNicv8YmDmslDPsYmnytYJRV3sW0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHJlY3Qgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIiByeD0iMTciIGZpbGw9IiNlOGM3ODkiLz48cGF0aCBkPSJNMTYgMjF2MzBjMCA1IDkgOSAyMCA5czIwLTQgMjAtOVYyMXoiIGZpbGw9IiMyMjFlMTYiLz48ZWxsaXBzZSBjeD0iMzYiIGN5PSIyMSIgcng9IjIwIiByeT0iOCIgZmlsbD0iI2U4Yzc4OSIgc3Ryb2tlPSIjMjIxZTE2IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjYgNDNsNyA3IDEzLTEzIiBzdHJva2U9IiNlOGM3ODkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -701,7 +701,7 @@ footer .btn{margin-top:10px}
   <div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="17" fill="#e8c789"/><path d="M16 21v30c0 5 9 9 20 9s20-4 20-9V21z" fill="#221e16"/><ellipse cx="36" cy="21" rx="20" ry="8" fill="#e8c789" stroke="#221e16" stroke-width="5"/><path d="M26 43l7 7 13-13" stroke="#e8c789" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>위험물 검토 도우미</strong><small>허가·신고 검토와 기한 계산</small></div></div>
   
   <nav id="nav" aria-label="업무 메뉴"></nav><button type="button" id="closeMenu" aria-label="메뉴 닫기">닫기 ×</button>
-  <div class="sidefoot">V2.3</div>
+  <div class="sidefoot">V2.4</div>
 </aside>
 <div class="shell">
   <header class="top"><button class="mobile-menu" id="menu" aria-label="메뉴 열기">☰</button><div class="crumb">위험물 검토 도우미 <span>/</span> <strong id="crumb">홈</strong></div><div class="topright"><span class="topstatus" id="storeStatus" role="status">이 기기에 자동 저장</span><button type="button" class="btn small" id="appearanceToggle" aria-pressed="false">☀ 밝게</button><button type="button" class="btn small" id="motionToggle" aria-pressed="false">Ⅱ 멈춤</button><button class="btn small" id="backup" aria-label="백업 파일 저장">백업</button><label class="btn small file" title="백업 파일 열기">복원<input type="file" accept=".json,application/json" id="import"></label></div></header>
@@ -1302,7 +1302,7 @@ const LAW_BASE={"dates":{"L":"2025-08-07","E":"2026-07-01","R":"2026-07-01","N":
 "proc.periodicChange":{"v":5,"label":"처리기간 · 정기검사 시기 변경승인","unit":"일","law":"R","part":"서식 45"}
 }};
 
-const APP_VERSION='2.3';
+const APP_VERSION='2.4';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)
 // date=앱 판정 로직이 근거로 삼은 시행일. 링크에는 날짜·일련번호를 넣지 않아 국가법령정보센터의 현재 원문이 열린다.
 // 예외: O(종전 조례)는 경과조치 확인용이므로 일부러 옛 시행본에 고정한다.
@@ -1383,7 +1383,7 @@ const DEADLINES=[
    LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
-const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-23", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "app": "2.3"};
+const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-23", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "app": "2.4"};
 let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[]};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
@@ -2543,7 +2543,7 @@ const FIRE_TEXT=`
 경보설비|10배 이상이면 자동화재탐지·비상경보·확성장치·비상방송 중 1종 이상
 @7
 소화난이도 Ⅲ|모든 이동탱크저장소
-Ⅲ 소화설비|자동차용소화기(무상 강화액 8L, 이산화탄소 3.2kg, 소화분말 3.3kg 이상 등) 2개 이상과 마른모래·팽창질석·팽창진주암 기준(마른모래 150L, 팽창질석·진주암 640L 이상). 알킬알루미늄등은 자동차용소화기 외에 마른모래나 팽창질석·팽창진주암을 추가로 설치
+Ⅲ 소화설비|자동차용소화기 2개 이상(무상 강화액 8L, 이산화탄소 3.2kg, 브로모클로로다이플루오로메탄 2L, 브로모트라이플루오로메탄 2L, 다이브로모테트라플루오로에탄 1L, 소화분말 3.3kg 이상). 알킬알루미늄등은 여기에 마른모래(150L 이상)나 팽창질석·팽창진주암(640L 이상)을 추가
 경보설비|설치 대상 아님(규칙 제42조)
 @8
 소화난이도 Ⅰ|덩어리 황 경계표시 내부 합계 100㎡ 이상 / 인화성고체(인화점 21℃ 미만)·제1석유류·알코올류 100배 이상
@@ -2648,7 +2648,7 @@ function dutyGuideView(fac){
  const D=TODAY(),all=dutyGuide(D),link=x=>x.t?button('검토 시작','new-case','small','data-id="'+x.t+'" aria-label="'+esc(x.n)+' 검토 시작"'):'';
  if(!fac)return '<div class="guide-list">'+all.map(x=>{const g=new Map();for(const i of ALL_FAC)if(x.f[i]){const [o,t]=x.f[i];if(!g.has(t))g.set(t,{o,f:[]});g.get(t).f.push(f(i).name)}
   return '<section class="guide-row"><h3>'+esc(x.n)+guideHold(x.r,D)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.f.length>=12?'모든 시설'+(v.f.length<13?'('+ALL_FAC.filter(i=>!x.f[i]).map(i=>f(i).name).join(', ')+' 제외)':''):v.f.join(', '))+'</dd></div>').join('')+'</dl><details class="guide-part"><summary>설명과 근거</summary>'+(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div class="refs">'+refs(x.r)+'</div></details></section>'}).join('')+'</div>';
- const g=new Map();for(const x of all)if(x.f[fac]){const [o,t]=x.f[fac];if(!g.has(t))g.set(t,{o,a:[]});g.get(t).a.push(x)}
+ const g=new Map();for(const x of all)if(x.f[fac]){let [o,t]=x.f[fac],y=x;if(o===1e12){y={...x,n:t};t=x.n}if(!g.has(t))g.set(t,{o,a:[]});g.get(t).a.push(y)}
  const list=[...g].sort((a,b)=>a[1].o-b[1].o);
  return '<div class="guide-list"><section class="guide-row guide-glance"><h3>'+esc(f(fac).name)+' 한눈에</h3><dl>'+list.map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.a.map(x=>x.n).join(' / '))+'</dd></div>').join('')+'</dl></section><details class="guide-row guide-more"><summary>업무별 설명, 근거, 검토 시작</summary>'+list.map(([t,v])=>'<section class="guide-step"><h3>'+esc(t)+'</h3><ul>'+v.a.map(x=>'<li><strong>'+esc(x.n)+'</strong>'+guideHold(x.r,D)+(x.d?'<p class="muted">'+esc(x.d)+'</p>':'')+'<div class="refs">'+refs(x.r)+'</div>'+link(x)+'</li>').join('')+'</ul></section>').join('')+'</details>'+
  (MANAGER_EASY[fac]?'<section class="guide-row"><h3>안전관리자 자격 완화 범위</h3><p>'+esc(MANAGER_EASY[fac])+'</p><p class="muted">이 범위면 위험물기능사(경력 무관), 안전관리자교육이수자, 소방공무원경력자도 가능합니다. 벗어나면 위험물기능장·산업기사 또는 2년 이상 실무경력 기능사입니다.'+(['2','3','4','5','6'].includes(fac)?' '+esc(TANK_EASY)+'.':'')+' 교육이수자·소방공무원경력자는 제4류만 취급할 수 있습니다.</p><div class="refs">'+refs('E:별표 5·별표 6')+'</div></section>':'')+'</div>';
@@ -3192,7 +3192,7 @@ function drawDialog(){
  const share=dialogMode==='share';
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
-  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="index.html" download="위험물_검토도우미_V2.3.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
+  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="index.html" download="위험물_검토도우미_V2.4.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 위쪽 <b>복원</b>으로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>'):'');
 }
 function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}

@@ -506,6 +506,10 @@
       "pass": true
     },
     {
+      "name": "기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만",
+      "pass": true
+    },
+    {
       "name": "기준·서식: 별표·서식 찾기와 공식 링크",
       "pass": true
     },
@@ -578,7 +582,7 @@
       "pass": true
     }
   ],
-  "passed": 144,
-  "total": 144,
+  "passed": 145,
+  "total": 145,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
