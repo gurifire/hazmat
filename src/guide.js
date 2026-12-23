@@ -119,7 +119,7 @@ function formSearch(raw){
  return {fac,groups:FORMS.map(([g,t,a])=>[g,t,a.map(x=>pick(g,x)).filter(Boolean).sort((x,y)=>own(y)-own(x))]).filter(x=>x[2].length).sort((a,b)=>fac.length?(b[0]==='시설 기준')-(a[0]==='시설 기준'):0)};
 }
 function formGuideView(raw){
- const s=String(raw||'').trim(),{fac,groups}=formSearch(s),n=groups.reduce((a,g)=>a+g[2].length,0);
+ const s=String(raw||'').trim(),{fac,groups}=formSearch(s),n=new Set(groups.flatMap(g=>g[2].map(x=>x[0]+x[1]))).size;
  const local=!s||fac.some(i=>TEMP_TYPES.includes(i))||'임시저장 임시승인 소량위험물 지정수량 미만 조례 별지 승인신청서'.includes(s);
  return ((s&&n?'<p class="form-count" role="status">'+esc(fac.length?(fac.length>3?'"'+s+'" 시설 '+fac.length+'종':fac.map(i=>f(i).name).join(', '))+'에 쓰는 별표·서식 '+n+'개':'"'+s+'" 검색 결과 '+n+'개')+'</p>':'')+
  groups.map(([g,t,a])=>'<section class="guide-row"><h3>'+esc(g)+'</h3>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(formLink).join('')+'</ul></section>').join('')+
