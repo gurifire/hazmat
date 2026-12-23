@@ -238,7 +238,7 @@ footer .btn{margin-top:10px}
  .deadline-panel .formgrid{gap:12px}
 }
 .reference-details .listentry{padding:12px 14px}.reference-details .list{margin-top:12px}
-@media(min-width:721px) and (max-width:1059px){body[data-theme^=d] .navgroup{gap:2px}body[data-theme^=d] #nav button{padding:8px 5px;gap:5px}}
+@media(min-width:721px) and (max-width:1059px){body[data-theme^=d] .navgroup{gap:4px}body[data-theme^=d] #nav button{padding:8px 9px;gap:6px;font-size:13px}}
 
 /* V2.3 — 기준·서식 모음 */
 .guide-pick{margin-bottom:16px}.guide-list,#guideBody{display:grid;gap:12px}#guideBody>.guide-list{gap:12px}
@@ -256,9 +256,10 @@ footer .btn{margin-top:10px}
 @media(min-width:721px){#guideBody .guide-part dl>div,#guideBody .guide-row dl>div,.guide-fire>div{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:16px}#guideBody .guide-row dl>div{grid-template-columns:220px minmax(0,1fr)}#guideBody .guide-fire>div{grid-template-columns:150px minmax(0,1fr)}#guideBody .guide-part dl:not(.guide-fire)>div{grid-template-columns:52px minmax(0,1fr)}#guideBody dd{margin:0}#guideBody .form-list{columns:2;column-gap:28px}.form-list li{break-inside:avoid}}
 @media(max-width:720px){.guide-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.guide-tabs .btn{width:100%;min-height:48px;padding:8px 4px}}
 .guide-glance dt{color:var(--blue)!important}
-@media(min-width:1060px){body[data-theme^=d] .navgroup{gap:2px;flex-wrap:nowrap}body[data-theme^=d] #nav button{padding:8px 7px;gap:6px;font-size:13px}}
-@media(min-width:1060px) and (max-width:1239px){body[data-theme^=d] #nav .navicon{display:none}}
-@media(min-width:721px) and (max-width:899px){body[data-theme^=d] #nav .navicon{display:none}}
+@media(min-width:1060px){body[data-theme^=d] .navgroup{gap:6px;flex-wrap:nowrap}body[data-theme^=d] #nav button{padding:8px 12px;gap:7px;font-size:14px}}
+@media(min-width:1440px){body[data-theme^=d] .navgroup{gap:12px}}
+@media(min-width:1060px) and (max-width:1299px){body[data-theme^=d] #nav .navicon{display:none}}
+@media(min-width:721px) and (max-width:959px){body[data-theme^=d] #nav .navicon{display:none}}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.resume{margin-bottom:16px;border-color:var(--blue)!important}.resume small{color:var(--blue);font-weight:700;font-size:13px}.resume h2{border:0!important;margin:2px 0!important;padding:0!important}.resume p{margin:2px 0}
 @media(max-width:720px){.resume .btn{width:100%}}
 .needs-build{border-top:1px solid var(--line)}.needs-build summary{display:list-item;cursor:pointer;padding:13px 2px;min-height:48px;font-weight:700;font-size:15px;color:var(--blue)}.needs .needs-build dl{margin:0}
