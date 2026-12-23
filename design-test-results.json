@@ -1,0 +1,106 @@
+{
+  "passed": 25,
+  "total": 25,
+  "results": [
+    {
+      "name": "스크립트 4개 해시 CSP 허용",
+      "pass": true
+    },
+    {
+      "name": "외부 네트워크·코드 없음",
+      "pass": true
+    },
+    {
+      "name": "별도 임의 폰트·웹폰트 없음",
+      "pass": true
+    },
+    {
+      "name": "소스와 배포본 일치",
+      "pass": true
+    },
+    {
+      "name": "dark ink/paper 14.91:1",
+      "pass": true
+    },
+    {
+      "name": "dark muted/paper 9.05:1",
+      "pass": true
+    },
+    {
+      "name": "dark blue/paper 10.55:1",
+      "pass": true
+    },
+    {
+      "name": "dark hero-ink/hero-bg 16.94:1",
+      "pass": true
+    },
+    {
+      "name": "dark hero-ink/hero-end 14.18:1",
+      "pass": true
+    },
+    {
+      "name": "dark button-ink/blue 10.24:1",
+      "pass": true
+    },
+    {
+      "name": "dark hero-btn-ink/hero-btn 10.11:1",
+      "pass": true
+    },
+    {
+      "name": "dark good/soft 8.89:1",
+      "pass": true
+    },
+    {
+      "name": "dark warn/soft 8.89:1",
+      "pass": true
+    },
+    {
+      "name": "dark bad/soft 7.18:1",
+      "pass": true
+    },
+    {
+      "name": "light ink/paper 14.98:1",
+      "pass": true
+    },
+    {
+      "name": "light muted/paper 6.59:1",
+      "pass": true
+    },
+    {
+      "name": "light blue/paper 6.01:1",
+      "pass": true
+    },
+    {
+      "name": "light hero-ink/hero-bg 14.25:1",
+      "pass": true
+    },
+    {
+      "name": "light hero-ink/hero-end 11.86:1",
+      "pass": true
+    },
+    {
+      "name": "light button-ink/blue 6.11:1",
+      "pass": true
+    },
+    {
+      "name": "light hero-btn-ink/hero-btn 6.11:1",
+      "pass": true
+    },
+    {
+      "name": "light good/soft 5.75:1",
+      "pass": true
+    },
+    {
+      "name": "light warn/soft 5.48:1",
+      "pass": true
+    },
+    {
+      "name": "light bad/soft 6.26:1",
+      "pass": true
+    },
+    {
+      "name": "D01 어두운·밝은 화면 토큰",
+      "pass": true
+    }
+  ]
+}

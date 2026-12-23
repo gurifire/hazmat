@@ -1,0 +1,547 @@
+{
+  "method": "Playwright Chromium 실제 클릭·입력",
+  "passed": 135,
+  "total": 135,
+  "results": [
+    {
+      "name": "홈: 새 검토 시작 버튼",
+      "pass": true
+    },
+    {
+      "name": "홈: 현황 숫자 4개와 검토함 버튼",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 설치허가",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 변경허가",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 탱크안전성능검사",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 완공검사",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 변경공사 중 가사용",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 품명·수량·배수 변경신고",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 지위승계",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 용도폐지",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 사용 중지",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 사용 재개",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 임시저장·취급 승인",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 임시승인 변경·재신청",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 지정수량 미만·소량위험물",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 위험물안전관리자 선임·해임",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 예방규정",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 정기점검·정기검사",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 안전교육",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 자체소방대",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 출입·소방검사",
+      "pass": true
+    },
+    {
+      "name": "업무 4단계 이동: 위반사항·행정처분",
+      "pass": true
+    },
+    {
+      "name": "업무 검색",
+      "pass": true
+    },
+    {
+      "name": "품목 추가·수량 타이핑·3,000배 합산",
+      "pass": true
+    },
+    {
+      "name": "탱크 1기 60만L: 기초·지반검사 비대상, 정기검사 대상",
+      "pass": true
+    },
+    {
+      "name": "탱크 2품목 합계 120만L: 대상 확정 대신 추가 확인",
+      "pass": true
+    },
+    {
+      "name": "탱크 1기 용량 직접 입력 시 판정",
+      "pass": true
+    },
+    {
+      "name": "연계 업무로 품목 복사",
+      "pass": true
+    },
+    {
+      "name": "기한 탭 4개, 폐지일 12.11.→12.28. (성탄절·주말 순연)",
+      "pass": true
+    },
+    {
+      "name": "민원 처리기한: 12.23. 16:00 접수 3일 → 12.29. 16:00",
+      "pass": true
+    },
+    {
+      "name": "2028년 기한은 계산하고 추정값 안내",
+      "pass": true
+    },
+    {
+      "name": "위반사실 입력해도 확인 5건 유지",
+      "pass": true
+    },
+    {
+      "name": "기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지",
+      "pass": true
+    },
+    {
+      "name": "새로고침 후 전체 기록·메모·계산값 복원",
+      "pass": true
+    },
+    {
+      "name": "저장 직후 바로 새로고침해도 유실 없음",
+      "pass": true
+    },
+    {
+      "name": "다른 탭에서 추가한 기록 동기화",
+      "pass": true
+    },
+    {
+      "name": "전 항목 확인 후 완료 처리",
+      "pass": true
+    },
+    {
+      "name": "TXT·CSV·보완사항 파일 저장",
+      "pass": true
+    },
+    {
+      "name": "출력물 버전 표기",
+      "pass": true
+    },
+    {
+      "name": "백업→전체 삭제→복원 시 내용 동일",
+      "pass": true
+    },
+    {
+      "name": "잘못된 백업 파일 거부, 기존 기록 유지",
+      "pass": true
+    },
+    {
+      "name": "사용자 입력 코드 실행 차단(XSS)",
+      "pass": true
+    },
+    {
+      "name": "법령 링크 197개: 종전 조례 외 모두 날짜·일련번호 없는 공식 주소",
+      "pass": true
+    },
+    {
+      "name": "밝은 화면 설정 기억",
+      "pass": true
+    },
+    {
+      "name": "저장값 손상 시 앱은 열리고 원본 보관",
+      "pass": true
+    },
+    {
+      "name": "저장 불가 환경 안내",
+      "pass": true
+    },
+    {
+      "name": "개정 알림: 홈 상단에 시행일·바뀐 값 표시",
+      "pass": true
+    },
+    {
+      "name": "메뉴에 새 알림 개수",
+      "pass": true
+    },
+    {
+      "name": "시행 전 기준일: 개정 전 값으로 판정",
+      "pass": true
+    },
+    {
+      "name": "시행일부터: 새 배수로 판정 변경(대상→비대상)",
+      "pass": true
+    },
+    {
+      "name": "구조가 바뀐 조문: 시행일부터 판정 보류",
+      "pass": true
+    },
+    {
+      "name": "지정수량 변경: 시행일부터 배수 재계산",
+      "pass": true
+    },
+    {
+      "name": "시설 화면: 예정된 판정 변화와 조문 옆 시행일 표시",
+      "pass": true
+    },
+    {
+      "name": "체크리스트: 시행된 개정 확인 항목 자동 추가",
+      "pass": true
+    },
+    {
+      "name": "기준일을 시행일 뒤로 바꾸면 화면 판정도 변경",
+      "pass": true
+    },
+    {
+      "name": "폐지신고 기한 14일→20일 (시행 후 폐지일)",
+      "pass": true
+    },
+    {
+      "name": "기한 안내 문구도 새 값",
+      "pass": true
+    },
+    {
+      "name": "민원 처리기간 5일→3일 (접수일 기준)",
+      "pass": true
+    },
+    {
+      "name": "조문 옆 개정 표시를 누르면 개정 내역으로 이동",
+      "pass": true
+    },
+    {
+      "name": "확인했음: 알림 닫힘, 새로고침해도 유지",
+      "pass": true
+    },
+    {
+      "name": "열어 둔 화면도 새 개정을 받아 알림",
+      "pass": true
+    },
+    {
+      "name": "입력 중 자료가 갱신돼도 입력 유지",
+      "pass": true
+    },
+    {
+      "name": "잘못된 법령 자료는 거부하고 기존 값 유지",
+      "pass": true
+    },
+    {
+      "name": "서버 연결 실패 시 저장해 둔 자료로 판정",
+      "pass": true
+    },
+    {
+      "name": "자료가 10일 넘게 오래되면 안내",
+      "pass": true
+    },
+    {
+      "name": "법령 자료 속 코드 실행 차단",
+      "pass": true
+    },
+    {
+      "name": "폰360 개정 알림: 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "name": "모바일 메뉴로 이동",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark home0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark tasks0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark calc0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark case0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark case1: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark case2: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark case3: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark cases0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark tools0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark sources0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 dark report0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light home0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light tasks0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light calc0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light case0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light case1: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light case2: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light case3: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light cases0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light tools0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light sources0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "폰360 light report0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark home0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark tasks0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark calc0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark case0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark case1: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark case2: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark case3: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark cases0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark tools0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark sources0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 dark report0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light home0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light tasks0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light calc0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light case0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light case1: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light case2: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light case3: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light cases0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light tools0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light sources0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "태블릿768 light report0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark home0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark tasks0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark calc0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark case0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark case1: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark case2: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark case3: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark cases0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark tools0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark sources0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 dark report0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light home0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light tasks0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light calc0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light case0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light case1: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light case2: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light case3: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light cases0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light tools0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light sources0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "PC1440 light report0: 넘침 없음·터치 44px·입력 16px",
+      "pass": true
+    },
+    {
+      "name": "콘솔·스크립트 오류 0건",
+      "pass": true
+    }
+  ]
+}

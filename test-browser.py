@@ -1,0 +1,175 @@
+"""실제 Chromium 클릭·입력 검사. 실행: python test-browser.py [스크린샷 폴더]"""
+import json,re,sys
+from pathlib import Path
+from urllib.parse import unquote
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parent
+url=next(root.glob('*_V1.9.html')).as_uri();shots=Path(sys.argv[1]) if len(sys.argv)>1 else None
+res=[]
+def test(name,fn):
+    try:v=fn();ok=v is None or bool(v);err='' if ok else repr(v)
+    except Exception as e:ok,err=False,str(e).split('\n')[0]+repr(e)[:160]
+    res.append({'name':name,'pass':ok,**({} if ok else {'error':err})})
+    if not ok:print('FAIL',name,err)
+with sync_playwright() as p:
+    b=p.chromium.launch();errs=[]
+    def page(w,h,ctx=None,**k):
+        c=ctx or b.new_context(viewport={'width':w,'height':h},locale='ko-KR',timezone_id='Asia/Seoul',accept_downloads=True,**k);g=c.new_page();g.set_default_timeout(4000)
+        g.on('pageerror',lambda e:errs.append(str(e)));g.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'gurifire.github.io' not in m.text and 'ERR_' not in m.text else None);g.on('dialog',lambda d:d.accept())
+        g.goto(url);g.wait_for_timeout(250);return c,g
+    c,g=page(1440,900);J=g.evaluate
+    A=lambda a,x='':g.click(f'main [data-action="{a}"]{x}')
+    test('홈: 새 검토 시작 버튼',lambda:(A('new-menu'),J("state.view")=='tasks')[-1])
+    test('홈: 현황 숫자 4개와 검토함 버튼',lambda:all((g.click('#nav [data-view=home]'),A('case-filter',f'[data-filter={k}]'),J("state.caseFilter")==k)[-1] for k in ('open','fix','soon','done')))
+    ids=J("TASKS.map(t=>t.id)")
+    def each(i):
+        g.click('#nav [data-view=tasks]');A('new-case',f'[data-id="{i}"]')
+        for s in (1,2,3,0):
+            g.click(f'main .step[data-step="{s}"]')
+            if J("state.step")!=s or 'undefined' in g.inner_text('main') or 'NaN' in g.inner_text('main'):return False
+        return J("active().task")==i
+    for i in ids:test('업무 4단계 이동: '+J(f"T('{i}').name"),lambda i=i:each(i))
+    test('업무 검색',lambda:(g.click('#nav [data-view=tasks]'),g.fill('#taskSearch','지위승계'),g.locator('.taskcard').count()==1)[-1])
+    def calc():
+        g.click('#nav [data-view=calc]');A('add-material');g.select_option('[data-field=samePlace]','yes');g.select_option('[data-mat=mid]',label='제1석유류 비수용성액체')
+        q=g.locator('[data-mat=q]');q.click();q.type('600000');g.select_option('[data-field=facility]','3')
+        return '3,000 배' in g.inner_text('#ratioResult')
+    test('품목 추가·수량 타이핑·3,000배 합산',calc)
+    test('탱크 1기 60만L: 기초·지반검사 비대상, 정기검사 대상',lambda:J("[dutyStatus(state.standalone,'tankGround'),dutyStatus(state.standalone,'regular')].join()")=='no,yes')
+    def two():
+        A('add-material');g.locator('[data-mat=mid]').nth(1).select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').nth(1).fill('600000')
+        return J("[dutyStatus(state.standalone,'tankGround'),dutyStatus(state.standalone,'regular')].join()")
+    test('탱크 2품목 합계 120만L: 대상 확정 대신 추가 확인',lambda:two()=='unknown,unknown')
+    test('탱크 1기 용량 직접 입력 시 판정',lambda:(g.click('.manual-override summary'),g.fill('[data-field=liquid]','600000'),J("[dutyStatus(state.standalone,'tankGround'),dutyStatus(state.standalone,'regular')].join()")=='no,yes')[-1])
+    test('연계 업무로 품목 복사',lambda:(g.locator('main .route-link').first.click(),J("state.view=='case'&&active().materials.length==2"))[-1])
+    def tools():
+        g.click('#nav [data-view=tools]')
+        for t in ('processing','tank','compare','deadline'):
+            A('tool-tab',f'[data-tab={t}]')
+            if J("state.tools")!=t:return False
+        g.select_option('[data-tool=deadline]','2');g.fill('[data-tool=date]','2026-12-11');g.locator('[data-tool=date]').dispatch_event('change');return '2026-12-28' in g.inner_text('main')
+    test('기한 탭 4개, 폐지일 12.11.→12.28. (성탄절·주말 순연)',tools)
+    test('민원 처리기한: 12.23. 16:00 접수 3일 → 12.29. 16:00',lambda:J("(r=>r.date+' '+r.time)(processingCalc('2026-12-23T16:00',3))")=='2026-12-29 16:00')
+    test('2028년 기한은 계산하고 추정값 안내',lambda:(g.fill('[data-tool=date]','2027-12-20'),g.locator('[data-tool=date]').dispatch_event('change'),'2028-01-03' in g.inner_text('main') and '추정값' in g.inner_text('main'))[-1])
+    # 확인 상태와 메모
+    def chk():
+        J("newCase('enforce')");g.click('main .step[data-step="2"]')
+        for i in range(5):g.locator('.checkconfirm').nth(i).click()
+        g.locator('[data-checknote]').first.fill('현장사진 3매');n=J("progress(active()).done")
+        g.click('main .step[data-step="0"]');g.fill('[data-field=facts]','발생 사실 요약');return n==5 and J("progress(active()).done")==5
+    test('위반사실 입력해도 확인 5건 유지',chk)
+    test('기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지',lambda:(g.fill('[data-field=basis]','2027-03-01'),J("progress(active()).done==0&&progress(active()).unknown>0&&Object.values(active().checks).some(x=>x.note=='현장사진 3매')"))[-1])
+    n=J("state.cases.length")
+    g.wait_for_timeout(500);g.reload();g.wait_for_timeout(250)
+    test('새로고침 후 전체 기록·메모·계산값 복원',lambda:J("state.cases.length")==n and J("Object.values(state.cases.at(-1).checks).some(x=>x.note=='현장사진 3매')&&state.standalone.materials.length==2"))
+    g.evaluate("newCase('closure')");g.reload();test('저장 직후 바로 새로고침해도 유실 없음',lambda:J("state.cases.length")==n+1)
+    def tab():
+        _,h=page(1200,800,c);h.evaluate("newCase('pause')");h.wait_for_timeout(500);v=J("state.cases.length");h.close();return v==n+2
+    test('다른 탭에서 추가한 기록 동기화',tab)
+    def done():
+        J("newCase('closure')");g.click('main .step[data-step="2"]')
+        for i in range(g.locator('.checkconfirm').count()):g.locator('.checkconfirm').nth(i).click()
+        g.click('main .step[data-step="3"]');A('finish');return J("active().status")=='검토 기록 완료'
+    test('전 항목 확인 후 완료 처리',done)
+    def dl(sel):
+        with g.expect_download() as d:g.click(sel)
+        return Path(d.value.path()).read_text()
+    test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V1.9' in g.inner_text('main'))[-1])
+    def rt():
+        t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
+        if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
+        g.set_input_files('#import',{'name':'b.json','mimeType':'application/json','buffer':t.encode()});g.wait_for_timeout(300)
+        return J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))")==before
+    test('백업→전체 삭제→복원 시 내용 동일',rt)
+    test('잘못된 백업 파일 거부, 기존 기록 유지',lambda:(g.set_input_files('#import',{'name':'x.json','mimeType':'application/json','buffer':b'{"a":1}'}),g.wait_for_timeout(200),J("state.cases.length>0") and '실패' in g.inner_text('#toast'))[-1])
+    test('사용자 입력 코드 실행 차단(XSS)',lambda:(J("active()||selectCase(state.cases[0].id);active().label='<img src=x onerror=window.X=1>';go('cases')"),g.wait_for_timeout(150),J("window.X===undefined&&!main.querySelector('img')"))[-1])
+    # 법령 링크
+    refs=J("""()=>{const s=new Set(),add=r=>String(r||'').split(';').filter(Boolean).forEach(v=>{const[k,...x]=v.split(':');if(!LAW[k]){s.add('BAD '+v);return}refParts(x.join(':')).forEach(p=>s.add(k+'|'+p+'|'+lawLink(k,p)))});
+      for(const t of TASKS){add(t.ref);for(const basis of ['2026-12-23','2027-03-01'])for(const fa of [{id:''},...FACILITIES])for(const q of ['10','500000']){const c={...makeCase(t.id),basis,facility:fa.id,samePlace:'yes',materials:[{mid:'31',d:'200',q}],smallType:'옥외'};checklist(c).forEach(a=>add(a.ref));legalDuties(c).forEach(d=>add(d.ref));add(legalRefs(c,t))}}
+      DEADLINES.forEach(d=>add(d[2]));PROCESS.filter(p=>p.url).forEach(p=>s.add('R|'+p.source+'|'+p.url));return [...s]}""")
+    ok=re.compile(r'^https://www\.law\.go\.kr/(법령/[가-힣]+(/(제\d+조(의\d+)?|부칙))?|법령별표서식/\([가-힣]+,(별표|서식)\d+(의\d+)?\)|자치법규/경기도위험물안전관리조례|행정규칙/위험물예방행정처리규정)$')
+    bad=[r for r in refs if not r.startswith('O|') and not ok.match(unquote(r.split('|')[-1]))]
+    test(f'법령 링크 {len(refs)}개: 종전 조례 외 모두 날짜·일련번호 없는 공식 주소',lambda:not bad or bad[:4])
+    test('밝은 화면 설정 기억',lambda:(g.click('#appearanceToggle'),g.reload(),J("document.body.dataset.appearance")=='light')[-1])
+    g.click('#appearanceToggle')
+    J("localStorage.setItem(STORE,'{깨짐')");g.reload();test('저장값 손상 시 앱은 열리고 원본 보관',lambda:J("state.cases.length==0&&!!localStorage.getItem(STORE+':damaged')"));c.close()
+    c,g=page(1200,800);J=g.evaluate;J("Storage.prototype.setItem=()=>{throw Error('x')};newCase('closure')");g.wait_for_timeout(500)
+    test('저장 불가 환경 안내',lambda:'저장 안 됨' in g.inner_text('#storeStatus'));J("state.dirty=false");c.close()
+    # 법령 개정 (가상 자료, 실제 개정 아님) — 웹 배포 상황 재현
+    import http.server,threading,functools,tempfile,shutil,datetime as dt
+    srv=Path(tempfile.mkdtemp());shutil.copy(next(root.glob('*_V1.9.html')),srv/'index.html')
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self,*a):pass
+    hs=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=str(srv)));threading.Thread(target=hs.serve_forever,daemon=True).start()
+    web=f'http://127.0.0.1:{hs.server_port}/index.html'
+    today=dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date();D=lambda n:(today+dt.timedelta(n)).isoformat()
+    ch=lambda law,part,ef,kind,keys=[]:{'law':law,'part':part,'title':'','ef':ef,'no':'1','kind':kind,'keys':keys}
+    law=lambda values=[],changes=[],at=None:(srv/'hazmat-law.json').write_text(json.dumps({'schema':1,'checkedAt':at or today.isoformat(),'versions':{'E':['2026-07-01',D(30)]},'values':values,'changes':changes},ensure_ascii=False))
+    law([{'key':'prevent.3','from':D(30),'v':4000},{'key':'mat.31','from':D(60),'v':300},{'key':'dl.2','from':D(-5),'v':20},{'key':'proc.closure','from':D(-5),'v':3}],
+        [ch('E','제15조',D(30),'auto',['prevent.3']),ch('E','별표 1',D(60),'auto',['mat.31']),ch('E','제17조',D(40),'hold'),ch('L','제11조',D(-5),'auto',['dl.2']),ch('R','서식 29',D(-5),'auto',['proc.closure']),ch('R','별표 6',D(-3),'notice')])
+    c=b.new_context(viewport={'width':1200,'height':900},timezone_id='Asia/Seoul');g=c.new_page();g.set_default_timeout(4000);g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());J=g.evaluate
+    g.goto(web);g.wait_for_timeout(600);T=lambda:g.inner_text('main')
+    test('개정 알림: 홈 상단에 시행일·바뀐 값 표시',lambda:'법령 개정 알림 6건' in T() and '200 → 4,000배 이상' in T() and '30일 남음' in T())
+    test('메뉴에 새 알림 개수',lambda:g.inner_text('.navcount')=='6')
+    if shots:g.screenshot(path=str(shots/'law_home.png'),full_page=True)
+    def st(basis):return J("b=>{const c={...makeCase('install'),facility:'3',samePlace:'yes',materials:[{mid:'31',d:'200',q:'600000'}],basis:b};return ['prevention','periodic','regular'].map(i=>dutyStatus(c,i)).join()+' '+fmt(ratio(c).total)}",basis)
+    test('시행 전 기준일: 개정 전 값으로 판정',lambda:st(D(29))=='yes,yes,yes 3000' or st(D(29)))
+    test('시행일부터: 새 배수로 판정 변경(대상→비대상)',lambda:st(D(30))=='no,no,yes 3000' or st(D(30)))
+    test('구조가 바뀐 조문: 시행일부터 판정 보류',lambda:st(D(40))=='no,no,unknown 3000' or st(D(40)))
+    test('지정수량 변경: 시행일부터 배수 재계산',lambda:st(D(60)).endswith(' 2000') or st(D(60)))
+    def ui():
+        J("newCase('install');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:false}]})(active());state.step=1;render()");t=T()
+        return '개정으로 판정이 바뀝니다' in t and '예방규정 작성·제출 대상 → 비대상' in t and g.locator('main .lawmark').count()>0
+    test('시설 화면: 예정된 판정 변화와 조문 옆 시행일 표시',ui)
+    if shots:g.screenshot(path=str(shots/'law_case.png'),full_page=True)
+    def chk2():
+        g.click('main .step[data-step="2"]');t=T();return '개정 확인' in t and '별표 6 (' in t
+    test('체크리스트: 시행된 개정 확인 항목 자동 추가',chk2)
+    test('기준일을 시행일 뒤로 바꾸면 화면 판정도 변경',lambda:(g.click('main .step[data-step="0"]'),g.fill('[data-field=basis]',D(60)),g.click('main .step[data-step="1"]'),'2,000 배' in g.inner_text('#ratioResult') and g.locator('[data-mat=d]').input_value()=='300')[-1])
+    test('폐지신고 기한 14일→20일 (시행 후 폐지일)',lambda:J("d=>filingCalc('2',d).base",D(-5))==D(15) and J("d=>filingCalc('2',d).base",D(-6))==D(8))
+    test('기한 안내 문구도 새 값',lambda:J("d=>filingText(2,d)",D(0))=='폐지일부터 20일 이내' and J("checklist({...makeCase('closure')}).some(x=>x.title.startsWith('폐지일부터 20일'))"))
+    test('민원 처리기간 5일→3일 (접수일 기준)',lambda:J("d=>processResult({procId:'closure',receipt:d+'T09:00'},'closure').days",D(0))==3 and J("d=>processResult({procId:'closure',receipt:d+'T09:00'},'closure').days",D(-6))==5)
+    test('조문 옆 개정 표시를 누르면 개정 내역으로 이동',lambda:(g.locator('main .lawmark').first.click(),J("state.view")=='sources' and '개정 내역과 자동 반영' in T())[-1])
+    if shots:g.screenshot(path=str(shots/'law_sources.png'),full_page=True)
+    test('확인했음: 알림 닫힘, 새로고침해도 유지',lambda:(g.click('#nav [data-view=home]'),g.click('main [data-action=law-seen]'),g.wait_for_timeout(100),g.reload(),g.wait_for_timeout(500),g.locator('.lawnews').count()==0 and g.locator('.navcount').count()==0)[-1])
+    def later():
+        law([{'key':'regular','from':D(-1),'v':300000}],[ch('E','제17조',D(-1),'auto',['regular'])]);J("lawFetched=0;updateLaw()");g.wait_for_timeout(500);return g.locator('.lawnews').count()==1 and J("val('regular')")==300000
+    test('열어 둔 화면도 새 개정을 받아 알림',later)
+    def typing():
+        g.click('#nav [data-view=calc]');J("state.standalone.materials=[{mid:'31',d:'200',q:'',confirm:false}];state.standalone.samePlace='yes';render()");q=g.locator('[data-mat=q]');q.click();q.type('12');law([{'key':'regular','from':D(-1),'v':400000}],[ch('E','제17조',D(-1),'auto',['regular'])]);J("lawFetched=0;updateLaw()");g.wait_for_timeout(500);q.type('34');return q.input_value()=='1234' and J("val('regular')")==400000
+    test('입력 중 자료가 갱신돼도 입력 유지',typing)
+    bad=[('범위 밖 값',{'schema':1,'checkedAt':D(1),'values':[{'key':'regular','from':D(-1),'v':1}],'changes':[]}),('모르는 항목',{'schema':1,'checkedAt':D(1),'values':[{'key':'x','from':D(-1),'v':5}],'changes':[]}),('형식 오류',{'a':1})]
+    def reject():
+        for _,x in bad:
+            (srv/'hazmat-law.json').write_text(json.dumps(x));J("lawFetched=0;updateLaw()");g.wait_for_timeout(300)
+            if J("val('regular')")!=400000:return False
+        return True
+    test('잘못된 법령 자료는 거부하고 기존 값 유지',reject)
+    (srv/'hazmat-law.json').unlink();g.reload();g.wait_for_timeout(500);test('서버 연결 실패 시 저장해 둔 자료로 판정',lambda:J("val('regular')")==400000)
+    test('자료가 10일 넘게 오래되면 안내',lambda:(J("LAW_DATA.checkedAt=dayAdd(TODAY(),-11);go('home')"),'11일 지났습니다' in T())[-1])
+    J("LAW_DATA.changes=[{id:'x',law:'E',part:'제15조',title:'<img src=x onerror=window.Y=1>',ef:TODAY(),kind:'notice',keys:[]}];go('home')");g.wait_for_timeout(100);test('법령 자료 속 코드 실행 차단',lambda:J("window.Y===undefined&&!main.querySelector('.lawnews img')"))
+    c.close()
+    law([{'key':'prevent.3','from':D(30),'v':4000}],[ch('E','제15조',D(30),'auto',['prevent.3']),ch('E','제17조',D(40),'hold')])
+    c=b.new_context(viewport={'width':360,'height':780},device_scale_factor=1.5,timezone_id='Asia/Seoul');g=c.new_page();g.goto(web);g.wait_for_timeout(500)
+    test('폰360 개정 알림: 가로 넘침 없음',lambda:g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    if shots:g.screenshot(path=str(shots/'law_phone.png'))
+    c.close()
+    # 화면
+    for lab,w,h in (('폰360',360,780),('태블릿768',768,1024),('PC1440',1440,900)):
+        c,g=page(w,h,device_scale_factor=1.5 if w<800 else 1);J=g.evaluate
+        if w<700:test('모바일 메뉴로 이동',lambda:(g.click('#menu'),g.click('#nav [data-view=tools]'),J("state.view=='tools'&&!$('#sidebar').classList.contains('open')"))[-1])
+        J("newCase('install');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:false}]})(active())")
+        for mode in ('dark','light'):
+            J(f"setAppearance('{mode}')")
+            for v,s in (('home',0),('tasks',0),('calc',0),('case',0),('case',1),('case',2),('case',3),('cases',0),('tools',0),('sources',0),('report',0)):
+                J(f"state.step={s};go('{v}')");g.wait_for_timeout(300)
+                m=J("""()=>({x:document.documentElement.scrollWidth-innerWidth,s:[...document.querySelectorAll('button,a,select,label.btn,.checkconfirm,main input:not([type=checkbox])')].filter(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height<43.5&&getComputedStyle(e).visibility!='hidden'}).map(e=>(e.innerText||e.dataset.field||e.id).slice(0,12)+Math.round(e.getBoundingClientRect().height)),i:[...document.querySelectorAll('main input:not([type=checkbox]),main select,main textarea')].some(e=>parseFloat(getComputedStyle(e).fontSize)<16)})""")
+                test(f'{lab} {mode} {v}{s}: 넘침 없음·터치 44px·입력 16px',lambda m=m:(m['x']<=0 and not m['s'] and not m['i']) or (print(m['x'],m['s'][:5],m['i']) or False))
+                if shots:g.screenshot(path=str(shots/f'{lab}_{mode}_{v}{s}.png'))
+        if w>1000:
+            g.pdf(path=str((shots or Path('/tmp'))/'print.pdf'),format='A4',print_background=True)
+        c.close()
+    test('콘솔·스크립트 오류 0건',lambda:not errs or errs[:3]);b.close()
+o={'method':'Playwright Chromium 실제 클릭·입력','passed':sum(x['pass'] for x in res),'total':len(res),'results':res}
+(root/'test-browser-results.json').write_text(json.dumps(o,ensure_ascii=False,indent=2));print(o['passed'],'/',o['total']);sys.exit(o['passed']!=o['total'])

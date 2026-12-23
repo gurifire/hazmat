@@ -1,0 +1,170 @@
+// Dependency-free logic + view-markup tests. This does not emulate a real browser layout.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=__dirname, nodes=new Map(), listeners={};
+function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
+const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+const run=(s)=>vm.runInContext(s,ctx);
+const results=[];
+function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
+function equalExpr(s,expected){assert.deepEqual(JSON.parse(JSON.stringify(run(s))),expected)}
+test('20개 업무, 13개 시설, 지정수량 품목 DB',()=>{equalExpr('[TASKS.length,FACILITIES.length]',[20,13]);assert.ok(run('MATERIALS.length')>=50);assert.equal(run('new Set(MATERIALS.map(x=>x.id)).size'),run('MATERIALS.length'))});
+test('법정 시설 13개와 시행규칙 별표 4~16 일대일',()=>equalExpr('FACILITIES.map(x=>x.annex)',[4,5,6,7,8,9,10,11,12,13,14,15,16]));
+test('제5류 전체 복수 지정수량 후보만 허용(종전 계산기 오류 방지)',()=>assert.ok(run("MATERIALS.filter(x=>x.group==='제5류').every(x=>JSON.stringify(x.options)==='[10,100]')")));
+run("var m1=MATERIALS.find(x=>x.name==='인화성고체'),m2=MATERIALS.find(x=>x.name==='제1석유류 비수용성액체'),m5=MATERIALS.find(x=>x.group==='제5류');var calc=(q,d=m1.options[0],place='yes')=>ratio({samePlace:place,materials:[{mid:m1.id,q,d}]});");
+for(const [name,q,cmpVal] of [['1배 미만 경계','999.999999',-1],['정확히 1배','1000',0],['1배 초과 경계','1000.000001',1]])test(name,()=>equalExpr("cmp(calc('"+q+"').total,integer(1))",cmpVal));
+test('정확한 분수 합산: 다른 단위 품목 배수만 합산',()=>equalExpr("cmp(ratio({samePlace:'yes',materials:[{mid:m1.id,q:'500',d:1000},{mid:m2.id,q:'100',d:200}]}).total,integer(1))",0));
+for(const [name,expr] of [['음수 수량','calc("-1").ok'],['공란 수량','calc("").ok'],['지수표기 수량','calc("1e6").ok'],['정밀도 초과','calc("1.1234567").ok'],['잘못된 지정수량','calc("100",20).ok'],['동일 장소 미확인','calc("100",1000,"unknown").ok'],['품목 없음','ratio({samePlace:"yes",materials:[]}).ok'],['미확인 복수 후보','ratio({samePlace:"yes",materials:[{mid:m5.id,q:"10",d:10,confirm:false}]}).ok'],['허용되지 않은 지정수량 후보','ratio({samePlace:"yes",materials:[{mid:m5.id,q:"10",d:200,confirm:true}]}).ok']])test(name,()=>equalExpr(expr,false));
+test('복수 후보 확인 후 계산',()=>equalExpr('ratio({samePlace:"yes",materials:[{mid:m5.id,q:"10",d:10,confirm:true}]}).ok',true));
+test('0 수량 계산 및 0 표시',()=>equalExpr("ratioLabel(calc('0'))",'0'));
+test('1/5 경계 미만 및 이상 분리',()=>{assert.match(run("classification(calc('199.999999'))"),/1\/5 미만/);assert.match(run("classification(calc('200'))"),/소량위험물 범위 후보/)});
+test('1에 반올림되는 경계값은 별도 표시',()=>{assert.match(run("ratioLabel(calc('999.999999'))"),/1 미만/);assert.match(run("ratioLabel(calc('1000.000001'))"),/1 초과/)});
+test('윤년 날짜 산정',()=>equalExpr("dayAdd('2028-02-28',1)",'2028-02-29'));
+test('연도 변경',()=>equalExpr("dayAdd('2026-12-31',1)",'2027-01-01'));
+test('잘못된 날짜 차단',()=>equalExpr("dayAdd('2026-02-30',1)",''));
+test('임시승인 1일·90일·91일 경계',()=>equalExpr("[periodEnd({start:'2026-12-23',period:'1'}),periodEnd({start:'2026-12-23',period:'90'}),periodEnd({start:'2026-12-23',period:'91'})]",['2026-12-23','2027-03-22','']));
+test('시행일 전날/당일 자동 분기',()=>equalExpr("[era({basis:'2027-02-16'}),era({basis:'2027-02-17'})]",['종전','개정']));
+test('개정 조례 제10조 위치도·배치도 D 분류, 종전은 I',()=>equalExpr("['2027-02-16','2027-02-17'].map(basis=>tempItems({basis}).filter(a=>a.title.includes('배치도'))[0].kind)",['I','D']));
+test('개정 반복승인 체크항목 분기',()=>{assert.equal(run("tempItems({basis:'2027-02-16'}).some(a=>a.title.includes('반복승인 제한'))"),false);assert.equal(run("tempItems({basis:'2027-02-17'}).some(a=>a.title.includes('반복승인 제한'))"),true)});
+test('시설 선택 후 기술기준 별표 연결',()=>assert.ok(run("facilityItems({facility:'9'}).some(a=>a.ref.includes('별표 12'))")));
+test('임시저장 시설 목록 5개 유형 제한',()=>equalExpr("facilityOptions({task:'temporary'}).map(x=>x[0])",['2','3','4','7','8']));
+test('예방규정 제조소 및 제4류 이외 일반취급소 10배 기준',()=>{assert.match(run("prevention({samePlace:'yes',materials:[{mid:m1.id,q:'10000',d:1000}]},'1','')"),/대상 후보/);assert.match(run("prevention({samePlace:'yes',materials:[{mid:m1.id,q:'10000',d:1000}]},'13','')"),/대상 후보/)});
+test('암반·이송취급소 및 지하·이동탱크 점검 후보',()=>{assert.match(run("prevention({},'9','')"),/대상 후보/);assert.match(run("periodic({},'5','','')"),/대상 후보/)});
+run("var c=makeCase('temporary');c.basis='2026-12-23';c.facility='2';c.start='2026-12-23';c.period='30';c.samePlace='yes';c.materials=[{mid:m1.id,q:'1000',d:'1000'}];");
+test('미확인 상태에서 완료 차단',()=>assert.ok(run('blockers(c).length')>0));
+test('해당 없음 사유 없으면 완료 미집계',()=>{run("c.checks[checklist(c)[0].id]={status:'na',note:''}");equalExpr('progress(c).done',0)});
+test('해당 없음 사유 입력 후 완료 집계',()=>{run("c.checks[checklist(c)[0].id].note='사유 확인'");equalExpr('progress(c).done',1)});
+test('모든 항목 확인 후 기록 완료 가능',()=>{run("for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");equalExpr('blockers(c)',[])});
+test('조건 변경 시 확인 완료를 추가 확인으로 되돌리고 메모 유지',()=>{run("c.status='검토 기록 완료';setField(c,'facility','8')");equalExpr("[Object.values(c.checks).some(x=>['ok','na'].includes(x.status)),Object.keys(c.checks).length>0,c.status]",[false,true,'진행 중'])});
+test('개정일 경계 및 검토의견 요구',()=>{run("c.period='90';for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");assert.ok(run("blockers(c).some(x=>x.includes('경계'))"));run("c.notes='부칙 적용관계 확인'");equalExpr('blockers(c)',[])});
+test('지정수량 미만 업무에서 1배 이상 검토완료 차단',()=>assert.ok(run("blockers({...c,task:'small',smallType:'옥내'}).some(x=>x.includes('지정수량 이상'))")));
+test('청문 유형과 원문 연결 문구',()=>assert.match(run("enforceBanner({disposition:'제조소등 설치허가 취소'})"),/제29조/));
+test('백업 roundtrip 및 미지원 업무·버전 차단',()=>{equalExpr("parseBackup({format:'hazmat-workspace',version:VERSION,cases:[c]}).cases.length",1);assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:'bad',cases:[]})"));assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:VERSION,cases:[{task:'invalid'}]})"))});
+test('백업 100건 제한 및 100품목 제한',()=>{assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:VERSION,cases:Array(101).fill(c)})"));assert.throws(()=>run("sanitizeCase({...c,materials:Array(101).fill({})})"))});
+test('CSV 수식 주입 방지',()=>{equalExpr("csvCell('=1+1')",'\"\'=1+1\"');equalExpr("csvCell('  @sum(1)')",'\"\'  @sum(1)\"')});
+test('HTML 특수문자 이스케이프',()=>equalExpr("esc('<script>')",'&lt;script&gt;'));
+test('각 업무 4단계 마크업 생성 오류 없음 (80개)',()=>{run("for(const t of TASKS){let x=makeCase(t.id);x.facility=t.facility?'2':'';x.smallType='옥내';state.cases=[x];state.active=x.id;for(let j=0;j<=3;j++){state.step=j;state.view='case';render();if(!document.querySelector('#workbody').innerHTML.trim())throw Error(t.id+' '+j)}}")});
+for(const v of ['home','tasks','cases','calc','facility','tools','enforce','sources','report'])test('화면 마크업 생성: '+v,()=>{run("state.view='"+v+"';render()");assert.ok(node('#main').innerHTML.includes('<h1>')||node('#main').innerHTML.includes('<article'))});
+test('전문 계산기 4개 탭 마크업 생성',()=>run("state.view='tools';for(const tab of ['deadline','processing','tank','compare']){state.tools=tab;render();if(!document.querySelector('#main').innerHTML.includes('class=\"workspace\"'))throw Error(tab)}"));
+test('완료 결과 보고서, TXT, CSV 생성',()=>{assert.match(run("txtReport(c)"),/임시저장/);assert.match(run("csvReport(c)"),/검토항목/);assert.match(run("report(c)"),/세부 검토 항목/)});
+test('외부 코드·외부 CSS 의존 없음, 네트워크 차단 CSP',()=>{const html=fs.readFileSync(path.join(root,'위험물_검토도우미_V1.9.html'),'utf8');assert.match(html,/connect-src 'self' https:\/\/gurifire\.github\.io;/);assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+href="(?!data:)/i);{const a=fs.readFileSync(path.join(root,'src','app.js'),'utf8');assert.equal((a.match(/\bfetch\(/g)||[]).length,1);assert.doesNotMatch(a,/XMLHttpRequest|WebSocket|sendBeacon|method:/)}});
+test('용도폐지 14일 / 초일 불산입 12.23→1.6',()=>equalExpr("filingCalc('2','2026-12-23').date",'2027-01-06'));
+test('00시부터 기간 시작이면 초일 산입',()=>equalExpr("filingCalc('2','2026-12-23',true).date",'2027-01-05'));
+test('말일 성탄절·토·일 연속 순연',()=>equalExpr("filingCalc('2','2026-12-11').date",'2026-12-28'));
+test('중간 휴일은 신고기한에 포함',()=>equalExpr("filingCalc('2','2026-12-22').date",'2027-01-05'));
+test('사전신고 법정 역산일과 권장 접수일 구분',()=>equalExpr("[filingCalc('0','2026-12-28').base,filingCalc('0','2026-12-28').date]",['2026-12-27','2026-12-24']));
+test('추가 임시공휴일 및 연속 순연',()=>equalExpr("filingCalc('2','2026-12-11',false,'2026-12-28').date",'2026-12-29'));
+test('미검증 연도 처리 차단',()=>assert.match(run("filingCalc('2','2028-12-22').error"),/밖의 공휴일/));
+test('추가 휴일 잘못된 형식 차단',()=>assert.match(run("filingCalc('2','2026-12-23',false,'2026-02-30').error"),/형식/));
+test('즉시 민원 점심시간 제외 10:00→14:00',()=>equalExpr("processingCalc('2026-12-23T10:00',0).time",'14:00'));
+test('즉시 민원 금요일 및 성탄/주말 이월',()=>equalExpr("[processingCalc('2026-12-24T17:00',0).date,processingCalc('2026-12-24T17:00',0).time]",['2026-12-28','11:00']));
+test('5일 민원 40시간 및 공휴일 제외',()=>equalExpr("[processingCalc('2026-12-23T10:00',5).date,processingCalc('2026-12-23T10:00',5).time]",['2026-12-31','10:00']));
+test('6일 이상 초일 포함 및 공휴일 제외',()=>equalExpr("processingCalc('2026-12-23T10:00',6).date",'2026-12-31'));
+test('6일 이상 휴일 접수 첫 근무일부터 계산',()=>equalExpr("processingCalc('2026-12-25T10:00',6).date",'2027-01-05'));
+test('설 연휴 2027.2.6~9 및 시간 이월',()=>equalExpr("[processingCalc('2027-02-05T17:00',0).date,processingCalc('2027-02-05T17:00',0).time]",['2027-02-10','11:00']));
+test('2027 노동절·제헌절 대체공휴일 반영',()=>equalExpr("[HOLIDAYS['2027-05-03'],HOLIDAYS['2027-07-19']]",['대체공휴일','대체공휴일']));
+test('공식 확인한 추가 제외시간 적용',()=>equalExpr("processingCalc('2026-12-23T09:00',0,'',{adjust:1}).time",'14:00'));
+test('공식 처리기간 유형/조건',()=>equalExpr("['installNormal','installTech','changeNormal','changeTech','closure','quantity','succession','pause','manager','prevention','periodicChange'].map(id=>PROCESS.find(p=>p.id===id).days)",[5,3,4,3,5,1,0,3,0,5,5]));
+test('실제검사기간 + 가산일',()=>equalExpr("procedureDays(PROCESS.find(p=>p.id==='tankLong'),'','2')",12));
+test('미확인 임시승인 기간 근거 없이 자동 계산 안 함',()=>assert.match(run("processResult({procId:'temporary',manualDays:'5',receipt:'2026-12-23T09:00'}).error"),/공식 근거/));
+test('직접 확인 기간 근거 입력 후 계산',()=>equalExpr("processResult({procId:'temporary',manualDays:'5',manualRef:'관서 편람 확인',receipt:'2026-12-23T09:00'}).date",'2026-12-30'));
+test('정식 접수일시 유효성',()=>assert.match(run("processingCalc('2026-12-23T25:00',3).error"),/일시/));
+test('조문 분리와 정확한 조 단위 링크',()=>{equalExpr("refParts('제12·33~35조')",['제12조','제33조','제34조','제35조']);assert.match(run("lawLink('L','제30조')"),/위험물안전관리법\/제30조$/);assert.match(run("lawLink('E','제21조')"),/시행령\/제21조$/);assert.notEqual(run("lawLink('R','별표 4')"),run("LAW.R.url"));assert.match(run("lawLink('O','제11조')"),/ordinSeq=1914049/);assert.match(run("lawLink('N','제10조')"),/자치법규\/경기도위험물안전관리조례$/) });
+test('신고와 처리기한 별도 저장 및 표시',()=>{run("var cl=makeCase('closure');cl.eventDate='2026-12-23';cl.receipt='2026-12-23T09:00'");equalExpr("[deadlineFor(cl),processDate(cl,'closure')]",['2027-01-06','2026-12-30 18:00']);assert.match(run("basic(cl,T('closure'))"),/폐지일부터 14일 이내/);assert.match(run("basic(cl,T('closure'))"),/유기 · 5일/);assert.match(run("txtReport(cl)"),/민원 처리기한: 2026-12-30 18:00/)});
+test('V1.0 백업 마이그레이션',()=>equalExpr("parseBackup({format:'hazmat-workspace',version:'1.0.0',cases:[cl]}).cases[0].receipt",'2026-12-23T09:00'));
+// V1.3 conditional duty and context regression suite.
+run("var p2=MATERIALS.find(x=>x.name==='제2석유류 비수용성액체');var oc=(q,extra={})=>({...makeCase('inspection'),facility:'3',samePlace:'yes',materials:[{mid:p2.id,q:String(q),d:'1000'}],...extra});var st=(c,k)=>dutyStatus(c,k);var e=(c)=>eligibleEvents(c);");
+test('옥외탱크 30,000L, 제2석유류 30배: 정기점검·정기검사 모두 비대상',()=>equalExpr("[st(oc(30000),'periodic'),st(oc(30000),'regular'),st(oc(30000),'prevention')]",['no','no','no']));
+test('옥외탱크 30,000L, 품명·배수 미확인: 정기점검 보류, 정기검사 비대상',()=>equalExpr("[st({...oc(30000),materials:[],liquid:'30000'},'periodic'),st({...oc(30000),materials:[],liquid:'30000'},'regular')]",['unknown','no']));
+test('30,000L 옥외탱크 200배: 정기점검 대상·정기검사 비대상',()=>equalExpr("[st({...oc(30000),materials:[],manualRatio:'200',liquid:'30000'},'periodic'),st({...oc(30000),materials:[],manualRatio:'200',liquid:'30000'},'regular')]",['yes','no']));
+test('3백만L 제2석유류 3000배: 예방규정·정기점검·정기검사·평가대상',()=>equalExpr("['prevention','periodic','regular','evaluation'].map(k=>st(oc(3000000),k))",['yes','yes','yes','yes']));
+test('옥외탱크 예방규정 200배 경계',()=>equalExpr("[st(oc(199999),'prevention'),st(oc(200000),'prevention')]",['no','yes']));
+test('옥외탱크 정기검사 500,000L 경계',()=>equalExpr("[st(oc(499999),'regular'),st(oc(500000),'regular')]",['no','yes']));
+test('시설 유형별 예방규정 기준 10/150/100배 경계',()=>equalExpr("[['1',10],['2',150],['8',100]].flatMap(([f,n])=>[st({...oc(1),facility:f,materials:[],manualRatio:String(n-1)},'prevention'),st({...oc(1),facility:f,materials:[],manualRatio:String(n)},'prevention')])",['no','yes','no','yes','no','yes']));
+test('암반 및 이송 예방규정, 이동 및 지하탱크 정기점검',()=>equalExpr("[st({facility:'9'},'prevention'),st({facility:'12'},'prevention'),st({facility:'7'},'periodic'),st({facility:'5'},'periodic')]",['yes','yes','yes','yes']));
+test('주유취급소 지하매설 취급탱크 조건',()=>equalExpr("['yes','no',''].map(buried=>st({facility:'10',buried},'periodic'))",['yes','no','unknown']));
+test('일반취급소 제4류 50배/취급형태 예외',()=>equalExpr("[st({...oc(50000),facility:'13',gen:'burner',buried:'no'},'prevention'),st({...oc(50001),facility:'13',gen:'burner',buried:'no'},'prevention'),st({...oc(50000),facility:'13',gen:'',buried:'no'},'prevention')]",['no','yes','unknown']));
+test('자체소방대 사업소 적격 제4류 합산 3000배',()=>equalExpr("[st({...oc(1),facility:'1',siteIV:'2999'},'brigade'),st({...oc(1),facility:'1',siteIV:'3000'},'brigade')]",['no','yes']));
+test('이동탱크 안전관리자 제외 및 운송자 교육',()=>equalExpr("[st({facility:'7'},'manager'),st({facility:'7'},'education'),st({facility:'7'},'transport')]",['no','yes','yes']));
+test('서로 다른 장소 합산 금지, 배수 기반 의무 판단 보류',()=>equalExpr("[st(oc(3000000,{samePlace:'no'}),'periodic'),dutyRatio(oc(3000000,{samePlace:'no'})).total===null]",['unknown',true]));
+test('비대상 정기점검 기한 목록 제외 및 기존 입력 적용 차단',()=>equalExpr("[e({...oc(30000),task:'inspection'}).includes('6'),deadlineFor({...oc(30000),task:'inspection',eventType:'6',eventDate:'2026-12-23'}),e({...oc(3000000),task:'inspection'}).includes('6')]",[false,'',true]));
+test('미확인 정기점검 기한 목록 제외',()=>equalExpr("e({...oc(30000),materials:[],liquid:'30000'}).includes('6')",false));
+test('정기검사 시기 변경승인과 정기점검 결과접수 구분',()=>equalExpr("caseProcessOptions({...oc(1),task:'periodic',materials:[],manualRatio:'10',liquid:'500000'}).map(x=>x.id)",['periodicChange']));
+test('정기점검 비대상 체크리스트에 점검일 제출 항목 제거',()=>equalExpr("checklist({...oc(30000),task:'periodic'}).some(a=>a.title.includes('30일 이내 결과 제출'))",false));
+test('정기점검 대상 검사 체크리스트에 법정 의무 추가',()=>equalExpr("checklist(oc(3000000)).some(a=>a.title.includes('연 1회 이상 정기점검'))",true));
+test('검사 검토에 시설·수량·배수·기준일 복사',()=>{run("var x=oc(3000000,{liquid:'3000000',siteIV:'500000',basis:'2026-12-23'}), y=makeCase('inspection');copyDutyContext(x,y)");equalExpr("[y.facility,y.liquid,y.siteIV,y.materials[0].q,y.basis,st(y,'periodic')]",['3','3000000','500000','3000000','2026-12-23','yes'])});
+test('시설 조건: 옥외탱크만 액체 L 입력, 매설 유무는 제조소·주유·일반',()=>{assert.match(run("dutyFields(oc(30000),true)"),/탱크 1기 저장용량/);assert.doesNotMatch(run("dutyFields(oc(30000),true)"),/지하 매설 취급탱크 여부/);assert.match(run("dutyFields({...oc(30000),facility:'10'},true)"),/지하 매설 취급탱크 여부/);assert.doesNotMatch(run("dutyFields({...oc(30000),facility:'10'},true)"),/탱크 1기 저장용량/);});
+test('통합 6개 메뉴: 시설·처분 중복 메뉴 제거',()=>equalExpr("NAV.map(x=>x[0])",['home','tasks','calc','case','tools','sources']));
+test('동일장소 확인 배지 동적 표시',()=>{assert.match(run("calcBody({...oc(1),samePlace:'no'},false)"),/각 장소별 계산 필요/);assert.doesNotMatch(run("calcBody({...oc(1),samePlace:'no'},false)"),/동일 장소 확인/)});
+test('임시승인 다섯 시설 서로 다른 기술 체크리스트 및 정확한 별표 링크',()=>{equalExpr("['2','3','4','7','8'].map(facility=>facilityItems({...c,facility})[0].ref.includes('별표 '+f(facility).annex))",[true,true,true,true,true]);assert.match(run("checkBody({...c,facility:'3'})"),/type="checkbox"/);assert.match(decodeURIComponent(run("lawLink('R','별표 6')")),/시행규칙,별표6\)$/)});
+test('임시시설 유형 변경 시 다른 기술항목',()=>{assert.match(run("facilityItems({...c,facility:'3'}).map(x=>x.title).join('|')"),/방유제/);assert.doesNotMatch(run("facilityItems({...c,facility:'8'}).map(x=>x.title).join('|')"),/방유제/)});
+test('법정대상 입력과 판정 결과가 독립 계산 화면에 함께 표시',()=>{run("state.active=null;state.standalone={...oc(3000000),id:'standalone'};state.view='calc';render()");assert.match(node('#main').innerHTML,/정기점검 및 결과 제출/);assert.match(node('#main').innerHTML,/정기검사/);assert.match(node('#main').innerHTML,/지정수량 배수/)});
+test('기존 V1.2 체크 위치키를 새 항목에 오적용하지 않음',()=>{run("var old={...c,checks:{'task-0':{status:'ok',note:'원래 기록'}}};var parsed=parseBackup({format:'hazmat-workspace',version:'1.2.0',cases:[old]}).cases[0]");equalExpr("Object.keys(parsed.checks).length",0)});
+test('기술검토: 제조소·일반취급소 1000배 및 옥외탱크 50만L',()=>equalExpr("[st({...oc(1),facility:'1',materials:[],manualRatio:'999'},'technology'),st({...oc(1),facility:'1',materials:[],manualRatio:'1000'},'technology'),st(oc(500000),'technology')]",['no','yes','yes']));
+test('탱크 기초·지반 및 용접부 100만L 경계',()=>equalExpr("[st(oc(999999),'tankGround'),st(oc(1000000),'tankGround')]",['no','yes']));
+test('대상에서 비대상으로 바뀌면 저장된 정기점검 기한 무효화',()=>{run("var z=oc(3000000,{eventType:'6',eventDate:'2026-12-23'});z.materials[0].q='30000';syncTiming(z)");equalExpr("[z.eventType,z.eventDate,deadlineFor(z)]",['','',''])});
+test('임시저장 검토에서 소방검사로 넘길 때 허가시설로 오인하지 않음',()=>{run("var tt=makeCase('temporary');tt.facility='2';var ti=makeCase('inspection');copyDutyContext(tt,ti)");equalExpr("[ti.permitMode,legalDuties(ti).map(x=>x.id)]",['temp',['tempManager','tempPeriod','tempStorage']])});
+test('기술기준 통합: 시설에 맞는 별표와 체크 항목',()=>{assert.match(run("technicalPanel(oc(30000))"),/별표 6/);assert.match(run("technicalPanel({...oc(30000),facility:'8'})"),/별표 11/);});
+test('동일 연계 업무 중복 제거 및 정기점검·정기검사 통합 버튼',()=>{let a=JSON.parse(JSON.stringify(run("routeTasks(oc(3000000))")));assert.equal(a.length,new Set(a.map(x=>x.id)).size);assert.equal(a.filter(x=>x.id==='periodic').length,1);assert.ok(a.find(x=>x.id==='periodic').reasons.length>=2);});
+test('수량 갱신에 필요한 법정대상 및 업무 후보 연동',()=>{equalExpr("[routeTasks(oc(30000)).some(x=>x.id==='periodic'),routeTasks(oc(3000000)).some(x=>x.id==='periodic')]",[false,true]);});
+test('독립 계산에서 기존 활성 검토 기록 변경 방지',()=>{run("state.cases=[oc(30000)];state.active=state.cases[0].id;state.standalone={...oc(3000000),id:'standalone'};state.view='calc'");equalExpr("calcContext().id",'standalone');equalExpr("active().materials[0].q",'30000');run("state.view='case'");equalExpr("calcContext().materials[0].q",'30000')});
+test('건별 검토 시설·위험물 단계에는 유일한 합산 및 법정대상 패널',()=>{run("state.step=1;state.view='case';render()");let x=node('#main').innerHTML;assert.equal((x.match(/id="dutyResult"/g)||[]).length,1);assert.equal((x.match(/id="ratioResult"/g)||[]).length,1);assert.equal((x.match(/data-field="facility"/g)||[]).length,1);assert.equal((x.match(/id="caseTiming"/g)||[]).length,1);});
+test('법정대상 및 시설 조건은 기본정보에서 중복하지 않음',()=>{let html=run("basic(oc(30000),T('inspection'))");assert.doesNotMatch(html,/data-field="facility"|id="dutyResult"/);});
+test('행정처분 종전 상세 근거 및 업무 단계 보존',()=>{let html=run("basic(makeCase('enforce'),T('enforce'))");assert.match(html,/처분 종류별 법령 원문/);assert.match(html,/과징금/);assert.match(html,/청문/);});
+test('V1.3 백업의 안정 키 검토 상태 그대로 복원',()=>{run("var v13=oc(30000),aa=checklist(v13)[0];v13.checks[aa.id]={status:'ok',note:'완료 메모'};var restored=parseBackup({format:'hazmat-workspace',version:'1.3.0',cases:[v13]}).cases[0]");equalExpr("restored.checks[aa.id]",{status:'ok',note:'완료 메모'});});
+test('시설 미선택 및 수량 미확인 상태에서 확정 표시 금지',()=>{equalExpr("routeTasks({materials:[],samePlace:'unknown',facility:''}).length",0);});
+test('독립 계산 수량과 허가 용량 자동값 구분',()=>{assert.match(run("dutyFields(oc(30000),true)"),/30,000 L/);assert.match(run("dutyFields({...oc(30000),liquid:'500000'},true)"),/500,000 L/);});
+test('동일 장소 불일치로 합산 불가 시 단순 합산 결과에서 관련 업무 생성 안 함',()=>equalExpr("routeTasks({...oc(3000000),samePlace:'no',facility:''}).length",0));
+test('소량위험물 조건 입력 유지 및 합산 기준 변화 표시',()=>{assert.match(run("smallStorage({...oc(500),task:'small'})"),/저장 방식/);assert.doesNotMatch(run("smallStorage({...oc(10000),task:'small'})"),/data-field="smallType"/);});
+test('실제 수량 input 콜백: 합산·법정의무·용량·업무 카드 즉시 갱신',()=>{
+ run("state.view='calc';state.standalone={...oc(30000),id:'standalone'}");
+ const el={dataset:{mat:'q',i:'0'},value:'3000000',addEventListener(type,cb){assert.equal(type,'input');this.cb=cb}};
+ const n=node('#main'),orig=n.querySelectorAll;n.querySelectorAll=sel=>sel==='[data-mat]'?[el]:[];
+ try{run('bindMaterials(state.standalone)');el.cb();assert.match(node('#ratioResult').innerHTML,/3,000 배/);assert.match(node('#dutyBasis').innerHTML,/3,000배/);assert.match(node('#liquidHint').textContent,/3,000,000 L/);assert.match(node('#calcRoute').innerHTML,/data-id="periodic"/);el.value='30000';el.cb();assert.doesNotMatch(node('#calcRoute').innerHTML,/data-id="periodic"/);assert.match(node('#liquidHint').textContent,/30,000 L/);}finally{n.querySelectorAll=orig}
+});
+test('실제 건별 수량 input 콜백: 정기점검 비대상 전환 시 기한 목록·기존 날짜 갱신',()=>{
+ run("var zz=oc(3000000,{eventType:'6',eventDate:'2026-12-23'});state.cases=[zz];state.active=zz.id;state.view='case';state.step=1");
+ const el={dataset:{mat:'q',i:'0'},value:'30000',addEventListener(type,cb){this.cb=cb}};
+ const n=node('#main'),orig=n.querySelectorAll;n.querySelectorAll=sel=>sel==='[data-mat]'?[el]:[];
+ const timing=node('#caseTiming');timing.dataset={signature:run('timingSignature(zz)')};
+ try{run('bindMaterials(zz)');el.cb();equalExpr("[zz.eventType,zz.eventDate]",['','']);assert.doesNotMatch(timing.innerHTML,/정기점검 실시일부터/);assert.doesNotMatch(timing.innerHTML,/value="6"/);assert.match(node('#liquidHint').textContent,/30,000 L/);}finally{n.querySelectorAll=orig}
+});
+
+test('현황 상태 분류: 진행·보완·7일 경계·완료 및 만료 제외',()=>{
+ run("var today=TODAY(),mk=(label,offset,status='진행 중')=>({...makeCase('temporary'),label,start:dayAdd(today,offset),period:'1',facility:'2',status}),a0=mk('진행',9),a1=mk('보완',8),a2=mk('오늘',0),a3=mk('7일',7),a4=mk('지난날',-1),a5=mk('완료',1,'검토 기록 완료');a1.checks[checklist(a1)[0].id]={status:'fix',note:''};state.cases=[a0,a1,a2,a3,a4,a5]");
+ equalExpr("['all','open','fix','soon','done'].map(caseCount)",[6,5,1,2,1]);
+});
+test('홈 현황 4개 실제 버튼과 클릭 → 필터 → 해당 기록',()=>{
+ run("go('home')");assert.equal((node('#main').innerHTML.match(/data-action="case-filter"/g)||[]).length,4);
+ for(const [key,label,no] of [['fix','보완','완료'],['soon','오늘','지난날'],['done','완료','보완']]){
+  const b={dataset:{action:'case-filter',filter:key}};
+  listeners.click({target:{closest(sel){return sel==='[data-action]'?b:null}}});
+  equalExpr("[state.view,state.caseFilter]",['cases',key]);
+  assert.match(node('#main').innerHTML,new RegExp('<h3>'+label+' ·'));
+  assert.doesNotMatch(node('#main').innerHTML,new RegExp('<h3>'+no+' ·'));
+ }
+ run("openCases('all')");equalExpr('state.caseFilter','all');
+});
+test('카드 0건에서도 필터된 빈 화면 열기',()=>{run("state.cases=[];openCases('soon')");assert.match(node('#main').innerHTML,/해당 상태의 검토 기록이 없습니다/);assert.match(node('#main').innerHTML,/7일 내 기한 0/);});
+test('첨부 사진 입력 예시: 1,000만 L 및 1만배 실제 value 자동 입력',()=>{
+ run("var auto=oc(10000000);refreshDuty(auto)");
+ assert.equal(node('#liquidAuto').value,'10,000,000');assert.equal(node('#siteIVAuto').value,'10,000');
+ assert.match(run('dutyFields(auto,true)'),/id="liquidAuto" readonly[^>]*value="10,000,000"/);
+ assert.equal(run('auto.siteIV'),'');assert.equal(run('auto.liquid'),'');
+});
+test('자동값 즉시 변경·입력 오류 시 초기화·수정 manual 우선',()=>{
+ run("auto.materials[0].q='30000';refreshDuty(auto)");assert.equal(node('#liquidAuto').value,'30,000');assert.equal(node('#siteIVAuto').value,'30');
+ run("auto.liquid='500000';refreshDuty(auto)");assert.equal(node('#liquidAuto').value,'500,000');assert.match(node('#liquidHint').textContent,/직접 확인값 우선/);
+ run("auto.liquid='bad';refreshDuty(auto)");assert.equal(node('#liquidAuto').value,'');
+ run("auto.liquid='';auto.materials[0].q='';refreshDuty(auto)");assert.equal(node('#liquidAuto').value,'');assert.equal(node('#siteIVAuto').value,'');
+});
+test('다른 단위와 혼합 입력: L 소계는 표시하되 완전한 허가용량 확정하지 않음',()=>{
+ run("var mix=oc(30000);mix.materials.push({mid:m1.id,d:'1000',q:'1000'});refreshDuty(mix)");
+ assert.equal(node('#liquidAuto').value,'');assert.match(node('#liquidHint').textContent,/30,000 L/);assert.equal(node('#siteIVAuto').value,'30');
+});
+test('V1.4 자료 불러오기 시 동일 체크리스트 키 보존',()=>{
+ run("var restored=oc(3000000);restored.checks[checklist(restored)[0].id]={status:'ok',note:'근거 확인'}");
+ equalExpr("Object.keys(parseBackup({format:'hazmat-workspace',version:'1.4.0',cases:[restored]}).cases[0].checks).length",1)
+});
+const obj={method:'Node VM: 원천 로직·데이터·마크업 생성 테스트 (실제 화면 렌더링 아님)',results,passed:results.filter(r=>r.pass).length,total:results.length,browser:'실제 브라우저 검증은 별도 test-browser-results.json 참조'};
+console.log(JSON.stringify(obj,null,2));fs.writeFileSync(path.join(root,'test-results.json'),JSON.stringify(obj,null,2));if(obj.passed!==obj.total)process.exitCode=1;

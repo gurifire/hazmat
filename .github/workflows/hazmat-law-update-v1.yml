@@ -1,0 +1,48 @@
+name: Hazmat law update v1
+# 위험물 법령 개정을 매일 확인해 hazmat-law.json에 기록한다. 앱은 시행일부터 새 기준으로 판정한다.
+on:
+  schedule:
+    - cron: '37 21 * * *'   # 매일 06:37 (한국시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency:
+  group: hazmat-law-update-v1
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Compare laws
+        env:
+          LAW_API_OC: ${{ secrets.LAW_API_OC }}
+          NOTICE: ${{ runner.temp }}/hazmat-notice.md
+        run: python3 law_update.py
+      - name: Save
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          for f in hazmat-law.json law-status.json law_snapshots; do if [ -e "$f" ]; then git add -A -- "$f"; fi; done
+          if git diff --cached --quiet; then echo 'No change.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Hazmat law update: 위험물 법령 점검 결과'
+          git pull --rebase origin "$TARGET_BRANCH"
+          git push origin "HEAD:$TARGET_BRANCH"
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+      - name: Notify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTICE: ${{ runner.temp }}/hazmat-notice.md
+        run: |
+          if [ -s "$NOTICE" ]; then
+            gh issue create --title "위험물 법령 점검 — 확인할 내용 $(TZ=Asia/Seoul date +%Y-%m-%d)" --body-file "$NOTICE"
+          fi

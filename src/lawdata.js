@@ -1,0 +1,54 @@
+/* 법령 개정 자동 반영.
+   LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
+   LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
+   val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
+const LAW_EMBED=/*__LAW_EMBED__*/null;
+let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[]};
+const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
+const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
+const formPart=source=>{const m=String(source||'').match(/제(\d+)호(?:의(\d+))?서식/);return m?'서식 '+m[1]+(m[2]?'의'+m[2]:''):''};
+// 형식이 어긋난 파일은 통째로 거부한다(판정값이 조용히 깨지지 않도록).
+function readLawData(d){
+ if(!d||d.schema!==1||!Array.isArray(d.values)||!Array.isArray(d.changes)||d.values.length>500||d.changes.length>1000||!/^\d{4}-\d{2}-\d{2}$/.test(d.checkedAt||''))throw Error('법령 데이터 형식 오류');
+ const str=(s,n)=>typeof s==='string'?s.slice(0,n):'';
+ const values=d.values.map(x=>{const b=LAW_BASE.values[x.key];if(!b||!validDate(x.from)||!Number.isInteger(x.v)||x.v<1||x.v/b.v>20||x.v/b.v<.05)throw Error('법령 값 범위 오류');return {key:x.key,from:x.from,v:x.v}}).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
+ const changes=d.changes.map(x=>{if(!LAW[x.law]||!PART_RE.test(x.part)||!validDate(x.ef)||!['auto','hold','wording','notice'].includes(x.kind))throw Error('개정 내역 형식 오류');return {id:x.law+'|'+x.part+'|'+x.ef,law:x.law,part:x.part,title:str(x.title,80),ef:x.ef,no:str(x.no,60),kind:x.kind,keys:Array.isArray(x.keys)?x.keys.filter(k=>LAW_BASE.values[k]):[]}}).sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:0);
+ const versions={};for(const k of Object.keys(LAW))if(Array.isArray(d.versions?.[k]))versions[k]=d.versions[k].filter(validDate).slice(0,50);
+ return {schema:1,checkedAt:d.checkedAt,versions,values,changes};
+}
+function val(key,date){let v=LAW_BASE.values[key].v;const d=validDate(date)?date:TODAY();for(const x of LAW_DATA.values)if(x.key===key&&x.from<=d)v=x.v;return v}
+const lawDate=c=>validDate(c?.basis)?c.basis:TODAY();
+const num=n=>Number(n).toLocaleString('ko-KR');
+const kday=s=>{const [y,m,d]=s.split('-').map(Number);return y+'. '+m+'. '+d+'.'};
+const matOptions=(m,date)=>m.options.length===1?[val('mat.'+m.id,date)]:m.options;
+// 품명을 고를 때 저장된 지정수량이 개정 전·후 값 중 하나면, 계산에는 기준일의 값을 쓴다.
+const knownMat=(m,d)=>m.options.includes(d)||LAW_DATA.values.some(x=>x.key==='mat.'+m.id&&x.v===d);
+const changesOf=(law,part)=>LAW_DATA.changes.filter(x=>x.law===law&&x.part===part);
+// 구조가 바뀌어 자동으로 읽을 수 없는 조문: 시행일부터 해당 판정을 보류한다.
+function holdsFor(ref,date){const out=[];for(const v of String(ref||'').split(';')){const [k,...r]=v.split(':');if(!LAW[k])continue;for(const p of refParts(r.join(':')))for(const x of changesOf(k,lawPart(p)))if(x.kind==='hold'&&x.ef<=date&&!out.includes(x))out.push(x)}return out}
+const holdText=hs=>hs.map(x=>LAW[x.law].name+' '+x.part+'('+kday(x.ef)+' 시행)').join(', ');
+function changeSummary(x){
+ if(x.kind==='auto'){const before=dayAdd(x.ef,-1);return x.keys.map(k=>{const b=LAW_BASE.values[k];return b.label+' '+num(val(k,before))+' → '+num(val(k,x.ef))+b.unit}).join(' / ')||'기준 숫자 변경'}
+ return {hold:'조문 내용이 바뀜. 시행일부터 이 조문에 따른 판정을 보류하고 추가 확인으로 표시',wording:'문구 정비. 판정 기준은 그대로',notice:'조문 내용이 바뀜. 원문 확인 필요'}[x.kind];
+}
+const KIND={auto:['자동 반영','good'],hold:['판정 보류','bad'],wording:['문구 변경','blue'],notice:['원문 확인','warn']};
+const MARK_DAYS=365;
+function lawMark(law,part){return changesOf(law,lawPart(part)).filter(x=>x.ef>=dayAdd(TODAY(),-MARK_DAYS)).map(x=>'<button type="button" class="lawmark '+x.kind+'" data-action="law-change" title="'+esc(changeSummary(x))+'">'+kday(x.ef)+' '+(x.ef>TODAY()?'시행 예정':'개정 시행')+'</button>').join('')}
+const seenChanges=()=>{const v=prefs().seen;return Array.isArray(v)?v:[]};
+const newChanges=()=>{const s=seenChanges();return LAW_DATA.changes.filter(x=>x.ef>=dayAdd(TODAY(),-MARK_DAYS)&&!s.includes(x.id+'|'+x.kind))};
+function markSeen(){setPref('seen',LAW_DATA.changes.map(x=>x.id+'|'+x.kind).slice(-1000))}
+function changeRow(x){const n=daysBetween(TODAY(),x.ef);return '<li><strong>'+esc(LAW[x.law].name+' '+x.part)+(x.title?' ('+esc(x.title)+')':'')+'</strong> <span class="lawday">'+kday(x.ef)+' '+(n>0?'시행 예정 · '+n+'일 남음':'시행')+'</span><br>'+badge(...KIND[x.kind])+' '+esc(changeSummary(x))+' '+directLink('원문',lawLink(x.law,x.part))+'</li>'}
+function lawAlert(){
+ const a=newChanges(),old=lawStale();
+ return (a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+button('확인했음','law-seen','small primary')+'</div></section>':'')+(old?note(old,'warn'):'');
+}
+const LAW_STALE=10;
+function lawStale(){const c=LAW_DATA.checkedAt;if(!c)return '법령 자동 점검 자료를 아직 받지 못했습니다. 앱 기준일('+kday(LAW_BASE.dates.E)+' 시행령) 이후 개정은 원문에서 확인하세요.';const n=daysBetween(c,TODAY());return n>LAW_STALE?'법령 자동 점검 자료가 '+n+'일 지났습니다('+kday(c)+'). 인터넷에 연결해 다시 열거나 원문을 확인하세요.':''}
+// 예정된 개정으로 이 건의 판정이 달라지는지 미리 계산해 보여준다.
+function futureImpact(c){
+ const now=lawDate(c),days=[...new Set([...LAW_DATA.values.map(x=>x.from),...LAW_DATA.changes.filter(x=>x.kind==='hold').map(x=>x.ef)])].filter(d=>d>now).sort().slice(0,4);
+ if(!c.facility)return '';let prev=legalDuties(c);const out=[];
+ for(const d of days){const next=legalDuties({...c,basis:d}),diff=next.filter(n=>{const p=prev.find(x=>x.id===n.id);return p&&p.status!==n.status}).map(n=>n.name+' '+DUTY_TEXT[prev.find(x=>x.id===n.id).status]+' → '+DUTY_TEXT[n.status]);if(diff.length)out.push(kday(d)+'부터: '+diff.join(', '));prev=next}
+ return out.length?'<div class="notice warn"><strong>개정으로 판정이 바뀝니다</strong><br>'+out.map(esc).join('<br>')+'</div>':'';
+}
+function lawVersionRow(k){const v=LAW_DATA.versions[k]||[],t=TODAY(),cur=v.filter(d=>d<=t).sort().pop(),next=v.filter(d=>d>t).sort();return (cur?'시행 중 '+cur:'앱 기준 '+LAW[k].date)+(next.length?' · 시행 예정 '+next.join(', '):'')}
