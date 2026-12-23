@@ -3,6 +3,7 @@ name: Hazmat law update v1
 on:
   schedule:
     - cron: '37 21 * * *'   # 매일 06:37 (한국시간)
+    - cron: '37 3 * * *'    # 매일 12:37 (한국시간) — 아침에 법령 서버 접속이 안 된 날 대비
   workflow_dispatch:
 permissions:
   contents: write
