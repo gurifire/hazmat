@@ -1,4 +1,4 @@
-const APP_VERSION='4.2';
+const APP_VERSION='4.3';
 // 선택창 묶음 제목. 안드로이드는 optgroup 안의 항목을 첫 줄만 들여써서 글자 위치가 어긋나므로 선택할 수 없는 항목으로 둔다.
 const optionHead=t=>'<option disabled>── '+t+' ──</option>';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)

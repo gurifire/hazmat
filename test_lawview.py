@@ -1,4 +1,4 @@
-"""앱에 나오는 모든 조문 링크를 휴대폰·PC 화면에서 실제로 눌러, 제목과 지정한 항·호가 보이는 위치로 열리는지 전수 검사한다."""
+"""앱에 나오는 모든 조문 링크를 휴대폰·PC 화면에서 실제로 눌러, 조문의 처음부터 열리고 해당 항·호가 끊김 없는 한 덩어리로 표시되는지 전수 검사한다."""
 import json,re,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -21,12 +21,15 @@ with sync_playwright() as p:
             k,part=x.split('|')
             g.evaluate("([k,p])=>{const m=document.querySelector('#main');m.innerHTML=refs(k+':'+p);window._w=[...m.querySelectorAll('.ref')].find(e=>e.dataset.part===p)||m.querySelector('.ref')}",[k,part])
             el=g.locator('#main .ref').first;el.tap() if name=='휴대폰' else el.click()
-            r=g.evaluate("""()=>{const d=$('#lawDialog'),h=d.querySelector('h2').getBoundingClientRect(),s=$('#lawScroll'),b=s.getBoundingClientRect(),t=[...d.querySelectorAll('.hit')],a=t[0]?.getBoundingClientRect(),f=d.querySelector('.lawfoot a').getBoundingClientRect();return {open:d.open,title:d.querySelector('h2').textContent,h:h.top>=0&&h.bottom<=innerHeight&&h.right<=innerWidth,f:f.bottom<=innerHeight,first:t[0]?.textContent||'',top:a?a.top-b.top:null,vis:a?a.top>=b.top&&a.top<b.bottom-20:null,end:s.scrollTop+s.clientHeight>=s.scrollHeight-2,wide:s.scrollWidth<=s.clientWidth+1,y:s.scrollTop}}""")
+            r=g.evaluate("""()=>{const d=$('#lawDialog'),h=d.querySelector('h2').getBoundingClientRect(),s=$('#lawScroll'),b=s.getBoundingClientRect(),t=[...d.querySelectorAll('.hit')],a=t[0]?.getBoundingClientRect(),f=d.querySelector('.lawfoot a').getBoundingClientRect();return {open:d.open,title:d.querySelector('h2').textContent,h:h.top>=0&&h.bottom<=innerHeight&&h.right<=innerWidth,f:f.bottom<=innerHeight,first:t[0]?.textContent||'',blocks:t.length,top:a?a.top-b.top:null,vis:a?a.top>=b.top&&a.top<b.bottom-20:null,end:s.scrollTop+s.clientHeight>=s.scrollHeight-2,wide:s.scrollWidth<=s.clientWidth+1,y:s.scrollTop}}""")
             n+=1;art=re.match(r'제\d+조(?:의\d+)?',part).group(0);rest=part[len(art):];ok=r['open'] and r['title'].startswith(art) and not r['title'][len(art):].startswith('의') and r['h'] and r['f'] and r['wide']
             if re.search('[항호]',rest):
                 ho=re.search(r'제(\d+)[\d·~]*호(의\d+)?',rest);ha=re.search(r'제(\d+)[\d·~]*항',rest)
                 want=(ho.group(1)+(ho.group(2) or '')+'.') if ho else '①②③④⑤⑥⑦⑧⑨⑩'[int(ha.group(1))-1]
-                ok=ok and r['first'].startswith(want) and r['vis'] and (r['top']<=20 or r['end'])
+                # 이어진 항·호는 한 덩어리, 떨어진 항·호는 각각 한 덩어리
+                nums=[int(x) for v in re.search(r'제([\d·~]+)'+('호' if ho else '항'),rest).group(1).split('·') for x in ([v] if '~' not in v else range(int(v.split('~')[0]),int(v.split('~')[1])+1))]
+                groups=1+sum(b-a>1 for a,b in zip(nums,nums[1:]))
+                ok=ok and r['first'].startswith(want) and r['y']==0 and r['blocks']==groups
             else:ok=ok and r['y']==0 and not r['first']
             if not ok:bad.append((name,k,part,r))
             g.click('#lawDialog [data-action=law-text-close]')

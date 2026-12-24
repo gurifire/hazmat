@@ -309,6 +309,7 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .lawtext{position:relative;overflow:auto;overscroll-behavior:contain;padding:16px 20px;outline-offset:-3px}
 .lawtext p{margin:0 0 10px;font-size:16px;line-height:1.75;overflow-wrap:anywhere}
 .lawtext .ho{padding-left:16px}.lawtext .mok{padding-left:32px}.lawtext .deep{padding-left:46px}
-.lawtext .hit{background:var(--soft);box-shadow:-6px 0 0 var(--soft),-9px 0 0 var(--blue),6px 0 0 var(--soft)}
+.lawtext .hit{margin:0 -8px 12px -11px;padding:10px 8px;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;background:var(--soft)}
+.lawtext .hit p:last-child{margin-bottom:0}
 .lawfoot{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .ref-in{background:none;border:0;padding:0;font:inherit;font-size:13px;line-height:1.6;color:inherit;cursor:pointer;text-align:left}

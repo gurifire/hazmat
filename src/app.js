@@ -64,16 +64,18 @@ function refs(ref){const seen=new Set();return String(ref||'').split(';').filter
 function lawSpot(part){const list=(x,u)=>(x||'').split('·').filter(Boolean).flatMap(v=>{const [a,b]=v.split('~').map(Number);return Array.from({length:(b||a)-a+1},(_,i)=>String(a+i))}),h=part.match(/제([\d·~]+)항/),o=part.match(/제([\d·~]+)호(의\d+)?/);return {hang:list(h?.[1]),ho:o?.[2]?[o[1]+o[2]]:list(o?.[1])}}
 function lawTextHTML(key,part){
  const p=textPart(key,part),law=LAW[key],[title,...lines]=LAW_TEXT[key][p].split('\n'),spot=lawSpot(part.replace(p,'')),old=changesOf(key,p).filter(x=>x.ef<=TODAY()&&x.kind!=='wording');
- let hang='',ho='';const body=lines.map(l=>{
+ let hang='',ho='',on=false;const body=lines.map(l=>{
   const c='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.indexOf(l[0]),m=l.match(/^(\d+(?:의\d+)?)\. ?/);let cls='hang';
   if(c>=0){hang=String(c+1);ho=''}else if(m){ho=m[1];cls='ho'}else if(/^[가-힣]\. ?/.test(l))cls='mok';else if(/^\d+\)/.test(l))cls='mok deep';else if(hang||ho)cls=ho?'ho':'hang';
   const hit=(spot.hang.length||spot.ho.length)&&(!spot.hang.length||spot.hang.includes(hang))&&(!spot.ho.length||spot.ho.includes(ho));
-  return '<p class="'+cls+(hit?' hit':'')+'">'+esc(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('');
+  // 해당 항·호는 줄마다 나누지 않고 이어진 한 덩어리로 묶는다.
+  const edge=!!hit===on?'':hit?'<div class="hit">':'</div>';on=!!hit;
+  return edge+'<p class="'+cls+'">'+esc(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('')+(on?'</div>':'');
  const url=lawLink(key,p);
  return '<header class="lawhead"><div><p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(title)+'</h2></div><button type="button" class="btn small" data-action="law-text-close">닫기</button></header><div class="lawtext" id="lawScroll" tabindex="0">'+(old.length?note('이 조문은 '+kday(old[0].ef)+'에 개정되었습니다. 아래는 개정 전 내용이니 국가법령정보센터에서 확인하세요.','warn'):'')+body+'<p class="muted">'+esc((law.fixed?'2024. 3. 20. 시행본':kday(law.date)+' 시행본')+' 기준')+'</p></div><footer class="lawfoot"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">국가법령정보센터 '+(url===law.url?'전문':'원문')+' ↗</a></footer>';
 }
-// 지정한 항·호가 제목 바로 아래에 오게 연다.
-function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=lawTextHTML(key,part);if(!d.open)d.showModal();const box=$('#lawScroll'),hit=d.querySelector('.hit');box.scrollTop=hit?hit.offsetTop-12:0;box.focus({preventScroll:true})}
+// 항·호로 건너뛰지 않고 항상 조문의 처음부터 연다. 해당 항·호는 색으로만 표시한다.
+function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=lawTextHTML(key,part);if(!d.open)d.showModal();const box=$('#lawScroll');box.scrollTop=0;box.focus({preventScroll:true})}
 
 function field(key,label,value='',type='text',attrs=''){return '<label class="field">'+esc(label)+'<input type="'+type+'" data-field="'+esc(key)+'" value="'+esc(value)+'" '+attrs+'></label>'}
 function select(key,label,value,options){return '<label class="field">'+esc(label)+'<select data-field="'+esc(key)+'"><option value="">선택하세요</option>'+options.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'" '+(a[0]===value?'selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select></label>'}
