@@ -570,6 +570,10 @@
       "pass": true
     },
     {
+      "name": "임시저장 공지: 종전·개정 조례 모두 배수별 너비 표시",
+      "pass": true
+    },
+    {
       "name": "항목 답을 바꿔도 저장된 확인 기록이 이어짐",
       "pass": true
     },
@@ -618,7 +622,7 @@
       "pass": true
     }
   ],
-  "passed": 154,
-  "total": 154,
+  "passed": 155,
+  "total": 155,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

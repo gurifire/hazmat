@@ -185,6 +185,8 @@ test('해당하지 않는 항목은 빠지고 해당하면 답과 함께 나옴'
  assert.equal(HINT(HC('install','2','500','','13','100'),'액상 위험물'),null);assert.match(HINT(HC('install','2','500','','51','300'),'면적 제한'),/1,000㎡ 이하/);assert.equal(HINT(HC('install','2','500','','51','300'),'안전거리'),null);
  assert.match(HINT(HC('install','8','500','','30','50'),'허용 품명'),/특수인화물은\(는\) 허용 품명이 아님/);
  assert.equal(HINT(HC('complete','2','500'),'탱크안전성능'),null);assert.match(HINT(HC('install','5','20000'),'재질'),/6\.10mm/)});
+test('임시저장 공지: 종전·개정 조례 모두 배수별 너비 표시',()=>{for(const b of ['2026-12-24','2027-03-01'])for(const [q,m] of [['50000',3],['50001',4],['200000',4],['200001',5]])assert.ok(HINT(HC('temporary','2',q,"basis:'"+b+"'"),'임시 저장·취급 장소').endsWith('폭 '+m+'m 이상'),b+q);
+ for(const [q,on] of [['99999',false],['100000',true]])assert.equal(HINT(HC('temporary','2',q,"basis:'2026-12-24'"),'대형소화기')!==null,on)});
 test('항목 답을 바꿔도 저장된 확인 기록이 이어짐',()=>equalExpr("(()=>{const c={...makeCase('install'),facility:'2'},a=checklist(c).find(v=>v.title==='수수료');return a.id===criterionKey('task',T('install').items.at(-1))})()",true));
 test('변경 일정 제목: 조례만·법령만·둘 다·없음',()=>{const T=(today,ch)=>run("(()=>{const D=LAW_DATA;try{LAW_DATA={...D,changes:"+JSON.stringify(ch)+"};return lawSchedule('"+today+"')}finally{LAW_DATA=D}})()"),t=h=>h.match(/<h2>(.*?)<\/h2>/)[1],E=(law,ef,part='제15조')=>({law,part,title:'',ef,no:'1',kind:'notice',keys:[]});
  assert.equal(t(T('2026-12-24',[])),'조례 변경 일정');assert.equal(t(T('2026-12-24',[E('E','2027-03-01')])),'법령·조례 변경 일정');assert.equal(t(T('2027-09-01',[E('E','2027-10-01')])),'법령 변경 일정');assert.equal(t(T('2027-09-01',[E('N','2027-10-01')])),'조례 변경 일정');

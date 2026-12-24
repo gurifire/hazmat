@@ -78,6 +78,11 @@ for f,txt in re.findall(r"^'(\d+)':\[(.*?)\n?\](?=,\n'|\n\})",hb,re.S|re.M):
     said=' '.join(re.findall(r"'((?:[^'\\]|\\.)*)'",txt))
     miss=absent(mine(re.sub(r'별표 \d+|제\d종|제\d류|제\d[^ ,]*석유류|\d+분 이상 방화문|60분 방화문|100만 L|50만 L|\d+만분의','',said)),set(nums(x)),x);need(not miss,f'체크리스트 답 {f} {miss}')
 need(len(re.findall(r"^'(\d+)':\[",hb,re.M))==13,'체크리스트 답 시설 누락')
+# 임시저장 기준: 종전·개정 경기도 조례 원문
+OLD,NEW=[json.loads(next((root/'law_snapshots').glob(a)).read_text()) for a in ('O-*.json','N-*.json')];old,new=OLD['제11조']['x'],NEW['제10조']['x']
+need(all(t in OLD['제11조 표']['x'] for t in ('50배이하3m','50배초과200배이하4m','200배초과5m')),'종전 조례 공지');need(all(t in new for t in ('50배이하3미터','50배초과200배이하4미터','200배초과5미터')),'개정 조례 공지')
+for a,x in (('종전',old),('개정',new)):
+    for t in ('공사장,수출입화물하역장소,보관창고업소','높이1.5미터','3단위이상의적응성','2개이상비치','100배이상을저장또는취급','30일을초과할수없다','감독자의직위'):need(t in x,f'{a} 조례 임시저장: {t}')
 # 준용 관계가 원문에 있는지
 for f,l in re.findall(r"'(\d+)':\[([\d,]+)\]",re.search(r'const ANNEX_USE=(.*)',(root/'src/guide.js').read_text()).group(1)):
     for n in l.split(','):need('별표'+n in R[f'별표 {ANNEX[f]}']['x'],f'준용 별표 {ANNEX[f]} → {n}')
