@@ -5,10 +5,13 @@ web=(p/'index.html').read_text();s=next(p.glob('위험물어봐_V*.html')).read_
 r=[]
 def test(n,b):r.append({'name':n,'pass':bool(b)})
 scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
-test('스크립트 4개 해시 CSP 허용',len(scripts)==4 and all('sha256-'+base64.b64encode(hashlib.sha256(v.encode()).digest()).decode() in s for v in scripts))
-test('외부 네트워크·코드 없음',"connect-src 'self' https://gurifire.github.io;" in s and not re.search(r'<script[^>]+src=|<link[^>]+href="(?!data:)',s,re.I))
+h=lambda v:"'sha256-"+base64.b64encode(hashlib.sha256(v.encode()).digest()).decode()+"'"
 T='https://gurifire.github.io/orbit/track.js';DB='https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json'
-test('웹 첫 화면: PC 파일과 카운터만 다름',re.findall(r'<script[^>]+src="([^"]+)"',web)==[T] and web.replace(' '+T,'').replace(' '+DB,'').replace('\n<!-- 앱 관제 오비트 이용자 카운터 (개인정보 없음, 실패해도 앱 동작 영향 없음) -->\n<script async src="'+T+'"></script>','')==s)
+webscripts=re.findall(r'<script>(.*?)</script>',web,re.S)
+test('스크립트 해시 CSP 허용(앱 4개, PC 카운터 1개)',len(scripts)==5 and all(h(v) in s for v in scripts) and webscripts==scripts[:4] and all(h(v) in web for v in webscripts))
+test('연결 주소는 앱 주소와 오비트 집계 저장소뿐',all(f"connect-src 'self' https://gurifire.github.io {DB};" in x for x in (s,web)))
+test('PC용 파일: 외부 코드 없음',not re.search(r'<script[^>]+src=|<link[^>]+href="(?!data:)',s,re.I))
+test('웹 첫 화면: PC 파일과 카운터만 다름',re.findall(r'<script[^>]+src="([^"]+)"',web)==[T] and web.replace(' '+T+';',' '+h(scripts[4])+';').replace('<script async src="'+T+'"></script>','<script>'+scripts[4]+'</script>')==s)
 test('별도 임의 폰트·웹폰트 없음','@font-face' not in s and 'Desk Serif KR' not in s and 'Noto Sans KR' in s and 'Noto Serif KR' in s)
 test('소스와 배포본 일치',(p/'src/criteria.js').read_text() in scripts[0] and (p/'src/deadline.js').read_text() in scripts[0])
 def lum(h):

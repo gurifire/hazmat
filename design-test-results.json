@@ -1,13 +1,17 @@
 {
-  "passed": 26,
-  "total": 26,
+  "passed": 27,
+  "total": 27,
   "results": [
     {
-      "name": "스크립트 4개 해시 CSP 허용",
+      "name": "스크립트 해시 CSP 허용(앱 4개, PC 카운터 1개)",
       "pass": true
     },
     {
-      "name": "외부 네트워크·코드 없음",
+      "name": "연결 주소는 앱 주소와 오비트 집계 저장소뿐",
+      "pass": true
+    },
+    {
+      "name": "PC용 파일: 외부 코드 없음",
       "pass": true
     },
     {

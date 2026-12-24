@@ -40,14 +40,16 @@ html=html.replace('</body>','<script>'+motion+'</script>\n<script>'+studio+'</sc
 hashes=['sha256-'+b64encode(sha256(x.encode()).digest()).decode() for x in (data,app,motion,studio)]
 html=html.replace("script-src 'unsafe-inline'","script-src "+" ".join("'"+h+"'" for h in hashes))
 for f in root.glob('위험물*_V*.html'):f.unlink()  # 이전 버전 배포 파일은 남기지 않는다(git 기록에 있음)
-out=root/FILE;out.write_text(html)
+# 앱 관제 오비트 이용자 카운터: 웹 첫 화면은 오비트 track.js, PC용 파일은 design/counter.js를 쓴다. 허용 주소는 아래 두 곳뿐이다.
+TRACK='https://gurifire.github.io/orbit/track.js';TRACK_DB='https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json'
+def counter(page,allow,tag):
+ for a,b in [("; style-src 'unsafe-inline'",' '+allow+"; style-src 'unsafe-inline'"),("connect-src 'self' https://gurifire.github.io;","connect-src 'self' https://gurifire.github.io "+TRACK_DB+";"),('\n</body>','\n<!-- 앱 관제 오비트 이용자 카운터 (개인정보 없음, 실패해도 앱 동작 영향 없음) -->\n'+tag+'\n</body>')]:
+  assert page.count(a)==1,a;page=page.replace(a,b)
+ return page
+pc=(design/'counter.js').read_text().replace('{{TRACK_DB}}',TRACK_DB)
+out=root/FILE;out.write_text(counter(html,"'sha256-"+b64encode(sha256(pc.encode()).digest()).decode()+"'",'<script>'+pc+'</script>'))
 (root/'design/palette.json').write_text(json.dumps(palettes,ensure_ascii=False,indent=2))
-# GitHub Pages 첫 화면: PC용 파일과 같고, 앱 관제 오비트 이용자 카운터만 더 들어간다. 허용 주소는 아래 두 곳뿐이다.
-TRACK='https://gurifire.github.io/orbit/track.js';TRACK_DB='https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app'
-page=html
-for a,b in [("; style-src 'unsafe-inline'",' '+TRACK+"; style-src 'unsafe-inline'"),("connect-src 'self' https://gurifire.github.io;","connect-src 'self' https://gurifire.github.io "+TRACK_DB+"/_orbit.json;"),('\n</body>','\n<!-- 앱 관제 오비트 이용자 카운터 (개인정보 없음, 실패해도 앱 동작 영향 없음) -->\n<script async src="'+TRACK+'"></script>\n</body>')]:
- assert page.count(a)==1,a;page=page.replace(a,b)
-(root/'index.html').write_text(page)
+(root/'index.html').write_text(counter(html,TRACK,'<script async src="'+TRACK+'"></script>'))  # GitHub Pages 첫 화면
 print(out, out.stat().st_size)
 (root/'sw.js').write_text(fill((src/'sw.template.js').read_text()))
 (root/'app.webmanifest').write_text(json.dumps({'id':'./','name':meta['name'],'short_name':meta['short_name'],'description':meta['tagline'],'lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#101113','theme_color':'#101113','icons':[{'src':f'icons/icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in (192,512) for p in ('any','maskable')]},ensure_ascii=False,indent=1))
