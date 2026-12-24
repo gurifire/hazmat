@@ -89,7 +89,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.6' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.7' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -228,11 +228,11 @@ with sync_playwright() as p:
         return True
     test('PC 메뉴 8개가 한 줄(900~1440)',navline)
     def aligned():
-        for w in (1060,1440,1860,2560):
-            c2,h=page(w,800);r=h.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),d=q('main .desk');return [q('.brand').left-d.left,q('.crumb').left-d.left,q('#nav .navgroup').right-d.right,q('.topright').right-d.right].map(Math.round)})()");c2.close()
+        for w in (721,960,1060,1440,1860,2560):
+            c2,h=page(w,800);r=h.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),d=q('main .desk');return [q('.brand').left-d.left,q('#nav button').left-d.left,q('.crumb').width,q('#nav').top<q('.topright').bottom||q('.brand').right>q('.topright').left?9:0,[...document.querySelectorAll('.topright .btn')].filter(e=>e.offsetParent).every(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))})?0:9,q('.topright').right-d.right].map(Math.round)})()");c2.close()
             if any(abs(x)>1 for x in r):raise Exception(str(w)+str(r))
         return True
-    test('PC 상단 두 줄과 본문의 좌우 끝 맞음(1060~2560)',aligned)
+    test('PC 상단: 첫 줄 로고·단추, 둘째 줄 왼쪽 메뉴, 본문과 끝 맞음(721~2560)',aligned)
     def heroes():
         for w in (320,360,384,412,600,720):
             c2,h=page(w,780);r=h.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),H=q('.hero'),t=q('.hero h1'),p=q('.hero p'),a=q('.motion-art'),b=q('.hero .btn'),s=q('.stat');return [document.documentElement.scrollWidth<=innerWidth,t.bottom<=p.top+1,p.right<=a.left,a.bottom<=b.top+1,b.bottom<H.bottom,H.height<=440,s.top<780]})()");c2.close()
@@ -249,7 +249,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.6.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.7.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

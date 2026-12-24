@@ -258,7 +258,6 @@ footer .btn{margin-top:10px}
 .guide-glance dt{color:var(--blue)!important}
 @media(min-width:1060px){body[data-theme^=d] .navgroup{gap:6px;flex-wrap:nowrap}body[data-theme^=d] #nav button{padding:8px 12px;gap:7px;font-size:14px}}
 @media(min-width:1440px){body[data-theme^=d] .navgroup{gap:12px}}
-@media(min-width:1060px) and (max-width:1299px){body[data-theme^=d] #nav .navicon{display:none}}
 @media(min-width:721px) and (max-width:959px){body[data-theme^=d] #nav .navicon{display:none}}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.resume{margin-bottom:16px;border-color:var(--blue)!important}.resume small{color:var(--blue);font-weight:700;font-size:13px}.resume h2{border:0!important;margin:2px 0!important;padding:0!important}.resume p{margin:2px 0}
 @media(max-width:720px){.resume .btn{width:100%}}
@@ -273,5 +272,13 @@ body[data-layout=topbar] .workspace.single,.workspace.single{grid-template-colum
 .ratio-display th:last-child{white-space:nowrap}
 .check-hint{margin:5px 0 2px;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
 body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);background:var(--soft);border-color:var(--muted)}
-/* PC: 상단 두 줄의 좌우 끝을 본문(최대 1500px, 가운데)과 맞춘다. */
-@media(min-width:1060px){body[data-theme^=d][data-layout=topbar] :is(#sidebar,.top){padding-inline:calc(max(0px,(100% - 1500px)/2) + clamp(19px,3vw,50px))}}
+/* PC: 첫 줄은 로고와 도구 단추, 둘째 줄은 왼쪽부터 메뉴. 좌우 끝은 본문(최대 1500px, 가운데)과 맞춘다. */
+@media(min-width:721px){
+ body[data-theme^=d]{--edge:clamp(19px,3vw,50px)}
+ body[data-theme^=d] .app{position:relative}
+ body[data-theme^=d][data-layout=topbar] #sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px calc(max(0px,(100% - 1500px)/2) + var(--edge)) 0}
+ body[data-theme^=d][data-layout=topbar] #nav{flex:0 0 100%;margin:0;justify-content:flex-start}
+ body[data-theme^=d] .sidefoot,body[data-theme^=d] .crumb{display:none}
+ body[data-theme^=d] .top{position:absolute;z-index:11;top:14px;right:calc(max(0px,(100% - 1500px)/2) + var(--edge));min-height:44px;padding:0!important;border:0;background:none}
+ body[data-theme^=d] main{padding-inline:var(--edge)}
+}
