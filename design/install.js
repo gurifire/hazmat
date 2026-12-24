@@ -44,5 +44,10 @@ window.addEventListener('appinstalled',()=>{installEvent=null;setPref('installLa
 // 홈 화면 상단 안내: 휴대폰 웹에서만, 한 번 닫으면 다시 띄우지 않는다.
 const homeBase=home;
 home=function(){homeBase();if(WEB&&(IOS||ANDROID)&&!installed()&&!prefs().installLater)main.insertAdjacentHTML('afterbegin','<section class="notice installbar"><span>홈 화면에 설치하면 앱처럼 바로 열 수 있습니다.</span><div class="row"><button type="button" class="btn small primary" data-install="open">설치</button><button type="button" class="btn small" data-install="later">닫기</button></div></section>')};
-if(WEB&&new URLSearchParams(location.search).has('install')){history.replaceState(null,'',location.pathname);if(!installed())openDialog('open')}
+// 설치 창을 바로 여는 경우: 앱의 QR(?install=1), 네이버 QR을 거친 접속, 또는 휴대폰에서 처음 연 때(다른 도구로 만든 QR·링크 포함).
+if(WEB){
+ const q=new URLSearchParams(location.search).has('install'),phone=IOS||ANDROID,naver=/^https?:\/\/([\w-]+\.)*naver\.(com|me)\//.test(document.referrer)&&performance.getEntriesByType?.('navigation')[0]?.type!=='reload';
+ if(q)history.replaceState(null,'',location.pathname);
+ if(!installed()&&(q||phone&&(naver||!prefs().installSeen&&!prefs().installLater))){if(phone)setPref('installSeen',true);openDialog('open')}
+}
 render();
