@@ -175,7 +175,7 @@ inspection:[
  ['법정대상 추가',X=>legalDuties(X.c).filter(d=>d.status==='unknown').map(d=>d.name+': '+d.why).join('\n')]],
 enforce:[
  ['처분 차수',()=>'시정 등으로 경감하면 사용정지 10일은 5일, 15일은 8일, 30일은 15일. 최근 1년 이내 같은 위반이나 사고를 유발한 위반은 경감 불가'],
- ['사전통지',X=>['제조소등 설치허가 취소','탱크시험자 등록취소'].includes(X.c.disposition)?'청문 대상. 청문 시작 10일 전까지 통지':X.c.disposition?'의견제출 기한을 10일 이상으로 정해 사전통지. 청문은 설치허가 취소와 탱크시험자 등록취소일 때':'설치허가 취소와 탱크시험자 등록취소는 청문(10일 전 통지), 그 밖은 의견제출 기한 10일 이상으로 사전통지'],
+ ['사전통지',()=>'허가·지정·등록 취소는 청문(10일 전 통지), 그 밖은 의견제출 기한 10일 이상으로 사전통지'],
  ['이행 확인',()=>'시정명령은 이행기한 다음날부터 5일 이내(공휴일 제외) 이행 확인']]
 };
 // ----- 시설기준: TECH_ITEMS와 같은 순서 -----
@@ -246,7 +246,8 @@ function applyHints(c,list){
  const X=hintContext(c),find=(a,t)=>a?.find(r=>t.startsWith(r[0])||t.includes(r[0]))?.[1],out=[];
  for(const v of list){
   let h;
-  if(v.gid==='task')h=find(TASK_HINTS[c.task],v.title);
+  if(v.h!==undefined)h=v.h;
+  else if(v.gid==='task')h=find(TASK_HINTS[c.task],v.title);
   else if(v.gid==='facility'){const i=(TECH_ITEMS[X.id]||[]).indexOf(v.title);h=i>=0?FAC_HINTS[X.id]?.[i]:find(FAC_EXTRA,v.title)}
   h=h===undefined?'':hintOf(h,X);
   if(h===null)continue;

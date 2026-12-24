@@ -150,7 +150,19 @@
       "pass": true
     },
     {
-      "name": "청문 유형과 원문 연결 문구",
+      "name": "처분: 종류·위반·차수를 고르면 금액·강도가 나옴",
+      "pass": true
+    },
+    {
+      "name": "처분 체크리스트: 청문·과징금·이의제기는 해당할 때만",
+      "pass": true
+    },
+    {
+      "name": "처분: 모든 위반·차수 화면과 체크리스트 생성, 종전 선택값 이어받기",
+      "pass": true
+    },
+    {
+      "name": "시설 단계: 검토 업무에 필요한 내용만",
       "pass": true
     },
     {
@@ -622,7 +634,7 @@
       "pass": true
     }
   ],
-  "passed": 155,
-  "total": 155,
+  "passed": 158,
+  "total": 158,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

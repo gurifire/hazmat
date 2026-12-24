@@ -30,11 +30,13 @@ with sync_playwright() as p:
     ids=J("TASKS.map(t=>t.id)")
     def each(i):
         g.click('#nav [data-view=tasks]');A('new-case',f'[data-id="{i}"]')
-        for s in (1,2,3,0):
+        fac=J("i=>!!T(i).facility",i)
+        if g.locator('main .step').count()!=(4 if fac else 3):return False
+        for s in ((1,2,3,0) if fac else (2,3,0)):
             g.click(f'main .step[data-step="{s}"]')
             if J("state.step")!=s or 'undefined' in g.inner_text('main') or 'NaN' in g.inner_text('main'):return False
         return J("active().task")==i
-    for i in ids:test('업무 4단계 이동: '+J(f"T('{i}').name"),lambda i=i:each(i))
+    for i in ids:test('업무 단계 이동: '+J(f"T('{i}').name"),lambda i=i:each(i))
     test('업무 검색',lambda:(g.click('#nav [data-view=tasks]'),g.fill('#taskSearch','지위승계'),g.locator('.taskcard').count()==1)[-1])
     def calc():
         g.click('#nav [data-view=calc]');A('add-material');g.select_option('[data-field=samePlace]','yes');g.select_option('[data-mat=mid]',label='제1석유류 비수용성액체')
@@ -64,7 +66,12 @@ with sync_playwright() as p:
     test('2028년 기한은 계산하고 추정값 안내',lambda:(g.fill('[data-tool=date]','2027-12-20'),g.locator('[data-tool=date]').dispatch_event('change'),'2028-01-03' in g.inner_text('main') and '추정값' in g.inner_text('main'))[-1])
     # 확인 상태와 메모
     def chk():
-        J("newCase('enforce')");g.click('main .step[data-step="2"]')
+        J("newCase('enforce')");ok=g.locator('.step').count()==3
+        g.select_option('[data-field=disposition]','행정처분');g.select_option('[data-field=violation]','a1');g.select_option('[data-field=degree]','2');ok=ok and '사용정지 60일' in g.inner_text('#penaltyBox')
+        g.select_option('[data-field=facility]','10');g.fill('[data-field=manualRatio]','250');ok=ok and '24,000,000원' in g.inner_text('#penaltyBox')
+        g.select_option('[data-field=disposition]','과태료');ok=ok and J("active().violation+active().degree")=='';g.select_option('[data-field=violation]','f4');g.select_option('[data-field=degree]','2');ok=ok and '350만원' in g.inner_text('#penaltyBox')
+        test('처분 검토: 종류→위반→차수 선택, 금액·과징금 표시',lambda:ok)
+        g.click('main .step[data-step="2"]')
         for i in range(5):g.locator('.checkconfirm').nth(i).click()
         g.locator('[data-checknote]').first.fill('현장사진 3매');n=J("progress(active()).done")
         g.click('main .step[data-step="0"]');g.fill('[data-field=facts]','발생 사실 요약');return n==5 and J("progress(active()).done")==5
@@ -89,7 +96,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.7' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.8' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -135,11 +142,12 @@ with sync_playwright() as p:
     test('구조가 바뀐 조문: 시행일부터 판정 보류',lambda:st(D(40))=='no,no,unknown 3000' or st(D(40)))
     test('지정수량 변경: 시행일부터 배수 재계산',lambda:st(D(60)).endswith(' 2000') or st(D(60)))
     def ui():
-        J("newCase('install');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:false}]})(active());state.step=1;render()");t=T()
+        J("newCase('prevention');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:false}]})(active());state.step=1;render()");t=T()
         return '개정으로 판정이 바뀝니다' in t and '예방규정 작성·제출 대상 → 비대상' in t and g.locator('main .lawmark').count()>0
     test('시설 화면: 예정된 판정 변화와 조문 옆 시행일 표시',ui)
     if shots:g.screenshot(path=str(shots/'law_case.png'),full_page=True)
     def chk2():
+        J("newCase('install');(c=>{c.facility='3';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'600000',confirm:false}]})(active());render()")
         g.click('main .step[data-step="2"]');t=T();return '개정 확인' in t and '별표 6 (' in t
     test('체크리스트: 시행된 개정 확인 항목 자동 추가',chk2)
     test('기준일을 시행일 뒤로 바꾸면 화면 판정도 변경',lambda:(g.click('main .step[data-step="0"]'),g.fill('[data-field=basis]',D(60)),g.click('main .step[data-step="1"]'),'2,000 배' in g.inner_text('#ratioResult') and g.locator('[data-mat=d]').input_value()=='300')[-1])
@@ -249,7 +257,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.7.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.8.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

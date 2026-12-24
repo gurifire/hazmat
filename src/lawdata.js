@@ -60,10 +60,10 @@ function lawAlert(){
 const LAW_STALE=10;
 function lawStale(){const c=LAW_DATA.checkedAt;if(!c)return '법령 자동 점검 자료를 아직 받지 못했습니다. 앱 기준일('+kday(LAW_BASE.dates.E)+' 시행령) 이후 개정은 원문에서 확인하세요.';const n=daysBetween(c,TODAY());return n>LAW_STALE?'법령 자동 점검 자료가 '+n+'일 지났습니다('+kday(c)+'). 인터넷에 연결해 다시 열거나 원문을 확인하세요.':''}
 // 예정된 개정으로 이 건의 판정이 달라지는지 미리 계산해 보여준다.
-function futureImpact(c){
+function futureImpact(c,only=null){
  const now=lawDate(c),days=[...new Set([...LAW_DATA.values.map(x=>x.from),...LAW_DATA.changes.filter(x=>x.kind==='hold').map(x=>x.ef)])].filter(d=>d>now).sort().slice(0,4);
  if(!c.facility)return '';let prev=legalDuties(c);const out=[];
- for(const d of days){const next=legalDuties({...c,basis:d}),diff=next.filter(n=>{const p=prev.find(x=>x.id===n.id);return p&&p.status!==n.status}).map(n=>n.name+' '+DUTY_TEXT[prev.find(x=>x.id===n.id).status]+' → '+DUTY_TEXT[n.status]);if(diff.length)out.push(kday(d)+'부터: '+diff.join(', '));prev=next}
+ for(const d of days){const next=legalDuties({...c,basis:d}),diff=next.filter(n=>{if(only&&!only.includes(n.id))return false;const p=prev.find(x=>x.id===n.id);return p&&p.status!==n.status}).map(n=>n.name+' '+DUTY_TEXT[prev.find(x=>x.id===n.id).status]+' → '+DUTY_TEXT[n.status]);if(diff.length)out.push(kday(d)+'부터: '+diff.join(', '));prev=next}
  return out.length?'<div class="notice warn"><strong>개정으로 판정이 바뀝니다</strong><br>'+out.map(esc).join('<br>')+'</div>':'';
 }
 function lawVersionRow(k){const v=LAW_DATA.versions[k]||[],t=TODAY(),cur=v.filter(d=>d<=t).sort().pop(),next=v.filter(d=>d>t).sort();return (cur?'시행 중 '+cur:'앱 기준 '+LAW[k].date)+(next.length?' · 시행 예정 '+next.join(', '):'')}

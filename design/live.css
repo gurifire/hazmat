@@ -282,3 +282,9 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
  body[data-theme^=d] .top{position:absolute;z-index:11;top:14px;right:calc(max(0px,(100% - 1500px)/2) + var(--edge));min-height:44px;padding:0!important;border:0;background:none}
  body[data-theme^=d] main{padding-inline:var(--edge)}
 }
+.steps.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.penalty .bigvalue{overflow-wrap:anywhere}
+@media(max-width:720px){.steps.three{grid-template-columns:1fr}}
+#penaltyBox{grid-column:1/-1;min-width:0}
+#penaltyBox .date-result{margin-top:0}
+.metric.wide{grid-template-columns:1fr;gap:3px}

@@ -83,6 +83,24 @@ OLD,NEW=[json.loads(next((root/'law_snapshots').glob(a)).read_text()) for a in (
 need(all(t in OLD['제11조 표']['x'] for t in ('50배이하3m','50배초과200배이하4m','200배초과5m')),'종전 조례 공지');need(all(t in new for t in ('50배이하3미터','50배초과200배이하4미터','200배초과5미터')),'개정 조례 공지')
 for a,x in (('종전',old),('개정',new)):
     for t in ('공사장,수출입화물하역장소,보관창고업소','높이1.5미터','3단위이상의적응성','2개이상비치','100배이상을저장또는취급','30일을초과할수없다','감독자의직위'):need(t in x,f'{a} 조례 임시저장: {t}')
+# 위반사항별 처분 기준: 규칙 별표 2, 영 별표 9, 법 제33~37조, 개정 조례 제14조, 규칙 별표 3의2
+L=json.loads(next((root/'law_snapshots').glob('L-*.json')).read_text());pj=(root/'src/penalty.js').read_text()
+t2=R['별표 2']['x'];t2=t2[t2.index('2.개별기준'):];part=dict(zip(('G1','G2','G3'),re.split(r'나\.안전관리대행기관에대한|다\.탱크시험자에대한',t2)))
+for g_,no,steps in re.findall(r"^adm\('\w+',(G\d),'(\d)',.*?,\[([^\]]*)\]",pj,re.M):
+    seg=part[g_].split(f'({no})',1)[1].split(f'({int(no)+1})',1)[0];days=sorted(re.findall(r'정지 (\d+)일',steps));src=re.sub(r'제\d+조(?:의\d+)?|제\d+[항호]|별표\d+|2회','',seg)
+    need(days==sorted(re.findall(r'(\d+)일',src)),f'행정처분 {g_}({no}) {days}');need(('경고' in steps)==('경고' in seg),f'경고 {g_}({no})');need(re.search('취소',seg) is not None and '취소' in steps,f'취소 {g_}({no})')
+t9=E['별표 9']['x'];t9=t9[t9.index('2.개별기준'):];mok='가나다라마바사아자차카타파하거'
+for no,steps,late in re.findall(r"^fine\('f\d+','(.)',.*?,\[([\d,]+)\](,(?:LATE|\['기한))?",pj,re.M):
+    i=mok.index(no);seg=t9[t9.index(no+'.법제' if i==0 else no+'.법제',0):];seg=seg[:seg.index(mok[i+1]+'.법제')] if i<14 else seg
+    amt=[int(x) for x in re.findall(r'(?<!\d)(250|350|400|500)(?=\d\)|(?:14|30)일|\D|$)',seg)]
+    need(sorted(amt)==sorted(int(x) for x in steps.split(',')),f'과태료 {no} {amt} {steps}');need(bool(late)==('차위반시' not in seg),f'과태료 방식 {no}')
+ord14=NEW['제14조']['x'];need(all(t in ord14 for t in ('1차위반시에는50만원','2차위반시에는100만원','3차이상의위반시에는200만원')) and '안전관리책임자를지정하지아니한자' in ord14,'조례 과태료')
+PEN={'P1':'1년이하의징역또는1천만원이하의벌금','P15':'1천500만원이하의벌금','P10':'1천만원이하의벌금'}
+for ho,p in re.findall(r"^crime\('c3[567]-[\d-]+','(제3[567]조제\d+호(?:의2)?)',.*?,(P\d+)\)",pj,re.M):
+    a,h,e=re.match(r'(제\d+조)제(\d+)호(의2)?',ho).groups();b=L[a]['x'];need(PEN[p] in b and h+(e or '')+'.' in b,f'벌칙 {ho}')
+for a,t in (('제33조',('1년이상10년이하의징역','무기또는3년이상의징역','무기또는5년이상의징역')),('제34조',('7년이하의금고또는7천만원이하의벌금','10년이하의징역또는금고나1억원이하의벌금')),('제34조의2',('5년이하의징역또는1억원이하의벌금',)),('제34조의3',('3년이하의징역또는3천만원이하의벌금',)),('제38조',('5천만원이하의벌금','1억원이하의벌금')),('제13조',('2억원이하의과징금',))):
+    for x in t:need(x in L[a]['x'],f'{a} {x}')
+t3=R['별표 3의2']['x'];need('사용정지일수×0.0574' in t3 and all(x in t3 for x in ('50배이하30배이하30,000','100배이하100,000','500배이하400,000','1,000배이하600,000','2,000배이하800,000','2,000배초과1,000,000')),'과징금')
 # 준용 관계가 원문에 있는지
 for f,l in re.findall(r"'(\d+)':\[([\d,]+)\]",re.search(r'const ANNEX_USE=(.*)',(root/'src/guide.js').read_text()).group(1)):
     for n in l.split(','):need('별표'+n in R[f'별표 {ANNEX[f]}']['x'],f'준용 별표 {ANNEX[f]} → {n}')

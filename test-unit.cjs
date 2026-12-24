@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','hints.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -37,7 +37,21 @@ test('해당 없음 사유 입력 후 완료 집계',()=>{run("c.checks[checklis
 test('모든 항목 확인 후 기록 완료 가능',()=>{run("for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");equalExpr('blockers(c)',[])});
 test('조건 변경 시 확인 완료를 추가 확인으로 되돌리고 메모 유지',()=>{run("c.status='검토 기록 완료';setField(c,'facility','8')");equalExpr("[Object.values(c.checks).some(x=>['ok','na'].includes(x.status)),Object.keys(c.checks).length>0,c.status]",[false,true,'진행 중'])});
 test('개정일 경계 및 검토의견 요구',()=>{run("c.period='90';for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");assert.ok(run("blockers(c).some(x=>x.includes('경계'))"));run("c.notes='부칙 적용관계 확인'");equalExpr('blockers(c)',[])});
-test('청문 유형과 원문 연결 문구',()=>assert.match(run("enforceBanner({disposition:'제조소등 설치허가 취소'})"),/제29조/));
+const PEN=(d,v,g,x='')=>"({...makeCase('enforce'),disposition:'"+d+"',violation:'"+v+"',degree:'"+g+"'"+(x?','+x:'')+"})";
+test('처분: 종류·위반·차수를 고르면 금액·강도가 나옴',()=>{for(const [d,v,g,t] of [['행정처분','a1','1','경고 또는 사용정지 15일'],['행정처분','a4','2','사용정지 90일'],['행정처분','a9','3','허가취소'],['과태료','f2','2','과태료 400만원'],['과태료','f3','3','과태료 500만원'],['벌칙','c34-3-1','','3년 이하 징역 또는 3천만원 이하 벌금']])assert.equal(run("penaltyResult("+PEN(d,v,g)+").text"),t);
+ assert.equal(run("penaltyResult("+PEN('과태료','a1','1')+")"),null);assert.match(run("penaltyBox("+PEN('행정처분','a5','3')+")"),/허가취소/)});
+test('처분 체크리스트: 청문·과징금·이의제기는 해당할 때만',()=>{const L=(d,v,g,x)=>run("checklist("+PEN(d,v,g,x)+").map(v=>v.title+' '+v.hint).join('\\n')");
+ assert.match(L('행정처분','a5','3'),/청문 대상\(허가취소\)/);assert.match(L('행정처분','a5','1'),/청문 대상 아님/);assert.doesNotMatch(L('행정처분','a5','3'),/과징금/);
+ assert.match(L('행정처분','a1','1',"facility:'10',manualRatio:'250'"),/1일 400,000원 × 15일 = 6,000,000원/);assert.match(L('행정처분','a4','2',"facility:'3',manualRatio:'5000'"),/1일 600,000원 × 90일 = 54,000,000원/);
+ assert.match(L('과태료','f2','1'),/250만원 → 125만원/);assert.match(L('과태료','f2','1'),/60일 이내에 이의제기/);assert.match(L('벌칙','c33-1',''),/5천만원 이하 벌금/);assert.doesNotMatch(L('벌칙','c36-2',''),/청문|의견제출/)});
+test('처분: 모든 위반·차수 화면과 체크리스트 생성, 종전 선택값 이어받기',()=>{run("for(const v of VIOLATIONS)for(const g of ['','1','2','3','4']){const c={...makeCase('enforce'),basis:'2027-03-01',disposition:v.kind,violation:v.k,degree:g};const h=basic(c,T('enforce'))+checklist(c).map(x=>x.title+x.hint).join();if(/undefined|NaN|null/.test(h))throw Error(v.k+g+h.match(/.{20}(undefined|NaN|null).{20}/))}");
+ equalExpr("[...new Set(VIOLATIONS.flatMap(v=>v.also).filter(k=>!violation(k)))]",[]);
+ equalExpr("['제조소등 설치허가 취소','사용정지·기타 행정처분','과태료','형사벌·수사의뢰','미정'].map(d=>sanitizeCase({...makeCase('enforce'),disposition:d}).disposition)",['행정처분','행정처분','과태료','벌칙','']);
+ equalExpr("(c=>[c.violation,c.degree])(sanitizeCase({...makeCase('enforce'),disposition:'과태료',violation:'f4',degree:'2'}))",['f4','2'])});
+test('시설 단계: 검토 업무에 필요한 내용만',()=>{const W=(t,fa,q='100000')=>run("integratedWorkspace({...makeCase('"+t+"'),facility:'"+fa+"',samePlace:'yes',materials:[{mid:'34',d:'1000',q:'"+q+"',confirm:true}]},true)");
+ const ch=W('change','10');for(const w of ['시설별 법정의무','위험물안전관리자 선임','정기점검','시설 운영·허가 구분','지하 매설 취급탱크','연계 업무'])assert.ok(!ch.includes(w),w);assert.match(ch,/탱크를 바꾸면 대상/);assert.match(ch,/이 조건의 설치·구조 기준/);
+ assert.match(W('change','1','1000000'),/기술검토/);assert.doesNotMatch(W('change','1'),/기술원 기술검토/);assert.match(W('prevention','2','1000'),/비대상/);assert.match(W('inspection','10'),/시설별 법정의무/);
+ assert.match(run("integratedWorkspace({...blankCalc(),facility:'10'},false)"),/시설별 법정의무/)});
 test('백업 roundtrip 및 미지원 업무·버전 차단',()=>{equalExpr("parseBackup({format:'hazmat-workspace',version:VERSION,cases:[c]}).cases.length",1);assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:'bad',cases:[]})"));assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:VERSION,cases:[{task:'invalid'}]})"))});
 test('백업 100건 제한 및 100품목 제한',()=>{assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:VERSION,cases:Array(101).fill(c)})"));assert.throws(()=>run("sanitizeCase({...c,materials:Array(101).fill({})})"))});
 test('CSV 수식 주입 방지',()=>{equalExpr("csvCell('=1+1')",'\"\'=1+1\"');equalExpr("csvCell('  @sum(1)')",'\"\'  @sum(1)\"')});
