@@ -558,6 +558,22 @@
       "pass": true
     },
     {
+      "name": "체크리스트: 관할 확인·조건부 표시 없음, 모든 시설·업무 생성",
+      "pass": true
+    },
+    {
+      "name": "수수료: 배수·용량 경계(별표 25)",
+      "pass": true
+    },
+    {
+      "name": "해당하지 않는 항목은 빠지고 해당하면 답과 함께 나옴",
+      "pass": true
+    },
+    {
+      "name": "항목 답을 바꿔도 저장된 확인 기록이 이어짐",
+      "pass": true
+    },
+    {
       "name": "변경 일정 제목: 조례만·법령만·둘 다·없음",
       "pass": true
     },
@@ -602,7 +618,7 @@
       "pass": true
     }
   ],
-  "passed": 150,
-  "total": 150,
+  "passed": 154,
+  "total": 154,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

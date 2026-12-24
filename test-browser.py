@@ -69,6 +69,9 @@ with sync_playwright() as p:
         g.locator('[data-checknote]').first.fill('현장사진 3매');n=J("progress(active()).done")
         g.click('main .step[data-step="0"]');g.fill('[data-field=facts]','발생 사실 요약');return n==5 and J("progress(active()).done")==5
     test('위반사실 입력해도 확인 5건 유지',chk)
+    def none():
+        s=g.locator('.checkstatus').nth(6);n=s.locator('[data-state=none]');bg=lambda:n.evaluate("e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderColor");s.locator('[data-state=fix]').click();g.mouse.move(0,0);g.wait_for_timeout(300);a=bg();n.click();g.mouse.move(0,0);g.wait_for_timeout(300);return n.get_attribute('aria-pressed')=='true' and a!=bg()
+    g.click('main .step[data-step="2"]');test('미확인 단추: 누르면 선택 모양으로 바뀜',none);g.click('main .step[data-step="0"]')
     test('기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지',lambda:(g.fill('[data-field=basis]','2027-03-01'),J("progress(active()).done==0&&progress(active()).unknown>0&&Object.values(active().checks).some(x=>x.note=='현장사진 3매')"))[-1])
     n=J("state.cases.length")
     g.wait_for_timeout(500);g.reload();g.wait_for_timeout(250)
@@ -86,7 +89,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.3' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.4' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -237,7 +240,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.3.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.4.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

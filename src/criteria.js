@@ -128,9 +128,6 @@ function taskItems(c,t){
 function checklist(c){
  const t=T(c.task);if(!t)return [];
  let groups=[];
- // 업무별 서류 자체에 관할·신청권한을 이미 다루는 경우 중복 통합.
- if(['install','change','tanktest','complete','usepart','quantity','succession','closure','pause','resume','manager','prevention'].includes(c.task))
-  groups.push(['common','접수 확인',[I('관할 및 신청·신고 대상 확인','L:제30조;E:제21조')]]);
  groups.push(['task',isTemp(c)?'임시승인 · 조례 기준':'업무별 검토',taskItems(c,t)]);
  if(t.facility&&c.facility&&(!isTemp(c)||era(c)!=='미정')&&['install','change','complete','inspection','temporary','tanktest','usepart','quantity'].includes(c.task)){
    const x=f(c.facility),title=(isTemp(c)?'준용 저장소 기준 · ':c.task==='change'?'변경 범위의 시설기준 · ':'시설 기준 · ')+(x?.name||'');
@@ -141,7 +138,8 @@ function checklist(c){
  const D=lawDate(c);groups=groups.map(([id,label,items])=>[id,label,items.map(v=>({...v,title:termTitle(v.title,D)}))]);
  const changed=[];for(const [,,items] of groups)for(const v of items)for(const s of String(v.ref||'').split(';')){const [k,...q]=s.split(':');if(LAW[k])for(const p of refParts(q.join(':')))for(const x of changesOf(k,lawPart(p)))if(x.ef<=D&&x.kind!=='wording'&&!changed.includes(x))changed.push(x)}
  if(changed.length)groups.unshift(['law','개정 확인',changed.map(x=>I(LAW[x.law].name+' '+x.part+' ('+kday(x.ef)+' 시행): '+changeSummary(x),x.law+':'+x.part,'C'))]);
- return groups.flatMap(([id,label,items])=>items.map(v=>({...v,id:criterionKey(id,v),group:label})));
+ // 항목 id는 원래 제목으로 만들어 저장된 확인 기록이 이어진다. 답 표시·제외는 그 다음에 한다(hints.js).
+ return applyHints(c,groups.flatMap(([id,label,items])=>items.map(v=>({...v,id:criterionKey(id,v),group:label,gid:id}))));
 }
 // 항목 문구 속 법정기한을 기준일의 값으로 바꾼다.
 const TERM_TITLES=[['dl.0',/(예정일 )\d+(일 전까지 신고 여부)/,x=>!/중지|재개/.test(x)],['dl.1',/(승계일부터 )\d+(일)/],['dl.2',/(폐지일부터 )\d+(일)/],['dl.3',/((?:중지|재개) 예정일 )\d+(일 전)/],['dl.4',/(해임·퇴직일부터 )\d+(일)/],['dl.5',/(선임일부터 )\d+(일)/],['dl.6',/(보존 및 (?:점검일부터 )?)\d+(일 이내)/]];

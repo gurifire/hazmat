@@ -271,3 +271,5 @@ footer .btn{margin-top:10px}
 #lawSchedule>h3{margin-bottom:10px}
 body[data-layout=topbar] .workspace.single,.workspace.single{grid-template-columns:minmax(0,1fr)}
 .ratio-display th:last-child{white-space:nowrap}
+.check-hint{margin:5px 0 2px;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);background:var(--soft);border-color:var(--muted)}

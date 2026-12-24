@@ -67,6 +67,17 @@ nb=(root/'src/needs.js').read_text();nb=nb[nb.index('const BUILD_1='):nb.index('
 for f,txt in [('1',b1)]+re.findall(r"'(\d+)':(\[\[.*?\]\])",rest):
     n=ANNEX[f];x=own(n)+(own(6) if f in '4' else '');miss=absent(mine(re.sub(r'별표 \d+|제\d종|30분 이상','',txt)),set(nums(x)),x);need(not miss,f'구조 요약 {n} {miss}')
 need(len(re.findall(r"'(\d+)':(?:\[\[|BUILD_1)",rest))==13,'구조 요약 시설 누락')
+# 체크리스트 답: 수수료(별표 25)와 시설 기준 숫자
+hs=(root/'src/hints.js').read_text();fee=own(25)
+def kwon(n):
+    m,r=divmod(n,10000);return (f'{m}만' if m else '')+(f'{r//1000}천' if r else '')+'원'
+for n in {int(x) for l in re.findall(r'const FEE(?:_TANK)?=.*',hs) for x in re.findall(r',(\d{5,6})\]',l)}|{int(x) for x in re.findall(r'(?:cutFee|won)\((\d{5})\b',hs)}:need(kwon(n) in fee or (n==220000 and '22만' in fee) or (n==180000 and '18만' in fee) or (n==200000 and '20만' in fee),f'수수료 {n} {kwon(n)}')
+hb=hs[hs.index('const FAC_HINTS='):hs.index('const USE_RULE=')]
+for f,txt in re.findall(r"^'(\d+)':\[(.*?)\n?\](?=,\n'|\n\})",hb,re.S|re.M):
+    x=''.join(own(k) for k in dict.fromkeys([ANNEX[f],4,6,7,8,18]))+(E['별표 2']['x'] if f=='8' else '')
+    said=' '.join(re.findall(r"'((?:[^'\\]|\\.)*)'",txt))
+    miss=absent(mine(re.sub(r'별표 \d+|제\d종|제\d류|제\d[^ ,]*석유류|\d+분 이상 방화문|60분 방화문|100만 L|50만 L|\d+만분의','',said)),set(nums(x)),x);need(not miss,f'체크리스트 답 {f} {miss}')
+need(len(re.findall(r"^'(\d+)':\[",hb,re.M))==13,'체크리스트 답 시설 누락')
 # 준용 관계가 원문에 있는지
 for f,l in re.findall(r"'(\d+)':\[([\d,]+)\]",re.search(r'const ANNEX_USE=(.*)',(root/'src/guide.js').read_text()).group(1)):
     for n in l.split(','):need('별표'+n in R[f'별표 {ANNEX[f]}']['x'],f'준용 별표 {ANNEX[f]} → {n}')

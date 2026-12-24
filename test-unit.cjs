@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','deadline.js','criteria.js','needs.js','hints.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -171,6 +171,21 @@ test('임시저장 처리기한 5일, 없앤 업무 기록 옮기기',()=>{
  equalExpr("processResult({procId:'temporary',receipt:'2026-12-14T09:00'},'temporary').date",'2026-12-18');equalExpr("processLabel(PROCESS.find(p=>p.id==='temporary'))",'유기 · 5일');
  equalExpr("['tempchange','small'].map(x=>!!T(x))",[false,false]);
  equalExpr("(()=>{const a=makeCase('temporary'),b={...a,id:'bbbbbbbbbb',task:'tempchange',start:'2026-12-01',period:'30',notes:'메모'},s={...a,id:'cccccccccc',task:'small'},r=parseBackup({format:'hazmat-workspace',version:VERSION,cases:[a,b,s],standalone:null}).cases;return [r.length,r[1].task,r[1].start,r[1].notes,caseProcessLabel(r[1])]})()",[2,'temporary','2026-12-01','메모','유기 · 5일'])});
+const HC=(t,fa,q,x='',mid='34',d='1000')=>"checklist({...makeCase('"+t+"'),facility:'"+fa+"',samePlace:'yes',materials:[{mid:'"+mid+"',d:'"+d+"',q:'"+q+"',confirm:true}]"+(x?','+x:'')+"})";
+const HINT=(s,w)=>run("(a=>a.find(v=>v.title.includes('"+w+"'))?.hint??null)("+s+")");
+test('체크리스트: 관할 확인·조건부 표시 없음, 모든 시설·업무 생성',()=>{for(const t of JSON.parse(run('JSON.stringify(TASKS.map(t=>t.id))')))for(let n=0;n<14;n++)for(const q of ['','500','30000','2000000','700000000'])assert.ok(run(q?HC(t,n||'',q):"checklist({...makeCase('"+t+"'),facility:'"+(n||'')+"'})")&&run("(a=>a.length>0&&a.every(v=>typeof v.hint==='string'&&!/undefined|NaN|null|\\[object/.test(v.hint)&&!v.title.includes('관할 및 신청')))("+(q?HC(t,n||'',q):"checklist({...makeCase('"+t+"'),facility:'"+(n||'')+"'})")+")"),t+n+q);assert.doesNotMatch(run("checkBody({...makeCase('install'),facility:'2'})"),/조건부/)});
+test('수수료: 배수·용량 경계(별표 25)',()=>{for(const [fa,q,v] of [['1','10000','40,000원'],['1','10001','50,000원'],['13','200000','75,000원'],['1','200001','90,000원'],['2','10000','20,000원'],['2','200001','65,000원'],['3','100000','20,000원'],['3','499999','25,000원'],['3','1000000','80,000원 + 기술검토'],['5','100001','40,000원'],['4','9000','25,000원'],['8','9000','15,000원'],['11','20000','30,000원 (제1종)'],['11','20001','40,000원 (제2종)'],['10','9000','60,000원']])assert.ok(HINT(HC('install',fa,q),'수수료').startsWith(v),fa+' '+q+' '+HINT(HC('install',fa,q),'수수료'));
+ assert.match(HINT(HC('change','1','20000'),'변경허가 신청서'),/25,000원/);assert.match(HINT(HC('complete','4','9000'),'완공검사 신청서'),/12,500원/);
+ for(const [q,v] of [['10000','10,000원'],['500000','20,000원'],['999999','50,000원'],['1000000','350,000원'],['1100001','392,000원'],['90000000','1,500,000원']])assert.ok(HINT(HC('tanktest','3',q),'검사 신청서').includes('충수검사 '+v+' '),q);
+ for(const [q,v] of [['10000','20,000원'],['20000','30,000원'],['20001','40,000원']])assert.ok(HINT(HC('tanktest','5',q),'검사 신청서').includes('수압검사 '+v),q)});
+test('해당하지 않는 항목은 빠지고 해당하면 답과 함께 나옴',()=>{
+ for(const [fa,q,on] of [['1','999999',false],['1','1000000',true],['3','499999',false],['3','500000',true],['9','1000',true],['12','1000',true],['2','9000000',false]])assert.equal(HINT(HC('install',fa,q),'추가서류')!==null,on,fa+q);
+ assert.equal(HINT(HC('install','5','30000'),'설계도서'),null);assert.match(HINT(HC('install','2','150000'),'설계도서'),/소화난이도 Ⅰ.*자동화재탐지설비/);assert.match(HINT(HC('install','4','15000'),'설계도서'),/설치 대상 아님/);
+ assert.match(HINT(HC('install','2','30000'),'설치허가 예외'),/②는 해당 없음/);assert.equal(HINT(HC('install','1','30000'),'설치허가 예외'),null);
+ assert.equal(HINT(HC('install','2','500','','13','100'),'액상 위험물'),null);assert.match(HINT(HC('install','2','500','','51','300'),'면적 제한'),/1,000㎡ 이하/);assert.equal(HINT(HC('install','2','500','','51','300'),'안전거리'),null);
+ assert.match(HINT(HC('install','8','500','','30','50'),'허용 품명'),/특수인화물은\(는\) 허용 품명이 아님/);
+ assert.equal(HINT(HC('complete','2','500'),'탱크안전성능'),null);assert.match(HINT(HC('install','5','20000'),'재질'),/6\.10mm/)});
+test('항목 답을 바꿔도 저장된 확인 기록이 이어짐',()=>equalExpr("(()=>{const c={...makeCase('install'),facility:'2'},a=checklist(c).find(v=>v.title==='수수료');return a.id===criterionKey('task',T('install').items.at(-1))})()",true));
 test('변경 일정 제목: 조례만·법령만·둘 다·없음',()=>{const T=(today,ch)=>run("(()=>{const D=LAW_DATA;try{LAW_DATA={...D,changes:"+JSON.stringify(ch)+"};return lawSchedule('"+today+"')}finally{LAW_DATA=D}})()"),t=h=>h.match(/<h2>(.*?)<\/h2>/)[1],E=(law,ef,part='제15조')=>({law,part,title:'',ef,no:'1',kind:'notice',keys:[]});
  assert.equal(t(T('2026-12-24',[])),'조례 변경 일정');assert.equal(t(T('2026-12-24',[E('E','2027-03-01')])),'법령·조례 변경 일정');assert.equal(t(T('2027-09-01',[E('E','2027-10-01')])),'법령 변경 일정');assert.equal(t(T('2027-09-01',[E('N','2027-10-01')])),'조례 변경 일정');
  assert.match(T('2027-09-01',[]),/예정된 변경이 없습니다/);assert.match(T('2026-12-24',[]),/전부개정 시행 예정 · 55일 남음/);assert.match(T('2027-03-01',[]),/전부개정 시행 중/);assert.match(T('2027-09-01',[1,2,3,4,5].map(n=>E('R','2027-10-01','별표 '+n))),/별표 3 외 2건/)});

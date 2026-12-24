@@ -188,13 +188,13 @@ function checkBody(c){
  const intro=(isTemp(c)&&x?'<div class="criteria-context"><strong>'+esc(x.name)+(x.id==='7'?' (컨테이너식)':'')+'</strong><span>적용 조례 및 선택 시설의 준용 기준</span><div>'+refs(legalRefs(c,t))+'</div></div>':'');
  const archive=legacyDetails(c);
  return '<section class="card"><div class="row spread"><h2>검토 항목</h2>'+badge(a.length+'개','blue')+'</div>'+
- '<p class="muted checklist-intro">확인 완료는 각 기준의 검토 기록입니다. 조건부 항목은 실제 시설·품명·수량 및 예외를 확인하고, 해당 없음은 사유를 기록하세요.</p>'+intro+
+ '<p class="muted checklist-intro">확인 완료는 각 기준의 검토 기록입니다. 입력한 시설·품명·수량에 해당하는 항목만 나오며, 해당 없음은 사유를 기록하세요.</p>'+intro+
  (t.facility&&!x?note('시설 유형 미선택: 기본 정보에서 선택하면 해당 법정 기준이 생성됩니다.','warn'):'')+
  (c.task==='change'?note('변경허가 대상은 변경 범위 및 기존 시설의 적용례를 우선 확인하세요. 변경과 관계없는 시설 기준은 사유를 적고 해당 없음으로 처리합니다.','warn'):'')+
  archive+
  groups.map(g=>'<section class="criteria-group"><div class="row spread criteria-heading"><h3>'+esc(g)+'</h3><small>'+a.filter(x=>x.group===g).length+'개</small></div>'+a.filter(x=>x.group===g).map(x=>{
- const ch=c.checks[x.id]||{},status=ch.status||'none',label=x.kind==='D'?'법정서류':x.kind==='C'?'조건부':'확인';
- return '<div class="check"><div class="checktitle">'+badge(label,x.kind==='D'?'blue':x.kind==='C'?'warn':'')+'<div><b>'+esc(x.title)+'</b><div class="refs">'+refs(x.ref)+'</div></div></div>'+
+ const ch=c.checks[x.id]||{},status=ch.status||'none',label=x.kind==='D'?'법정서류':'확인';
+ return '<div class="check"><div class="checktitle">'+badge(label,x.kind==='D'?'blue':'')+'<div><b>'+esc(x.title)+'</b>'+(x.hint?'<p class="check-hint">'+esc(x.hint).replace(/\n/g,'<br>')+'</p>':'')+'<div class="refs">'+refs(x.ref)+'</div></div></div>'+
  '<div class="checkstatus" role="group" aria-label="'+esc(x.title)+'"><label class="checkconfirm '+(status==='ok'?'on':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'" data-state="ok" '+(status==='ok'?'checked':'')+'> 확인 완료</label>'+
  ['fix','unknown','na','none'].map(k=>'<button type="button" data-check="'+esc(x.id)+'" data-state="'+k+'" class="'+(status===k?'on':'')+'" aria-pressed="'+(status===k)+'">'+statusName[k]+'</button>').join('')+'</div>'+
  '<textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="확인 근거·보완사항·해당 없음 사유">'+esc(ch.note||'')+'</textarea></div>'}).join('')+'</section>').join('')+
