@@ -19,7 +19,9 @@ OUT, STATUS, SNAP = ROOT/'hazmat-law.json', ROOT/'law-status.json', ROOT/'law_sn
 NAMES = {'L': '위험물안전관리법', 'E': '위험물안전관리법 시행령', 'R': '위험물안전관리법 시행규칙', 'N': '경기도 위험물안전관리 조례',
          'P': '위험물 예방행정 처리규정', 'A': '행정절차법', 'M': '민원 처리에 관한 법률', 'ME': '민원 처리에 관한 법률 시행령',
          'B': '행정기본법', 'C': '민법'}
-KIND = {'N': 'ordin', 'P': 'admrul'}
+KIND = {'N': 'ordin', 'O': 'ordin', 'P': 'admrul'}
+# 개정을 추적하지 않는 고정본: 체크리스트 숫자를 원문과 대조하려고 한 번만 받아 둔다.
+FIXED = {'O': ('경기도 위험물안전관리 조례(종전)', {'ef': '2024-03-20', 'seq': '1914049'})}
 # 구조가 바뀌면 자동 판정을 보류해야 하는 조문
 LOGIC = {('L', p) for p in ('제5조', '제6조', '제10조', '제11조', '제11조의2', '제15조', '제17조', '제18조')} | \
         {('E', p) for p in ('제6조', '제8조', '제15조', '제16조', '제17조', '제18조', '별표 1')} | \
@@ -147,7 +149,7 @@ def parts_of(root, k):
             for seg in re.split(r'(?=^\s*제\s*\d+\s*조(?:의\s*\d+)?\s*\()', html.unescape(x.text), flags=re.M):
                 m = re.match(r'\s*제\s*(\d+)\s*조(?:의\s*(\d+))?\s*\(([^)]*)\)', seg)
                 if m: add_part(out, '제'+m.group(1)+'조'+('의'+m.group(2) if m.group(2) else ''), m.group(3), seg)
-    if len(out) < 2: raise Fail(NAMES[k]+': 본문 조문을 읽지 못함')
+    if len(out) < 2: raise Fail((NAMES.get(k) or FIXED[k][0])+': 본문 조문을 읽지 못함')
     return out
 def load_parts(api, k, v):
     """본문은 한 번 읽으면 저장해 둔다. 옛 시행본이 목록에서 빠져도 비교할 수 있다."""
@@ -224,6 +226,9 @@ def main():
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     try: data['files'], data['filesOf'] = form_files(Api(oc), old, today)
     except Fail as e: data['files'], data['filesOf'] = old.get('files', {}), old.get('filesOf', {}); print('서식 파일 번호를 읽지 못해 기존 자료 유지: '+str(e))
+    for k, (name, v) in FIXED.items():
+        try: load_parts(Api(oc), k, v)
+        except Fail as e: print(name+' 고정본을 받지 못함: '+str(e))
     strip = lambda d: {k: v for k, v in d.items() if k != 'checkedAt'}
     changed = strip(old) != strip(data)
     age = (dt.date.fromisoformat(today)-dt.date.fromisoformat(old['checkedAt'])).days if old.get('checkedAt') else 99
