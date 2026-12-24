@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "위험물 검토 도우미",
- "short_name": "위험물 검토",
+ "name": "위험물어봐",
+ "short_name": "위험물어봐",
  "description": "허가·신고 검토와 기한 계산",
  "lang": "ko",
  "start_url": "./",
