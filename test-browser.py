@@ -86,7 +86,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.2' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.3' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -237,7 +237,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.2.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.3.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
