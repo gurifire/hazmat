@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PhSvD87IXR1fwwoMwwlqTjm+bzqljDVeOPTtO6d1/E4=' 'sha256-5PdCfKZftnjBQflvJR56KfmbxSTicrHIjSkVDfmVXzM=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-6rbJN0+oIN76/zeTDKT3Ai71T4sFk7iFwwJ73cjIRH0=' 'sha256-OoZJD5lv7tBf4dy9jIyIwkv58rvVXW04c82ilfg83wM='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pFLQRlPZeYTwFloCTr9pF60+EbwZgDOne1yPW8prmg0=' 'sha256-ogU4hLF5w+aHPIkJFq01/RG6Y9+TlXCXRwVW3Wl7bfY=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-7RbgxBlLbzTO2hP/ylcZpY8sKJvqQijMsaC7v/GvqtU=' 'sha256-OoZJD5lv7tBf4dy9jIyIwkv58rvVXW04c82ilfg83wM='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHJlY3Qgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIiByeD0iMTciIGZpbGw9IiNlOGM3ODkiLz48cGF0aCBkPSJNMTYgMjF2MzBjMCA1IDkgOSAyMCA5czIwLTQgMjAtOVYyMXoiIGZpbGw9IiMyMjFlMTYiLz48ZWxsaXBzZSBjeD0iMzYiIGN5PSIyMSIgcng9IjIwIiByeT0iOCIgZmlsbD0iI2U4Yzc4OSIgc3Ryb2tlPSIjMjIxZTE2IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjYgNDNsNyA3IDEzLTEzIiBzdHJva2U9IiNlOGM3ODkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -721,6 +721,17 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 #penaltyBox{grid-column:1/-1;min-width:0}
 #penaltyBox .date-result{margin-top:0}
 .metric.wide{grid-template-columns:1fr;gap:3px}
+/* 처분 업무 진행 순서 */
+.flow{list-style:none;margin:18px 0 0;padding:0}
+.flowstep{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;position:relative;padding-bottom:24px}
+.flowstep:not(:last-child)::before{content:'';position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.flownum{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.flowstep.done .flownum{background:var(--good);border-color:var(--good);color:var(--paper)}
+.flowbody>b{display:block;padding-top:4px;font-size:17px;line-height:1.45}
+.flowbody ul{margin:8px 0 6px;padding-left:18px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.flowbody li+li{margin-top:3px}
+.flowact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:10px}
+.flowact textarea{min-height:44px;padding:9px 11px}
 
 @media(min-width:1060px){body[data-layout="topbar"] .desk{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"hero status" "actions records" "notice notice"}}</style>
 </head>
@@ -730,7 +741,7 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
   <div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="17" fill="#e8c789"/><path d="M16 21v30c0 5 9 9 20 9s20-4 20-9V21z" fill="#221e16"/><ellipse cx="36" cy="21" rx="20" ry="8" fill="#e8c789" stroke="#221e16" stroke-width="5"/><path d="M26 43l7 7 13-13" stroke="#e8c789" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>위험물어봐</strong><small>기준 판단부터 서식·법령까지</small></div></div>
   
   <nav id="nav" aria-label="업무 메뉴"></nav><button type="button" id="closeMenu" aria-label="메뉴 닫기">닫기 ×</button>
-  <div class="sidefoot">V3.9</div>
+  <div class="sidefoot">V4.0</div>
 </aside>
 <div class="shell">
   <header class="top"><button class="mobile-menu" id="menu" aria-label="메뉴 열기">☰</button><div class="crumb">위험물어봐 <span>/</span> <strong id="crumb">홈</strong></div><div class="topright"><span class="topstatus" id="storeStatus" role="status">이 기기에 자동 저장</span><button type="button" class="btn small" id="appearanceToggle" aria-pressed="false">☀ 밝게</button><button type="button" class="btn small" id="motionToggle" aria-pressed="false">Ⅱ 멈춤</button><button class="btn small" id="backup" aria-label="백업 파일 저장">백업</button><label class="btn small file" title="백업 파일 열기">복원<input type="file" accept=".json,application/json" id="import"></label></div></header>
@@ -1331,7 +1342,9 @@ const LAW_BASE={"dates":{"L":"2025-08-07","E":"2026-07-01","R":"2026-07-01","N":
 "proc.periodicChange":{"v":5,"label":"처리기간 · 정기검사 시기 변경승인","unit":"일","law":"R","part":"서식 45"}
 }};
 
-const APP_VERSION='3.9';
+const APP_VERSION='4.0';
+// 선택창 묶음 제목. 안드로이드는 optgroup 안의 항목을 첫 줄만 들여써서 글자 위치가 어긋나므로 선택할 수 없는 항목으로 둔다.
+const optionHead=t=>'<option disabled>── '+t+' ──</option>';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)
 // date=앱 판정 로직이 근거로 삼은 시행일. 링크에는 날짜·일련번호를 넣지 않아 국가법령정보센터의 현재 원문이 열린다.
 // 예외: O(종전 조례)는 경과조치 확인용이므로 일부러 옛 시행본에 고정한다.
@@ -1410,7 +1423,7 @@ const DEADLINES=[
    LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
-const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-24", "app": "3.9", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "files": {"R|별표 1": [172230023, 172229057], "R|별표 1의2": [172230041, 172230027], "R|별표 2": [172230053, 172230045], "R|별표 3": [172230061, 172230057], "R|별표 3의2": [172230067, 172230065], "R|별표 4": [172230101, 172230071], "R|별표 5": [172230125, 172230105], "R|별표 6": [172230163, 172230129], "R|별표 7": [172230177, 172230167], "R|별표 8": [172230197, 172230181], "R|별표 9": [172230205, 172230201], "R|별표 10": [172230223, 172230209], "R|별표 11": [172230233, 172230227], "R|별표 12": [172230241, 172230237], "R|별표 13": [172230277, 172230245], "R|별표 14": [172230285, 172230281], "R|별표 15": [172230319, 172230289], "R|별표 16": [172230355, 172230323], "R|별표 17": [172230385, 172230359], "R|별표 18": [172230421, 172230389], "R|별표 19": [172230447, 172230425], "R|별표 20": [172230453, 172230451], "R|별표 21": [172230461, 172230457], "R|별표 22": [172230467, 172230465], "R|별표 23": [172230473, 172230471], "R|별표 24": [172230481, 172230477], "R|별표 25": [172230497, 172230485], "R|서식 1": [172230505, 172230501], "R|서식 2": [172230513, 172230509], "R|서식 3": [172230519, 172230517], "R|서식 4": [172230525, 172230523], "R|서식 5": [172230531, 172230529], "R|서식 6": [172230537, 172230535], "R|서식 7": [172230543, 172230541], "R|서식 8": [172230549, 172230547], "R|서식 9": [172230555, 172230553], "R|서식 10": [172230561, 172230559], "R|서식 11": [172230567, 172230565], "R|서식 12": [172230573, 172230571], "R|서식 13": [172230579, 172230577], "R|서식 14": [172230585, 172230583], "R|서식 15": [172230593, 172230589], "R|서식 16": [172230601, 172230597], "R|서식 17": [172230609, 172230605], "R|서식 17의2": [172230617, 172230613], "R|서식 18": [172230625, 172230621], "R|서식 19": [172230633, 172230629], "R|서식 20": [172230641, 172230637], "R|서식 21": [172230647, 172230645], "R|서식 22": [172230655, 172230651], "R|서식 23": [172230663, 172230659], "R|서식 24": [172230669, 172230667], "R|서식 25": [172230677, 172230673], "R|서식 26": [172230685, 172230681], "R|서식 27": [172230693, 172230689], "R|서식 28": [172230701, 172230697], "R|서식 29": [172230709, 172230705], "R|서식 29의2": [172230717, 172230713], "R|서식 30": [172230725, 172230721], "R|서식 31": [172230733, 172230729], "R|서식 32": [172230743, 172230737], "R|서식 33": [172230749, 172230747], "R|서식 34": [172230757, 172230753], "R|서식 35": [172230763, 172230761], "R|서식 35의2": [172230769, 172230767], "R|서식 36": [172230777, 172230773], "R|서식 37": [172230783, 172230781], "R|서식 38": [172230789, 172230787], "R|서식 39": [172230797, 172230793], "R|서식 39의2": [172230805, 172230801], "R|서식 40": [172230813, 172230809], "R|서식 41": [172230821, 172230817], "R|서식 42": [172230829, 172230825], "R|서식 43": [172230835, 172230833], "R|서식 44": [172230843, 172230839], "R|서식 45": [172230851, 172230847], "R|서식 46": [172230857, 172230855], "R|서식 47": [172230863, 172230861], "R|서식 48": [172230871, 172230867], "E|별표 1": [166025451, 166025439], "E|별표 2": [166025459, 166025455], "E|별표 3": [166025467, 166025463], "E|별표 4": [166025473, 166025471], "E|별표 5": [166025479, 166025477], "E|별표 6": [166025487, 166025483], "E|별표 7": [166025493, 166025491], "E|별표 8": [166025499, 166025497], "E|별표 9": [166025511, 166025503]}, "filesOf": {"R": "287841", "E": "287381"}};
+const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-24", "app": "4.0", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "files": {"R|별표 1": [172230023, 172229057], "R|별표 1의2": [172230041, 172230027], "R|별표 2": [172230053, 172230045], "R|별표 3": [172230061, 172230057], "R|별표 3의2": [172230067, 172230065], "R|별표 4": [172230101, 172230071], "R|별표 5": [172230125, 172230105], "R|별표 6": [172230163, 172230129], "R|별표 7": [172230177, 172230167], "R|별표 8": [172230197, 172230181], "R|별표 9": [172230205, 172230201], "R|별표 10": [172230223, 172230209], "R|별표 11": [172230233, 172230227], "R|별표 12": [172230241, 172230237], "R|별표 13": [172230277, 172230245], "R|별표 14": [172230285, 172230281], "R|별표 15": [172230319, 172230289], "R|별표 16": [172230355, 172230323], "R|별표 17": [172230385, 172230359], "R|별표 18": [172230421, 172230389], "R|별표 19": [172230447, 172230425], "R|별표 20": [172230453, 172230451], "R|별표 21": [172230461, 172230457], "R|별표 22": [172230467, 172230465], "R|별표 23": [172230473, 172230471], "R|별표 24": [172230481, 172230477], "R|별표 25": [172230497, 172230485], "R|서식 1": [172230505, 172230501], "R|서식 2": [172230513, 172230509], "R|서식 3": [172230519, 172230517], "R|서식 4": [172230525, 172230523], "R|서식 5": [172230531, 172230529], "R|서식 6": [172230537, 172230535], "R|서식 7": [172230543, 172230541], "R|서식 8": [172230549, 172230547], "R|서식 9": [172230555, 172230553], "R|서식 10": [172230561, 172230559], "R|서식 11": [172230567, 172230565], "R|서식 12": [172230573, 172230571], "R|서식 13": [172230579, 172230577], "R|서식 14": [172230585, 172230583], "R|서식 15": [172230593, 172230589], "R|서식 16": [172230601, 172230597], "R|서식 17": [172230609, 172230605], "R|서식 17의2": [172230617, 172230613], "R|서식 18": [172230625, 172230621], "R|서식 19": [172230633, 172230629], "R|서식 20": [172230641, 172230637], "R|서식 21": [172230647, 172230645], "R|서식 22": [172230655, 172230651], "R|서식 23": [172230663, 172230659], "R|서식 24": [172230669, 172230667], "R|서식 25": [172230677, 172230673], "R|서식 26": [172230685, 172230681], "R|서식 27": [172230693, 172230689], "R|서식 28": [172230701, 172230697], "R|서식 29": [172230709, 172230705], "R|서식 29의2": [172230717, 172230713], "R|서식 30": [172230725, 172230721], "R|서식 31": [172230733, 172230729], "R|서식 32": [172230743, 172230737], "R|서식 33": [172230749, 172230747], "R|서식 34": [172230757, 172230753], "R|서식 35": [172230763, 172230761], "R|서식 35의2": [172230769, 172230767], "R|서식 36": [172230777, 172230773], "R|서식 37": [172230783, 172230781], "R|서식 38": [172230789, 172230787], "R|서식 39": [172230797, 172230793], "R|서식 39의2": [172230805, 172230801], "R|서식 40": [172230813, 172230809], "R|서식 41": [172230821, 172230817], "R|서식 42": [172230829, 172230825], "R|서식 43": [172230835, 172230833], "R|서식 44": [172230843, 172230839], "R|서식 45": [172230851, 172230847], "R|서식 46": [172230857, 172230855], "R|서식 47": [172230863, 172230861], "R|서식 48": [172230871, 172230867], "E|별표 1": [166025451, 166025439], "E|별표 2": [166025459, 166025455], "E|별표 3": [166025467, 166025463], "E|별표 4": [166025473, 166025471], "E|별표 5": [166025479, 166025477], "E|별표 6": [166025487, 166025483], "E|별표 7": [166025493, 166025491], "E|별표 8": [166025499, 166025497], "E|별표 9": [166025511, 166025503]}, "filesOf": {"R": "287841", "E": "287381"}};
 let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{}};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
@@ -2222,9 +2235,9 @@ function applyHints(c,list){
  return out;
 }
 
-/* 위반사항별 처분 기준. 행정처분: 규칙 별표 2, 과태료: 영 별표 9(개정 조례 제14조), 벌칙: 법 제33~37조.
+/* 위반사항별 처분 기준과 업무 진행 순서. 행정처분: 규칙 별표 2, 과태료: 영 별표 9(개정 조례 제14조), 벌칙: 법 제33~37조.
    test_guide.py가 금액·정지일수·형량을 법령 원문과 대조한다. */
-const PENALTY_KINDS=[['행정처분','행정처분 (경고·사용정지·취소)'],['과태료','과태료'],['벌칙','벌칙 (징역·벌금)']];
+const PENALTY_KINDS=[['행정처분','행정처분 (경고·사용정지·취소)'],['시정명령','시정명령 (조치·이행 명령)'],['과태료','과태료'],['벌칙','벌칙 (징역·벌금)']];
 const OLD_DISPOSITION={'제조소등 설치허가 취소':'행정처분','탱크시험자 등록취소':'행정처분','사용정지·기타 행정처분':'행정처분','형사벌·수사의뢰':'벌칙','미정':''};
 const COUNT=['1차 위반','2차 위반','3차 이상 위반'];
 const G1='제조소등',G2='안전관리대행기관',G3='탱크시험자';
@@ -2233,6 +2246,8 @@ const adm=(k,g,no,name,law,step,proof='',also=[],cut='')=>({k,kind:'행정처분
 const fine=(k,no,name,law,step,deg=COUNT,due='',proof='',also=[])=>({k,kind:'과태료',g:'위험물안전관리법',no,name,ref:law+';E:별표 9',deg,step,due,proof,also});
 const LATE=w=>['기한이 지난 뒤 30일 이내 '+w,'기한이 지난 뒤 31일 이후 '+w,'거짓으로 '+w,w+'하지 않음'];
 const crime=(k,law,name,pen)=>({k,kind:'벌칙',g:pen,name,ref:'L:'+law,deg:null,step:[pen],pen,also:[],proof:''});
+// 시정명령(처리규정 제13조의 행정명령 중 하나). fail: 따르지 않았을 때 이어지는 처분·벌칙, also: 같은 위반으로 함께 할 조치.
+const order=(k,law,name,cmd,proof,fail,also=[],urgent=false,extra='')=>({k,kind:'시정명령',g:'위험물안전관리법',name,ref:law+';P:제13조',deg:null,step:[cmd],proof,fail,also,urgent,extra});
 const P1='1년 이하 징역 또는 1천만원 이하 벌금',P15='1,500만원 이하 벌금',P10='1천만원 이하 벌금';
 const VIOLATIONS=[
 adm('a1',G1,'1','변경허가를 받지 않고 위치·구조·설비 변경','L:제6조제1항·제12조제1호',['경고 또는 사용정지 15일','사용정지 60일','허가취소'],'허가 도면과 현장을 비교하고, 바뀐 부분이 규칙 별표 1의2의 변경허가 대상인지 확인',['c36-2'],'설비만 변경한 경우'),
@@ -2259,12 +2274,12 @@ adm('t4',G3,'4','등록기준에 미달','L:제16조제2·5항',['업무정지 3
 adm('t5',G3,'5','탱크안전성능시험·점검을 거짓으로 하거나 기준에 맞지 않게 함','L:제16조제5항',['업무정지 30일','업무정지 90일','등록취소'],'',['c36-9']),
 fine('f1','가','승인 없이 임시저장·취급','L:제5조제2항제1호·제39조제1항제1호',[250,400,500],['기한이 지난 뒤 30일 이내 승인 신청','기한이 지난 뒤 31일 이후 승인 신청','승인을 받지 않음'],'임시저장 또는 취급 개시일의 전날','임시저장 개시일과 승인 신청일 확인'),
 fine('f2','나','저장·취급 세부기준 위반','L:제5조제3항제2호·제39조제1항제2호',[250,400,500],COUNT,'','규칙 별표 18에서 어긴 기준 확인. "(중요기준)"으로 표시된 항목이면 과태료가 아니라 벌금',['c36-1']),
-fine('f3','다','품명·수량·배수 변경신고 지연·거짓·미신고','L:제6조제2항·제39조제1항제3호',[250,350,500,500],LATE('신고'),'변경한 날의 1일 전날','변경한 날과 신고일 확인'),
-fine('f4','라','지위승계 신고 지연·거짓·미신고','L:제10조제3항·제39조제1항제4호',[250,350,500,500],LATE('신고'),'승계일 다음날부터 계산해 30일이 되는 날','승계일(소유권 이전일 등)과 신고일 확인'),
-fine('f5','마','용도폐지 신고 지연·거짓·미신고','L:제11조·제39조제1항제5호',[250,350,500,500],LATE('신고'),'폐지일 다음날부터 계산해 14일이 되는 날','폐지일과 신고일 확인'),
-fine('f6','바','사용중지·재개 신고 지연·거짓·미신고','L:제11조의2제2항·제39조제1항제5호의2',[250,350,500,500],LATE('신고'),'중지 또는 재개한 날의 14일 전날','중지·재개한 날과 신고일 확인'),
-fine('f7','사','안전관리자 선임신고 지연·거짓·미신고','L:제15조제3항·제39조제1항제5호',[250,350,500,500],LATE('신고'),'선임한 날의 다음날부터 계산해 14일이 되는 날','선임일과 신고일 확인'),
-fine('f8','아','탱크시험자 등록사항 변경신고 지연·거짓·미신고','L:제16조제3항·제39조제1항제6호',[250,350,500,500],LATE('신고'),'변경일 다음날부터 계산해 30일이 되는 날','변경일과 신고일 확인'),
+fine('f3','다','품명·수량·배수 변경신고 위반','L:제6조제2항·제39조제1항제3호',[250,350,500,500],LATE('신고'),'변경한 날의 1일 전날','변경한 날과 신고일 확인'),
+fine('f4','라','지위승계 신고 위반','L:제10조제3항·제39조제1항제4호',[250,350,500,500],LATE('신고'),'승계일 다음날부터 계산해 30일이 되는 날','승계일(소유권 이전일 등)과 신고일 확인'),
+fine('f5','마','용도폐지 신고 위반','L:제11조·제39조제1항제5호',[250,350,500,500],LATE('신고'),'폐지일 다음날부터 계산해 14일이 되는 날','폐지일과 신고일 확인'),
+fine('f6','바','사용중지·재개 신고 위반','L:제11조의2제2항·제39조제1항제5호의2',[250,350,500,500],LATE('신고'),'중지 또는 재개한 날의 14일 전날','중지·재개한 날과 신고일 확인'),
+fine('f7','사','안전관리자 선임신고 위반','L:제15조제3항·제39조제1항제5호',[250,350,500,500],LATE('신고'),'선임한 날의 다음날부터 계산해 14일이 되는 날','선임일과 신고일 확인'),
+fine('f8','아','탱크시험자 등록사항 변경신고 위반','L:제16조제3항·제39조제1항제6호',[250,350,500,500],LATE('신고'),'변경일 다음날부터 계산해 30일이 되는 날','변경일과 신고일 확인'),
 fine('f9','자','예방규정을 준수하지 않음','L:제17조제3항·제39조제1항제6호의2',[250,400,500],COUNT,'','제출된 예방규정에서 지키지 않은 조항 확인'),
 fine('f10','차','정기점검 결과를 기록·보존하지 않음','L:제18조제1항·제39조제1항제7호',[250,400,500],COUNT,'','점검은 했는데 기록이 없거나 보존하지 않은 경우. 점검 자체를 하지 않았거나 거짓으로 기록했으면 벌칙',['c35-4']),
 fine('f11','카','정기점검 결과 제출 지연·미제출','L:제18조제2항·제39조제1항제7호의2',[250,400,500],['기한이 지난 뒤 30일 이내 제출','기한이 지난 뒤 31일 이후 제출','제출하지 않음'],'점검일 다음날부터 계산해 30일이 되는 날','점검일과 제출일 확인'),
@@ -2274,6 +2289,16 @@ fine('f14','하','위험물 운반 세부기준 위반','L:제20조제1항제2�
 fine('f15','거','위험물 운송기준 위반','L:제21조제3항·제39조제1항제9호',[250,400,500],COUNT,'','규칙 별표 21의 운송 시 준수사항 확인'),
 {...fine('o1','','임시저장 안전관리책임자를 지정하지 않음','N:제14조·제10조',[50,100,200],COUNT,'','감독자 직위의 책임자 지정 여부 확인'),ref:'N:제14조·제10조',g:'경기도 조례 (2027. 2. 17. 이후)',from:'2027-02-17'},
 {...fine('o2','','임시저장·취급 기준 위반','N:제14조·제10조',[50,100,200],COUNT,'','규칙의 저장·취급 기준에서 어긴 사항 확인'),ref:'N:제14조·제10조',g:'경기도 조례 (2027. 2. 17. 이후)',from:'2027-02-17'},
+order('m1','L:제14조제2항','위치·구조·설비가 기술기준에 맞지 않음','수리·개조·이전 명령','허가 도면과 현장을 비교하고, 맞지 않는 기술기준 조항과 위치를 특정',['c36-5','a4']),
+order('m2','L:제26조제1항','저장·취급기준 위반','저장·취급기준 준수명령','규칙 별표 18에서 어긴 기준과 현장 상태 확인',['c36-15','a9'],['f2','c36-1']),
+order('m3','L:제26조제2·3항;R:제77조','이동탱크저장소의 저장·취급기준 위반','저장·취급기준 준수명령','규칙 별표 18에서 어긴 기준과 상치장소, 허가번호 확인',['c36-15','a9'],['f2','c36-1'],false,'명령한 뒤 이동탱크저장소를 허가한 소방서장에게 명령받은 자, 허가번호, 위반내용, 명령 내용과 이행사항을 신속히 통보'),
+order('m4','L:제11조의2제3항','사용중지 중 안전조치가 미흡함','안전조치 이행명령','위험물 제거, 출입통제 등 안전조치 상태 확인',['c36-3-2','a3']),
+order('m5','L:제17조제2항','예방규정이 기준에 맞지 않음','예방규정 반려 또는 변경명령','제출된 예방규정에서 기준에 맞지 않거나 보완할 조항 확인',['c36-10']),
+order('m6','L:제19조의2제3항','금연구역 표지가 없거나 보완이 필요함','금연구역 표지 시정명령','금연구역 표지의 설치 여부와 상태 확인',['f13']),
+order('m7','L:제24조','허가 없이 지정수량 이상 저장·취급','위험물·시설 제거 등 조치명령','위험물 품명과 수량, 지정수량 배수, 허가 여부 확인',['c36-14'],['c34-2-1','c34-3-1']),
+order('m8','L:제25조','긴급히 사용을 멈춰야 하는 위험이 있음','긴급 사용정지 또는 사용제한 명령','공공의 안전을 위해 긴급한 필요가 있는 구체적 위험 확인',['c35-9'],[],true),
+order('m9','L:제27조제3항','사고가 났는데 응급조치를 하지 않음','응급조치 명령','유출·확산 상황과 관계인이 한 조치 확인',['c36-15'],[],true),
+order('m10','L:제23조','탱크시험자의 업무 수행이 적정하지 않음','탱크시험자 감독명령','시험·점검 기록과 장비, 기술인력 확인',['c36-13']),
 crime('c33-1','제33조제1항','위험물을 유출·방출·확산시켜 위험을 발생시킴','1년 이상 10년 이하 징역'),
 crime('c33-2a','제33조제2항','위험물을 유출·방출·확산시켜 사람을 다치게 함','무기 또는 3년 이상 징역'),
 crime('c33-2b','제33조제2항','위험물을 유출·방출·확산시켜 사람을 사망하게 함','무기 또는 5년 이상 징역'),
@@ -2333,7 +2358,9 @@ function surchargeText(c,R){
  const s=surcharge(c,R.days),base='이용자에게 심한 불편을 주거나 공익을 해칠 우려가 있으면 사용정지 대신 2억원 이하 과징금 가능.';
  return base+(s?'\n허가수량 기준: '+prettyNumber(fmt(s.N,2))+'배, 1일 '+won(s.day)+' × '+R.days+'일 = '+won(s.total)+'(자가발전·자가난방은 절반)':'\n시설 유형과 허가 배수를 입력하면 금액이 계산됩니다.')+'\n매출액 기준: 1일 평균매출액 × '+R.days+'일 × 0.0574';
 }
-const alsoText=V=>{const a=V.kind==='벌칙'?VIOLATIONS.filter(x=>x.also.includes(V.k)).map(x=>x.kind+' · '+x.name+': '+x.deg.map((d,i)=>d+' '+(x.kind==='과태료'?manwon(x.step[i]):x.step[i])).join(' / ')):V.also.map(k=>{const x=violation(k);return '벌칙 · '+x.name+': '+x.pen+'(법 '+x.ref.slice(2)+')'});return a.join('\n')};
+const kindText=x=>x.kind==='벌칙'?'벌칙 · '+x.name+': '+x.pen+'(법 '+x.ref.slice(2)+')':x.kind+' · '+x.name+': '+(x.deg?x.deg.map((d,i)=>d+' '+(x.kind==='과태료'?manwon(x.step[i]):x.step[i])).join(' / '):x.step[0]);
+// 같은 위반으로 함께 할 조치. 벌칙·과태료에서는 반대쪽(행정처분·시정명령)도 찾아 보여 준다.
+const alsoText=V=>[...new Set([...V.also.map(violation),...VIOLATIONS.filter(x=>x.also.includes(V.k)&&(V.kind==='벌칙'||x.kind==='시정명령'))])].map(kindText).join('\n');
 function cutText(c,R){
  const V=R.V;
  if(V.kind==='과태료'&&V.g!=='위험물안전관리법')return '조례에 따로 정한 감경 기준 없음';
@@ -2345,49 +2372,79 @@ function cutText(c,R){
  a.push('위반이 둘 이상이면 무거운 기준을 적용하고, 같은 종류의 정지끼리는 2분의 1까지 가중 가능');
  return a.filter(Boolean).join('\n');
 }
-// 위반사항에 맞는 체크리스트. 위반을 고르기 전에는 공통 항목(TASKS)을 그대로 쓴다.
+// 이행 확인 마감: 이행기한 다음날부터 5일, 공휴일(일요일 포함)은 빼고 토요일은 넣는다(처리규정 제13조제4항).
+function orderCheckDate(due){
+ let d=due;for(let n=0;n<5;){d=dayAdd(d,1);const k=calendarCheck(d);if(k.error)return '';if(!k.closed||k.name==='토요일')n++}
+ return d;
+}
+// 고른 위반사항에 맞는 업무 진행 순서. 위반을 고르기 전에는 공통 순서(TASKS)를 쓴다.
 function penaltyItems(c,base){
  const R=penaltyResult(c);if(!R)return base;
- const V=R.V,a=[],put=(t,ref,h,k='I')=>{if(h!==null)a.push({...I(t,ref,k),h})},same=w=>base.find(x=>x.title.startsWith(w)),keep=(w,h)=>{const x=same(w);if(x&&h!==null)a.push({...x,h})};
- put('처분 기준',V.ref,(R.ok?(R.degree?R.degree+': ':'')+R.text:'위반 차수 또는 신고 상태를 선택하면 표시됩니다.')+(R.table?'\n전체: '+R.table:''));
- keep('위반 발생일',V.proof||'위반한 날, 행위자, 사실과 증거자료 확보');
- if(V.due)put('신고·신청 기한 확인',V.ref,'기한: '+V.due);
- keep('행위 당시','위반한 날에 시행 중이던 법령으로 판단. 기준일 '+(validDate(c.basis)?kday(c.basis):'미입력'));
- if(V.kind==='벌칙'){
-  put('양벌규정','L:제38조',['c33-1'].includes(V.k)?'업무와 관련한 위반이면 법인·개인에게도 5천만원 이하 벌금(상당한 주의·감독을 했으면 제외)':V.k.startsWith('c33-2')?'업무와 관련한 위반이면 법인·개인에게도 1억원 이하 벌금(상당한 주의·감독을 했으면 제외)':'업무와 관련한 위반이면 법인·개인에게도 해당 조문의 벌금형(상당한 주의·감독을 했으면 제외)');
-  put('같은 위반으로 함께 할 조치','P:제13조',alsoText(V)||null);
-  put('입건 및 사건 처리','P:제13조','위법사항을 확인하면 형사입건과 과태료, 행정명령 중 해당하는 조치를 모두 병행');
+ const V=R.V,a=[],put=(t,ref,h)=>{if(h)a.push({...I(t,ref),h:[h].flat().filter(Boolean).join('\n')})},also=alsoText(V),day=validDate(c.basis)?kday(c.basis):'미입력';
+ put('위반사실 확인','L:제22조;P:제12조',[V.proof||'위반한 날, 행위자, 구체적 사실 확인','소방검사서, 사진, 진술 등 증거자료 확보']);
+ const together=()=>put('같은 위반으로 함께 할 조치 진행','P:제13조',also&&['형사입건, 과태료, 행정명령 중 해당하는 조치는 모두 병행',also]);
+ if(V.kind==='시정명령'){
+  put('명령 내용 결정',V.ref,['명령: '+R.text,'근거와 위반 조항을 특정하고, 이행할 내용을 구체적으로 정함']);
+  together();
+  put('사전통지와 의견제출','A:제21·22조',V.urgent?['긴급한 처분이면 사전통지와 의견제출을 생략할 수 있음','생략한 사유는 명령할 때 알리고, 급하면 명령 뒤에 알림']:['명령 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상','공공의 안전을 위해 긴급하면 생략할 수 있고, 생략한 사유를 명령할 때 알림']);
+  put('명령서 작성과 교부','P:제13조;A:제24·26조',['적을 내용: 명령 대상자, 위법 내용, 위반 조항, 이행 내용, 이행하지 않을 때의 조치','이행기한은 이행할 수 있는 가장 짧은 기간. 천재지변 등 정당한 사유가 없으면 연장 불가','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내']);
+  if(V.extra)put('허가한 소방서장에게 통보',V.ref,V.extra);
+  const due=validDate(c.due)&&orderCheckDate(c.due);
+  put('이행 여부 확인','P:제13조',['이행기한 다음날부터 5일 이내(공휴일 제외)에 확인',validDate(c.due)?due?'이행기한 '+kday(c.due)+' → '+kday(due)+'까지 확인':'2026~2028년 밖의 날짜는 공휴일 자료가 없어 계산하지 않음':'기본 정보에 명령 이행기한을 넣으면 날짜가 계산됩니다.']);
+  put('이행하지 않은 경우','P:제13조;'+V.ref,[V.fail.map(violation).map(kindText).join('\n'),'위 조치와 동시에 다시 시정명령']);
+  put('결과 기록','P:제13조','명령과 이행 결과를 소방민원정보시스템에 기록');
   return a;
  }
- if(V.deg&&V.deg[0]===COUNT[0])put('위반 차수 확인',V.ref,(V.kind==='과태료'?'최근 1년':'최근 2년')+'간 같은 위반으로 받은 처분 횟수로 계산. 처분받은 날과 그 뒤 다시 적발된 날을 기준으로 판단');
- put('가중·감경',V.ref+(V.g===G1?';P:제13조의2':''),cutText(c,R));
- if(V.g===G1&&R.days)put('과징금으로 대신할 수 있는지','L:제13조;R:제26조·별표 3의2',surchargeText(c,R));
- put('같은 위반으로 함께 할 조치','P:제13조',alsoText(V)||null);
- if(V.kind==='과태료'){
-  put('사전통지와 의견제출',V.ref,'과태료 금액과 이유를 미리 알리고 10일 이상 의견제출 기회 부여(질서위반행위규제법 제16조)\n의견제출 기한 안에 자진 납부하면 100분의 20까지 감경 가능(같은 법 제18조)');
-  put('부과 통지와 이의제기',V.ref,'부과 통지를 받은 날부터 60일 이내에 이의제기할 수 있음을 안내(같은 법 제20조)\n위반이 끝난 날부터 5년이 지나면 부과할 수 없음(같은 법 제19조)');
- }else{
-  keep('사전통지',!R.ok?'차수를 선택하면 청문 대상인지 표시됩니다.':R.cancel?'청문 대상('+R.text+'). 청문 시작 10일 전까지 통지':'청문 대상 아님. 처분 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상');
-  keep('처분 이유','문서로 처분하고 근거와 이유 제시. 행정심판·행정소송 제기 가능 여부, 절차와 기간 안내');
+ if(V.kind==='벌칙'){
+  put('적용 조문과 대상자 확정',V.ref+';L:제38조',['법정형: '+R.text,'위반한 날('+day+')에 시행 중이던 법령으로 판단','양벌규정: 업무와 관련한 위반이면 법인·개인에게도 '+(V.k==='c33-1'?'5천만원 이하 벌금':V.k.startsWith('c33-2')?'1억원 이하 벌금':'해당 조문의 벌금형')+'(상당한 주의·감독을 했으면 제외)']);
+  put('형사입건','P:제13조','위법사항이 해당하면 형사입건하고, 과태료·행정명령 대상이 있으면 모두 병행');
+  together();
+  put('수사와 송치',V.ref,'특별사법경찰관이 수사한 뒤 사건을 송치(형사소송법 제245조의10제5항)');
+  put('결과 기록','P:제13조','조치 결과를 소방민원정보시스템에 기록');
+  return a;
  }
- keep('이행 확인',V.kind==='과태료'?'부과·납부 결과와 시정 여부를 소방민원정보시스템에 기록':R.days?'정지기간이 끝날 때까지 위반이 계속되면 다시 정지 처분. 정지기간 중 새 위반은 만료일 다음날부터 처분':'처분 결과를 소방민원정보시스템에 기록');
+ const count=V.deg&&V.deg[0]===COUNT[0];
+ put(V.kind==='과태료'?'과태료 금액 결정':'처분 기준과 차수 결정',V.ref,[R.ok?(R.degree?R.degree+': ':'')+R.text:'기본 정보에서 '+(count?'위반 차수':'신고·신청 상태')+'를 선택하면 표시됩니다.',R.table&&'전체 기준: '+R.table,V.due&&'신고·신청 기한: '+V.due,'위반한 날('+day+')에 시행 중이던 법령으로 판단',count&&(V.kind==='과태료'?'차수는 최근 1년':'차수는 최근 2년')+'간 같은 위반으로 받은 처분 횟수. 처분받은 날과 그 뒤 다시 적발된 날을 기준으로 계산']);
+ together();
+ put('가중·감경 검토',V.ref+(V.g===G1?';P:제13조의2':''),cutText(c,R));
+ if(V.kind==='과태료'){
+  put('사전통지',V.ref,'과태료 금액과 이유를 알리고 의견제출 기한을 10일 이상 부여(질서위반행위규제법 제16조)');
+  put('의견 검토와 자진납부 처리',V.ref,['제출한 의견에 상당한 이유가 있으면 부과하지 않거나 금액 변경(같은 법 제16조)','의견제출 기한 안에 자진 납부하면 100분의 20까지 감경 가능(같은 법 제18조)']);
+  put('과태료 부과',V.ref,['의견제출 절차를 마친 뒤 위반행위와 금액을 적어 서면으로 부과(같은 법 제17조)','부과 통지를 받은 날부터 60일 이내에 이의제기할 수 있음을 안내(같은 법 제20조)','위반이 끝난 날부터 5년이 지나면 부과할 수 없음(같은 법 제19조)']);
+  put('이의제기 또는 체납 처리',V.ref,['이의제기가 있으면 부과처분은 효력을 잃고, 받은 날부터 14일 이내에 의견과 증빙서류를 붙여 관할 법원에 통보(같은 법 제20·21조)','납부기한까지 내지 않으면 체납액의 100분의 3 가산금 징수(같은 법 제24조)']);
+  put('결과 기록','P:제13조','부과·납부 결과와 시정 여부를 소방민원정보시스템에 기록');
+  return a;
+ }
+ if(V.g===G1&&R.days)put('과징금으로 대신할지 결정','L:제13조;R:제26조·별표 3의2',surchargeText(c,R));
+ if(!R.ok)put('사전통지 또는 청문','A:제21·22조;L:제29조','차수를 선택하면 청문 대상인지 표시됩니다.');
+ else if(R.cancel){
+  put('청문 통지','A:제21·22조'+(V.g===G2?'':';L:제29조'),'청문 대상('+R.text+'). 청문이 시작되는 날부터 10일 전까지 처분 내용과 근거, 일시·장소, 청문 주재자를 통지');
+  put('청문 실시와 결과 반영','A:제22조·제35조의2','청문조서와 주재자 의견서를 검토하고, 상당한 이유가 있으면 처분에 반영');
+ }else{
+  put('사전통지','A:제21·22조','청문 대상 아님. 처분 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상');
+  put('의견 검토','A:제27조·제27조의2',['제출한 의견에 상당한 이유가 있으면 처분에 반영','기한까지 의견이 없으면 의견이 없는 것으로 봄']);
+ }
+ put('처분서 작성과 교부','A:제23·24·26조',['문서로 처분하고 근거와 이유 제시','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내']);
+ put('이행 확인과 기록','P:제13조',[R.days&&V.g===G1&&'정지기간이 끝날 때까지 위반이 계속되면 다시 사용정지 처분','처분 결과를 소방민원정보시스템에 기록']);
  return a;
 }
 // 기본 정보 단계: 처분 종류 → 위반사항 → 차수(신고 상태) → 결과
 function penaltyFields(c){
  const opts=violationsFor(c),groups=[...new Set(opts.map(v=>v.g))],V=violation(c.violation),R=penaltyResult(c);
  return select('disposition','1. 처분 종류',c.disposition,PENALTY_KINDS)+
- (c.disposition?'<label class="field wide">2. 위반사항<select data-field="violation"><option value="">선택하세요</option>'+groups.map(g=>'<optgroup label="'+esc(g)+'">'+opts.filter(v=>v.g===g).map(v=>'<option value="'+v.k+'" '+(v.k===c.violation?'selected':'')+'>'+esc(v.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label>':'')+
+ (c.disposition?'<label class="field wide">2. 위반사항<select data-field="violation"><option value="">선택하세요</option>'+groups.map(g=>(groups.length>1?optionHead(g):'')+opts.filter(v=>v.g===g).map(v=>'<option value="'+v.k+'" '+(v.k===c.violation?'selected':'')+'>'+esc(v.name)+'</option>').join('')).join('')+'</select></label>':'')+
  (R&&V.deg?select('degree',V.deg[0]===COUNT[0]?'3. 위반 차수 (최근 '+(V.kind==='과태료'?'1':'2')+'년)':'3. 신고·신청 상태',c.degree,V.deg.map((d,i)=>[String(i+1),d])):'')+
+ (R&&V.kind==='시정명령'?field('due','3. 명령 이행기한 (선택)',c.due||'','date'):'')+
  (R&&V.g===G1&&R.days?select('facility','제조소등 유형 (과징금 계산용)',c.facility,FACILITIES.map(x=>[x.id,x.name]))+(c.facility&&!c.materials.length?field('manualRatio','허가 지정수량 배수',c.manualRatio||'','text','inputmode="decimal" maxlength="20" placeholder="예: 200"'):''):'');
 }
 function penaltyBox(c){
  const R=penaltyResult(c);if(!R)return note(c.disposition?'위반사항을 선택하면 처분 기준이 표시됩니다.':'처분 종류를 먼저 선택하세요.');
  const s=R.V.g===G1&&R.days?surcharge(c,R.days):null,also=alsoText(R.V);
  return '<div class="date-result penalty"><span class="result-eyebrow">'+esc(R.V.name+(R.degree?' · '+R.degree:''))+'</span><div class="bigvalue">'+esc(R.ok?R.text:'차수를 선택하세요')+'</div>'+
- (R.table?'<p>전체 기준: '+esc(R.table)+'</p>':'')+(R.V.due?'<p>기한: '+esc(R.V.due)+'</p>':'')+(s?'<p>과징금으로 대신하면 '+esc(won(s.total))+' (1일 '+esc(won(s.day))+' × '+R.days+'일)</p>':'')+(also?'<p>함께 검토: '+esc(also).replace(/\n/g,'<br>')+'</p>':'')+
+ (R.table?'<p>전체 기준: '+esc(R.table)+'</p>':'')+(R.V.due?'<p>기한: '+esc(R.V.due)+'</p>':'')+(s?'<p>과징금으로 대신하면 '+esc(won(s.total))+' (1일 '+esc(won(s.day))+' × '+R.days+'일)</p>':'')+(V=>{const x=failText(V);return x?'<p>따르지 않으면: '+esc(x).replace(/\n/g,'<br>')+'</p>':''})(R.V)+(also?'<p>함께 할 조치: '+esc(also).replace(/\n/g,'<br>')+'</p>':'')+
  (hintStale(R.V.ref,lawDate(c))?'<p><strong>개정된 조문이 있어 원문을 먼저 확인하세요. 위 내용은 개정 전 기준입니다.</strong></p>':'')+'<p>'+refs(R.V.ref)+'</p></div>';
 }
+const failText=V=>V.fail?.length?V.fail.map(violation).map(kindText).join('\n'):'';
 const penaltySummary=c=>{const R=penaltyResult(c);return R?R.V.kind+' · '+R.V.name+(R.degree?' · '+R.degree:'')+(R.ok?' → '+R.text:''):'미선택'};
 // ----- 검토 업무별로 시설 단계에 보여 줄 것 -----
 const TASK_DUTY={install:['technology','tankGround','tankBasic'],change:['technology','tankGround','tankBasic'],complete:['tankGround','tankBasic'],tanktest:['tankGround','tankBasic'],usepart:[],quantity:[],manager:['manager','education'],prevention:['prevention','evaluation'],periodic:['periodic','regular','structure'],brigade:['brigade']};
@@ -3187,7 +3244,7 @@ function formGuideView(raw){
 function guideView(){
  const s=state.guide,tab=s.tab,fac=s.facility;
  const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 주유취급소, 방유제, 과태료, 서식 32"></label>':
- '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?'<optgroup label="── 모든 시설 공통 ──"><option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option></optgroup>':'')+'</select></label>';
+ '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?''+optionHead('모든 시설 공통')+'<option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option>':'')+'</select></label>';
  main.innerHTML=head('실무 편람','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "위험물 업무판단"을 쓰세요.')+
  '<div class="tooltabs guide-tabs">'+[['duty','시설별 업무'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
  '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?dutyGuideView(fac==='0'?'':fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
@@ -3224,7 +3281,7 @@ function loadStore(){let raw=null;try{raw=localStorage.getItem(STORE);if(!raw)re
 function prefs(){try{const v=JSON.parse(localStorage.getItem(PREFS)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
 function setPref(k,v){try{localStorage.setItem(PREFS,JSON.stringify({...prefs(),[k]:v}))}catch{}}
 function mark(){state.dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,300)}
-function makeCase(task){return {id:UID(),task,label:'검토 '+String(state.cases.length+1).padStart(2,'0'),basis:TODAY(),facility:'',manualRatio:'',liquid:'',buried:'',gen:'',siteIV:'',permitMode:'permitted',start:'',period:'',extension:'',previousDate:'',previousQty:'',exception:'',facts:'',samePlace:'',materials:[],checks:{},eventType:TASK_EVENT[task]||'',eventDate:'',midnight:'no',procId:defaultProc(task),receipt:'',actualDays:'',manualDays:'',manualRef:'',adjust:'',holidays:'',notes:'',disposition:'',violation:'',degree:'',status:'진행 중',created:TODAY()}}
+function makeCase(task){return {id:UID(),task,label:'검토 '+String(state.cases.length+1).padStart(2,'0'),basis:TODAY(),facility:'',manualRatio:'',liquid:'',buried:'',gen:'',siteIV:'',permitMode:'permitted',start:'',period:'',extension:'',previousDate:'',previousQty:'',exception:'',facts:'',samePlace:'',materials:[],checks:{},eventType:TASK_EVENT[task]||'',eventDate:'',midnight:'no',procId:defaultProc(task),receipt:'',actualDays:'',manualDays:'',manualRef:'',adjust:'',holidays:'',notes:'',disposition:'',violation:'',degree:'',due:'',status:'진행 중',created:TODAY()}}
 function newCase(task,from=null){if(!T(task))return;const c=makeCase(task);if(from)copyDutyContext(from,c);state.cases.push(c);state.active=c.id;state.step=from&&T(task).facility&&!isTemp(c)&&c.task!=='quantity'?1:0;mark();go('case')}
 function selectCase(id){if(!state.cases.some(c=>c.id===id))return;state.active=id;state.step=0;go('case')}
 function go(view){if(view==='facility')view='calc';state.view=view;$('#sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'instant'})}
@@ -3277,7 +3334,7 @@ function classification(r){if(!r.ok)return r.err;if(cmp(r.total,integer(0))===0)
 // 판정 조건이 바뀌면 확인 상태만 재확인으로 되돌리고 메모는 지우지 않는다.
 function resetChecks(c){if(c.id!=='standalone'){c.status='진행 중';let n=0;for(const v of Object.values(c.checks))if(['ok','na'].includes(v.status)){v.status='unknown';n++}if(n)toast('검토 조건이 바뀌어 확인 '+n+'건을 추가 확인으로 되돌렸습니다. 메모는 그대로입니다.')}mark()}
 function syncTiming(c){if(c.id==='standalone')return;if(c.eventType&&!eligibleEvents(c).includes(c.eventType)){c.eventDate='';c.eventType=''}if(c.procId&&!caseProcessOptions(c).some(p=>p.id===c.procId)){c.procId='';c.receipt='';c.adjust='';c.manualDays='';c.actualDays='';c.manualRef=''}}
-function setField(c,k,v){if(c[k]===v)return;c[k]=v;if(k==='facility'){c.eventDate='';c.gen='';c.buried='';c.liquid='';c.siteIV='';c.manualRatio='';if(['install','change'].includes(c.task))c.procId=defaultProc(c.task,v)}if(k==='disposition'){c.violation='';c.degree=''}if(k==='violation')c.degree='';if(k==='basis'&&c.violation&&!violationsFor(c).some(x=>x.k===c.violation)){c.violation='';c.degree=''}if(k==='permitMode'&&v==='temp'&&!TEMP_TYPES.includes(c.facility)){c.facility='';c.gen='';c.buried='';c.liquid='';c.siteIV='';c.manualRatio='';}if(k==='eventType')c.eventDate='';if(k==='procId'){c.receipt='';c.adjust='';c.manualDays='';c.actualDays='';c.manualRef=''}if(['facility','manualRatio','liquid','buried','gen','siteIV','permitMode','samePlace'].includes(k))syncTiming(c);if(['basis','facility','start','period','extension','exception','samePlace','manualRatio','liquid','buried','gen','siteIV','permitMode','disposition','violation','degree'].includes(k))resetChecks(c);else {c.status='진행 중';mark()}}
+function setField(c,k,v){if(c[k]===v)return;c[k]=v;if(k==='facility'){c.eventDate='';c.gen='';c.buried='';c.liquid='';c.siteIV='';c.manualRatio='';if(['install','change'].includes(c.task))c.procId=defaultProc(c.task,v)}if(k==='disposition'){c.violation='';c.degree='';c.due=''}if(k==='violation'){c.degree='';c.due=''}if(k==='basis'&&c.violation&&!violationsFor(c).some(x=>x.k===c.violation)){c.violation='';c.degree=''}if(k==='permitMode'&&v==='temp'&&!TEMP_TYPES.includes(c.facility)){c.facility='';c.gen='';c.buried='';c.liquid='';c.siteIV='';c.manualRatio='';}if(k==='eventType')c.eventDate='';if(k==='procId'){c.receipt='';c.adjust='';c.manualDays='';c.actualDays='';c.manualRef=''}if(['facility','manualRatio','liquid','buried','gen','siteIV','permitMode','samePlace'].includes(k))syncTiming(c);if(['basis','facility','start','period','extension','exception','samePlace','manualRatio','liquid','buried','gen','siteIV','permitMode','disposition','violation','degree'].includes(k))resetChecks(c);else {c.status='진행 중';mark()}}
 function facilityOptions(c){return (isTemp(c)||c.permitMode==='temp'?FACILITIES.filter(x=>TEMP_TYPES.includes(x.id)):FACILITIES).map(x=>[x.id,x.name+((isTemp(c)||c.permitMode==='temp')&&x.id==='7'?' (컨테이너식 확인)':'')])}
 function progress(c){const list=checklist(c);let done=0,fix=0,unknown=0,naNoReason=0;for(const a of list){const r=c.checks[a.id];if(r?.status==='ok')done++;if(r?.status==='na'){if(r.note?.trim())done++;else naNoReason++}if(r?.status==='fix')fix++;if(r?.status==='unknown')unknown++}return {total:list.length,done,fix,unknown,naNoReason,pct:list.length?Math.round(done/list.length*100):0}}
 function blockers(c){const t=T(c.task),p=progress(c),a=[];if(!validDate(c.basis))a.push('적용 기준일을 확인하세요.');if(t.facility&&(!c.facility||!facilityOptions(c).some(x=>x[0]===c.facility)))a.push('해당 업무에 맞는 제조소등 또는 저장시설 유형을 선택하세요.');if(c.task==='enforce'&&!penaltyResult(c)?.ok)a.push('처분 종류, 위반사항과 차수(또는 신고 상태)를 선택하세요.');if(isTemp(c)){const e=periodEnd(c);if(!e)a.push('시작일과 1~'+val('temp',lawDate(c))+'일의 기간을 확인하세요.');if(e&&c.start<REV&&e>=REV&&!c.notes.trim())a.push('개정 조례 시행일 경계 검토 의견을 기록하세요.');if(!ratio(c).ok)a.push('유효한 지정수량 합산 결과가 필요합니다.');else if(cmp(ratio(c).total,integer(1))<0)a.push('지정수량 이상 임시승인인지 별도 판단이 필요합니다.')}
@@ -3313,9 +3370,9 @@ function tasks(){main.innerHTML=head('새 검토','민원·검사·안전관리 
 function taskCard(t){return '<button class="tile taskcard" data-action="new-case" data-id="'+t.id+'"><strong>'+esc(t.name)+'</strong><p>'+esc(t.desc)+'</p>'+taskPeriodText(t.id)+'<span class="go">검토 시작 →</span></button>'}
 function enforceView(){main.innerHTML=head('행정처분','위반사항의 처분 근거와 절차를 검토하고, 처분별 법령 원문을 확인합니다.')+'<div class="grid taskgrid">'+['enforce','inspection'].map(id=>taskCard(T(id))).join('')+'</div><div class="topgap">'+enforceReference(true)+'</div>'}
 function taskResults(){const q=state.filter.trim().toLowerCase();let any=0;$('#taskResults').innerHTML=GROUPS.filter(g=>state.group==='전체'||state.group===g).map(g=>{const a=TASKS.filter(t=>t.group===g&&(!q||(t.name+t.desc+t.ref).toLowerCase().includes(q)));any+=a.length;if(!a.length)return '';return '<section class="taskgroups"><h2>'+g+' <small>'+a.length+'</small></h2><div class="grid taskgrid">'+a.map(taskCard).join('')+'</div></section>'}).join('');if(!any)$('#taskResults').innerHTML='<div class="empty topgap">검색 결과가 없습니다.</div>'}
-function casePanels(c,t){const p=progress(c);return '<section class="card"><div class="row spread"><h2>검토 현황</h2><span id="recordStatus">'+badge(c.status,c.status==='검토 기록 완료'?'good':'blue')+'</span></div><div class="bigvalue" id="pvalue">'+p.pct+'%</div><div class="progress topgap"><div id="pbar" style="width:'+p.pct+'%"></div></div><div class="topgap"><div class="metric"><span>확인 완료 / 전체</span><b id="pdone">'+p.done+' / '+p.total+'</b></div><div class="metric"><span>보완 필요</span><b id="pfix">'+p.fix+'</b></div><div class="metric"><span>추가 확인</span><b id="punknown">'+p.unknown+'</b></div></div></section><section class="card"><h2>적용 근거</h2><p class="muted" id="basisMessage">'+esc(dateMessage(c))+'</p><p id="basisLabel">기준일 <b>'+esc(c.basis||'미정')+'</b> · '+era(c)+' 조례</p><div id="basisRefs">'+refs(legalRefs(c,t))+'</div>'+note('근거 링크의 시행일·별표·부칙은 별도 확인해야 합니다.','warn')+'</section>'} 
+function casePanels(c,t){const p=progress(c);return '<section class="card"><div class="row spread"><h2>검토 현황</h2><span id="recordStatus">'+badge(c.status,c.status==='검토 기록 완료'?'good':'blue')+'</span></div><div class="bigvalue" id="pvalue">'+p.pct+'%</div><div class="progress topgap"><div id="pbar" style="width:'+p.pct+'%"></div></div><div class="topgap"><div class="metric"><span>'+(c.task==='enforce'?'완료한 단계':'확인 완료')+' / 전체</span><b id="pdone">'+p.done+' / '+p.total+'</b></div>'+(c.task==='enforce'?'':'<div class="metric"><span>보완 필요</span><b id="pfix">'+p.fix+'</b></div><div class="metric"><span>추가 확인</span><b id="punknown">'+p.unknown+'</b></div>')+'</div></section><section class="card"><h2>적용 근거</h2><p class="muted" id="basisMessage">'+esc(dateMessage(c))+'</p><p id="basisLabel">기준일 <b>'+esc(c.basis||'미정')+'</b> · '+era(c)+' 조례</p><div id="basisRefs">'+refs(legalRefs(c,t))+'</div>'+note('근거 링크의 시행일·별표·부칙은 별도 확인해야 합니다.','warn')+'</section>'} 
 function caseView(){const c=active();if(!c){main.innerHTML=head('건별 검토','업무를 선택하고 검토를 시작하세요.',button('업무 선택','new-menu','primary'))+caseList();return}
- const t=T(c.task),tabs=[[0,'기본 정보'],...(t.facility?[[1,'시설·위험물']]:[]),[2,'검토 체크리스트'],[3,'결과·출력']];
+ const t=T(c.task),tabs=[[0,'기본 정보'],...(t.facility?[[1,'시설·위험물']]:[]),[2,c.task==='enforce'?'업무 진행 순서':'검토 체크리스트'],[3,'결과·출력']];
  // 시설 조건이 필요 없는 업무(지위승계·처분 등)는 시설·위험물 단계를 두지 않는다.
  if(!t.facility&&state.step===1)state.step=0;
  const intro=head(t.name,'검토 기록을 위한 업무 보조 화면입니다.',button('전체 검토 기록','case-list','small'))+
@@ -3332,7 +3389,7 @@ if(c.task==='quantity')spec+=field('previousQty','기존 허가 지정수량 배
 if(c.task==='enforce')spec+=penaltyFields(c)+'<div id="penaltyBox">'+penaltyBox(c)+'</div>'+area('facts','위반사실 요약 (비식별)',c.facts,'발생일, 장소 유형, 확인한 사실·증거 종류. 실제 개인정보 입력 금지');
 return '<section class="card"><h2>대상 및 기준일</h2><p class="muted">실제 상호·대표자·주소·연락처·시설 상세정보를 입력하지 마세요.</p><div class="formgrid">'+field('label','검토명 (비식별 별칭)',c.label,'text','maxlength="50"')+field('basis',c.task==='enforce'?'위반한 날 (법령 적용 기준일)':'법령 적용 기준일',c.basis,'date')+spec+'</div><div id="basicDateMessage">'+note(dateMessage(c),'warn')+'</div>'+(t.facility?'<div class="inline-context">'+(c.facility?'선택 시설: '+esc(f(c.facility)?.name||'미선택'):'시설 유형·조건은 다음 단계에서 입력합니다.')+'</div>':'')+
 (isTemp(c)?'<div id="tempNotice">'+tempBanner(c)+'</div>':'')+(c.task==='enforce'?enforceReference():'')+
-'<div class="row topgap">'+(t.facility?button('다음: 시설·위험물','step','primary','data-step="1"'):button('다음: 검토 체크리스트','step','primary','data-step="2"'))+ '</div></section>'+(!t.facility&&c.task!=='enforce'?caseDeadlinePanel(c):'')}
+'<div class="row topgap">'+(t.facility?button('다음: 시설·위험물','step','primary','data-step="1"'):button('다음: '+(c.task==='enforce'?'업무 진행 순서':'검토 체크리스트'),'step','primary','data-step="2"'))+ '</div></section>'+(!t.facility&&c.task!=='enforce'?caseDeadlinePanel(c):'')}
 function tempBanner(c){let t=era(c)==='개정'?'전부개정 조례 제10조: 위치도와 배치도, 신청서 사본 승인표시 통보, 반복승인 제한(컨테이너식 예외) 검토.':'종전 조례 제11조: 승인서식 및 첨부란 원문 확인, 상응 시설기준 및 특례 검토.';if(c.start&&periodEnd(c)&&c.start<REV&&periodEnd(c)>=REV)t+=' 시행일을 가로지르는 승인기간입니다. 경과조치 및 기존 승인 적용관계를 따로 확인하세요.';if(c.extension==='yes')t+=' 기존 승인 이력이 있으므로 단순 연장·변경을 확정하지 않습니다.';return note(t,'warn')}
 function caseFiling(c){return eligibleEvents(c).includes(c.eventType)?filingCalc(c.eventType,c.eventDate,c.midnight==='yes',c.holidays):{date:'',error:'선택한 업무·법정대상에 적용되는 신고·제출기한이 없습니다.'}}
 function deadlineFor(c){const r=caseFiling(c);if(r.date)return r.date;if(isTemp(c))return periodEnd(c);return ''}
@@ -3355,7 +3412,7 @@ function caseDeadlinePanel(c){
  return '<section class="card deadline-panel"><h2>기한 관리</h2><p class="muted">선택 업무 및 확인된 법정대상에 해당하는 기한만 표시합니다.</p>'+filing+processing+(allowed.length||ps.length?holidayField(c,'data-field'):'')+'</section>'
 }
 function calcBody(c,inCase){const r=ratio(c);return '<section class="card"><div class="row spread"><h2>지정수량 합산</h2>'+(c.samePlace==='yes'?badge('동일 장소 확인','good'):c.samePlace==='no'?badge('각 장소별 계산 필요','warn'):badge('동일 장소 미확인','warn'))+'</div><div class="formgrid">'+select('samePlace','같은 장소 최대 저장·취급량 기준인가요?',c.samePlace,[['yes','확인함'],['no','아님 / 각각 계산 필요'],['unknown','확인 필요']])+(inCase?'':field('basis','판정 기준일 (비우면 오늘)',c.basis||'','date'))+'</div><div id="materialRows">'+materialRows(c)+'</div><div class="row topgap">'+button('＋ 품목 추가','add-material')+button('품목 초기화','clear-material','small danger')+'</div>'+note('품명은 성상·시험·분류 자료로 먼저 확정하세요. kg와 L는 법정 단위를 그대로 사용하며 질량↔부피를 자동 변환하지 않습니다.')+'<div id="ratioResult">'+ratioResult(c)+'</div><p>'+refs('L:제5조제5항;E:제3조·별표 1')+'</p>'+'</section>'}
-function materialRows(c){if(!c.materials.length)return '<div class="empty topgap">품목을 추가하면 법정 지정수량 후보와 단위가 표시됩니다.</div>';return c.materials.map((r,i)=>{const m=material(r.mid);return '<div class="material" data-index="'+i+'"><label class="field material-name">품명<select data-mat="mid" data-i="'+i+'"><option value="">품명 선택</option>'+['제1류','제2류','제3류','제4류','제5류','제6류'].map(g=>'<optgroup label="'+g+'">'+MATERIALS.filter(x=>x.group===g).map(x=>'<option value="'+x.id+'" '+(x.id===r.mid?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><label class="field">지정수량 '+esc(m?.units||'')+'<select data-mat="d" data-i="'+i+'" '+(!m?'disabled':'')+'><option value="">선택</option>'+(m?matOptions(m,lawDate(c)).map((o,_,all)=>'<option value="'+o+'" '+(String(o)===String(r.d)||all.length===1&&r.d?'selected':'')+'>'+o.toLocaleString('ko-KR')+'</option>').join(''):'')+'</select></label><label class="field">최대수량 '+esc(m?.units||'')+'<input data-mat="q" data-i="'+i+'" inputmode="decimal" maxlength="20" value="'+esc(r.q)+'" placeholder="0"></label>'+button('삭제','remove-material','remove small','data-i="'+i+'"')+(m?.options.length>1?'<label class="row wide"><input type="checkbox" data-mat="confirm" data-i="'+i+'" '+(r.confirm?'checked':'')+'> <small>성상·시험성적서 등으로 해당 지정수량을 확인했습니다.</small></label>':'')+'</div>'}).join('')}
+function materialRows(c){if(!c.materials.length)return '<div class="empty topgap">품목을 추가하면 법정 지정수량 후보와 단위가 표시됩니다.</div>';return c.materials.map((r,i)=>{const m=material(r.mid);return '<div class="material" data-index="'+i+'"><label class="field material-name">품명<select data-mat="mid" data-i="'+i+'"><option value="">품명 선택</option>'+['제1류','제2류','제3류','제4류','제5류','제6류'].map(g=>optionHead(g)+MATERIALS.filter(x=>x.group===g).map(x=>'<option value="'+x.id+'" '+(x.id===r.mid?'selected':'')+'>'+esc(x.name)+'</option>').join('')).join('')+'</select></label><label class="field">지정수량 '+esc(m?.units||'')+'<select data-mat="d" data-i="'+i+'" '+(!m?'disabled':'')+'><option value="">선택</option>'+(m?matOptions(m,lawDate(c)).map((o,_,all)=>'<option value="'+o+'" '+(String(o)===String(r.d)||all.length===1&&r.d?'selected':'')+'>'+o.toLocaleString('ko-KR')+'</option>').join(''):'')+'</select></label><label class="field">최대수량 '+esc(m?.units||'')+'<input data-mat="q" data-i="'+i+'" inputmode="decimal" maxlength="20" value="'+esc(r.q)+'" placeholder="0"></label>'+button('삭제','remove-material','remove small','data-i="'+i+'"')+(m?.options.length>1?'<label class="row wide"><input type="checkbox" data-mat="confirm" data-i="'+i+'" '+(r.confirm?'checked':'')+'> <small>성상·시험성적서 등으로 해당 지정수량을 확인했습니다.</small></label>':'')+'</div>'}).join('')}
 function ratioResult(c){const r=ratio(c),h=holdsFor('E:별표 1',lawDate(c)),hn=h.length?note('개정 확인 필요: '+holdText(h)+'. 지정수량이 개정 전 기준일 수 있습니다.','bad'):'';if(!r.ok)return hn+note(r.err,'warn');return hn+'<div class="card topgap ratio-display" style="box-shadow:none"><span class="muted">합산 배수</span><div class="bigvalue">'+esc(prettyNumber(ratioLabel(r)))+' 배</div>'+(inTask(c)&&c.task!=='install'&&cmp(r.total,integer(1))>=0?'':'<p>'+esc(classification(r))+'</p>')+'<div class="tablewrap"><table class="table"><thead><tr><th>품명</th><th>최대량 / 지정수량</th><th>배수</th></tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+esc(x.m.group+' '+x.m.name)+'</td><td>'+esc(x.q)+' / '+x.d+' '+esc(x.m.units)+'</td><td>'+esc(fmt(x.v))+'</td></tr>').join('')+'</tbody></table></div><small>판정은 정확한 분수 합계 기준, 소수점 6자리 표시는 반올림.</small></div>'}
 function calcView(){const c=state.standalone;main.innerHTML=head('위험물 업무판단','독립 계산 · 품목과 시설 조건을 입력하면 법정의무, 기술기준 및 연계 업무가 함께 갱신됩니다.',active()?button('현재 검토 건 열기','go-case','small'):'')+integratedWorkspace(c,false);bindFields(c);bindMaterials(c)}
 function integratedWorkspace(c,inCase){
@@ -3381,7 +3438,15 @@ function routeTasks(c){
  return [...groups].map(([id,reasons])=>({id,reasons}));
 }
 function route(c){const groups=routeTasks(c);return groups.length?'<p class="muted">선택 조건과 품목을 새 검토 건으로 복사합니다. 동일 업무는 한 번만 표시합니다.</p><div class="route-list">'+groups.map(({id,reasons})=>'<button type="button" class="route-link" data-action="transfer-case" data-id="'+esc(id)+'"><span><strong>'+esc(T(id).name)+'</strong><small>'+esc(reasons.join(' · '))+'</small></span><b aria-hidden="true">→</b></button>').join('')+'</div>':note('품목 또는 시설 유형을 선택하면 연계 가능한 업무가 표시됩니다.')}
+function flowBody(c){
+ const a=checklist(c),R=penaltyResult(c);
+ return '<section class="card"><div class="row spread"><h2>업무 진행 순서</h2>'+badge(a.length+'단계','blue')+'</div>'+
+ (R?'<div class="criteria-context"><strong>'+esc(R.V.kind+' · '+R.V.name)+'</strong><span>'+esc(R.ok?(R.degree?R.degree+' → ':'')+R.text:'차수 또는 신고 상태 미선택')+'</span></div>':note('기본 정보에서 처분 종류와 위반사항을 선택하면 그에 맞는 순서로 바뀝니다. 아래는 공통 순서입니다.','warn'))+legacyDetails(c)+
+ '<ol class="flow">'+a.map((x,i)=>{const ch=c.checks[x.id]||{},ok=ch.status==='ok';return '<li class="flowstep'+(ok?' done':'')+'"><span class="flownum" aria-hidden="true">'+(i+1)+'</span><div class="flowbody"><b>'+esc(x.title)+'</b>'+(x.hint?'<ul>'+x.hint.split('\n').map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>':'')+'<div class="refs">'+refs(x.ref)+'</div><div class="flowact"><div class="checkstatus"><label class="checkconfirm '+(ok?'on':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'" data-state="ok" '+(ok?'checked':'')+' aria-label="'+esc(x.title)+' 완료"> 완료</label></div><textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="메모 (선택)">'+esc(ch.note||'')+'</textarea></div></div></li>'}).join('')+'</ol>'+
+ '<div class="row topgap">'+button('이전','step','','data-step="0"')+button('다음: 결과·출력','step','primary','data-step="3"')+'</div></section>'
+}
 function checkBody(c){
+ if(c.task==='enforce')return flowBody(c);
  const a=checklist(c),groups=[...new Set(a.map(x=>x.group))],t=T(c.task),x=f(c.facility);
  const intro=(isTemp(c)&&x?'<div class="criteria-context"><strong>'+esc(x.name)+(x.id==='7'?' (컨테이너식)':'')+'</strong><span>적용 조례 및 선택 시설의 준용 기준</span><div>'+refs(legalRefs(c,t))+'</div></div>':'');
  const archive=legacyDetails(c);
@@ -3400,8 +3465,8 @@ function checkBody(c){
 }
 function legacyDetails(c){return c.legacyReview?.length?'<details class="legacy-review"><summary>이전 버전 검토 기록 ('+c.legacyReview.length+'개) · 재확인 필요</summary>'+note('이전 체크리스트는 항목 순서가 달라졌으므로 새 항목에 자동 반영하지 않았습니다. 원본 백업과 아래 기록을 참고하여 재검토하세요.','warn')+'<ul>'+c.legacyReview.map(x=>'<li>'+esc(x.id)+' · '+esc(statusName[x.status]||'미확인')+(x.note?' — '+esc(x.note):'')+'</li>').join('')+'</ul></details>':''}
 function resultBody(c){const {r,p,t,bl}=resultSummary(c);return '<section class="card"><h2>종합 검토 결과</h2>'+note(bl.length?'아직 검토 기록을 완료할 수 없습니다.':'모든 생성된 항목의 확인 기록을 마쳤습니다. 법정 처분·허가 확정은 아님.',''+(bl.length?'warn':'good'))+(bl.length?'<ul>'+bl.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
-(c.task==='enforce'?'<div class="metric wide"><span>처분 검토</span><b>'+esc(penaltySummary(c))+'</b></div>':'<div class="metric"><span>합산 배수</span><b>'+esc(ratioLabel(r))+'</b></div>')+'<div class="metric"><span>확인 완료</span><b>'+p.done+'/'+p.total+'</b></div>'+(c.task==='enforce'?'':'<div class="metric"><span>신고·승인 기한</span><b>'+esc(deadlineFor(c)||'미입력')+'</b></div><div class="metric"><span>민원 처리기한</span><b>'+esc(caseProcessDate(c)||'미입력')+'</b></div>')+area('notes','종합 검토 의견·보완사항(비식별)',c.notes,'판단 근거, 검토가 필요한 사항 및 후속조치 기록')+
-'<div class="row topgap">'+button('검토 기록 완료','finish','primary')+button('검토표 미리보기 / PDF','report')+button('검토표 TXT','report-txt')+button('체크리스트 CSV','report-csv')+button('보완사항 초안 TXT','fix-txt')+'</div>'+note('출력은 실무 검토용 초안입니다. 공식 신청서·처분서·승인서 및 소방민원정보시스템을 대체하지 않습니다.','warn')+'</section>'}
+(c.task==='enforce'?'<div class="metric wide"><span>처분 검토</span><b>'+esc(penaltySummary(c))+'</b></div>':'<div class="metric"><span>합산 배수</span><b>'+esc(ratioLabel(r))+'</b></div>')+'<div class="metric"><span>'+(c.task==='enforce'?'완료한 단계':'확인 완료')+'</span><b>'+p.done+'/'+p.total+'</b></div>'+(c.task==='enforce'?'':'<div class="metric"><span>신고·승인 기한</span><b>'+esc(deadlineFor(c)||'미입력')+'</b></div><div class="metric"><span>민원 처리기한</span><b>'+esc(caseProcessDate(c)||'미입력')+'</b></div>')+area('notes','종합 검토 의견·보완사항(비식별)',c.notes,'판단 근거, 검토가 필요한 사항 및 후속조치 기록')+
+'<div class="row topgap">'+button('검토 기록 완료','finish','primary')+button('검토표 미리보기 / PDF','report')+button('검토표 TXT','report-txt')+button((c.task==='enforce'?'진행 순서':'체크리스트')+' CSV','report-csv')+(c.task==='enforce'?'':button('보완사항 초안 TXT','fix-txt'))+'</div>'+note('출력은 실무 검토용 초안입니다. 공식 신청서·처분서·승인서 및 소방민원정보시스템을 대체하지 않습니다.','warn')+'</section>'}
 function timingSignature(c){return eligibleEvents(c).join(',')+'|'+caseProcessOptions(c).map(p=>p.id).join(',')}
 function refreshTiming(c){const el=$('#caseTiming');if(!el)return;const sig=timingSignature(c);if(el.dataset?.signature!==sig){el.innerHTML=caseDeadlinePanel(c);if(el.dataset)el.dataset.signature=sig;bindFields(c,el)}}
 function refreshDuty(c){
@@ -3418,11 +3483,11 @@ function refreshDuty(c){
 function refreshBasic(c){refreshProgress(c);refreshDuty(c);if($('#periodEnd'))$('#periodEnd').value=periodEnd(c)||'—';if($('#filingCase'))$('#filingCase').innerHTML=filingResultHTML(caseFiling(c),c.eventType);if($('#processingCase'))$('#processingCase').innerHTML=processResultHTML(caseProcessContext(c),c.task);if($('#basicDateMessage'))$('#basicDateMessage').innerHTML=note(dateMessage(c),'warn');if($('#penaltyBox'))$('#penaltyBox').innerHTML=penaltyBox(c);if($('#tempNotice'))$('#tempNotice').innerHTML=tempBanner(c);if($('#basisMessage'))$('#basisMessage').textContent=dateMessage(c);if($('#basisLabel'))$('#basisLabel').textContent='기준일 '+(c.basis||'미정')+' · '+era(c)+' 조례';if($('#basisRefs')&&T(c.task))$('#basisRefs').innerHTML=refs(legalRefs(c,T(c.task)));if($('#recordStatus'))$('#recordStatus').innerHTML=badge(c.status,c.status==='검토 기록 완료'?'good':'blue')}
 function bindFields(c,root=main){root.querySelectorAll('[data-field]').forEach(el=>{const k=el.dataset.field;if(el.tagName==='SELECT'){el.addEventListener('change',()=>{setField(c,k,el.value);render()})}else{el.addEventListener('input',()=>{setField(c,k,el.value);refreshBasic(c)});if(['manualDays','actualDays'].includes(k))el.addEventListener('change',()=>render())}})}
 function bindMaterials(c){main.querySelectorAll('[data-mat]').forEach(el=>{el.addEventListener(el.dataset.mat==='q'?'input':'change',()=>{const r=c.materials[Number(el.dataset.i)],k=el.dataset.mat;if(!r)return;if(k==='mid'){r.mid=el.value;const m=material(r.mid);r.d=m?.options.length===1?String(matOptions(m,lawDate(c))[0]):'';r.confirm=false}else if(k==='confirm')r.confirm=el.checked;else {r[k]=el.value;if(k==='d')r.confirm=false}syncTiming(c);resetChecks(c);if(k==='mid'||k==='d')render();else {$('#ratioResult').innerHTML=ratioResult(c);refreshDuty(c);refreshProgress(c)}})})}
-function refreshProgress(c){if(!$('#pvalue')||c.id==='standalone')return;const p=progress(c);$('#pvalue').textContent=p.pct+'%';$('#pbar').style.width=p.pct+'%';$('#pdone').textContent=p.done+' / '+p.total;$('#pfix').textContent=p.fix;$('#punknown').textContent=p.unknown;if($('#recordStatus'))$('#recordStatus').innerHTML=badge(c.status,c.status==='검토 기록 완료'?'good':'blue')}
+function refreshProgress(c){if(!$('#pvalue')||c.id==='standalone')return;const p=progress(c);$('#pvalue').textContent=p.pct+'%';$('#pbar').style.width=p.pct+'%';$('#pdone').textContent=p.done+' / '+p.total;if($('#pfix')){$('#pfix').textContent=p.fix;$('#punknown').textContent=p.unknown}if($('#recordStatus'))$('#recordStatus').innerHTML=badge(c.status,c.status==='검토 기록 완료'?'good':'blue')}
 function bindChecks(c){main.querySelectorAll('[data-check]').forEach(b=>{const checkbox=b.type==='checkbox';b.addEventListener(checkbox?'change':'click',()=>{
  const id=b.dataset.check,st=checkbox?(b.checked?'ok':'none'):b.dataset.state;
  if(!c.checks[id])c.checks[id]={status:'none',note:''};c.checks[id].status=st;c.status='진행 중';mark();
- const group=b.closest('.checkstatus');group.querySelectorAll('[data-check]').forEach(x=>{const v=x.dataset.state===st;if(x.type==='checkbox'){x.checked=v;x.closest('label').classList.toggle('on',v)}else{x.classList.toggle('on',v);x.setAttribute('aria-pressed',String(v))}});refreshProgress(c);
+ b.closest('.flowstep')?.classList.toggle('done',st==='ok');const group=b.closest('.checkstatus');group.querySelectorAll('[data-check]').forEach(x=>{const v=x.dataset.state===st;if(x.type==='checkbox'){x.checked=v;x.closest('label').classList.toggle('on',v)}else{x.classList.toggle('on',v);x.setAttribute('aria-pressed',String(v))}});refreshProgress(c);
  })});main.querySelectorAll('[data-checknote]').forEach(el=>el.addEventListener('input',()=>{const id=el.dataset.checknote;if(!c.checks[id])c.checks[id]={status:'none',note:''};c.checks[id].note=el.value;c.status='진행 중';mark();refreshProgress(c)}))}
 function prevention(c,facId,gen){const [status,why]=preventionDuty({...c,gen:gen??c.gen},facId,dutyRatio(c));return (status==='yes'?'대상 후보':status==='no'?'비대상':'추가 확인')+' · '+why}
 function periodic(c,facId,gen,buried){const d=legalDuties({...c,facility:facId,gen:gen??c.gen,buried:buried??c.buried},facId).find(x=>x.id==='periodic');return d?(d.status==='yes'?'정기점검 대상 후보':DUTY_TEXT[d.status])+' · '+d.why:'시설 유형 선택 필요'}
@@ -3484,21 +3549,21 @@ if(tab==='deadline'){const idx=o.deadline||'2',d=DEADLINES[Number(idx)],r=filing
 if(tab==='temp'){html+='<div class="workspace single"><section class="card deadline-panel"><h2>임시저장 승인기간</h2><div class="formgrid"><label class="field">시작일<input type="date" data-tool="start" value="'+esc(o.start||'')+'"></label><label class="field">기간(일)<input type="number" min="1" max="'+val('temp',o.start)+'" data-tool="period" value="'+esc(o.period||'')+'"></label></div><div class="date-result"><span class="result-eyebrow">종료일 · 시작일 포함 · 주말/공휴일 포함 · 말일 순연 없음</span><div class="bigvalue">'+esc(periodEnd(o)||'—')+'</div><p>'+refs('L:제5조제2항제1호')+'</p></div>'+note('승인된 사용 가능 기간은 신고기한과 다릅니다. 1~'+val('temp',o.start)+'일, 반복승인·조례 경과조치 별도 확인.','warn')+'</section></div>'}
 if(tab==='processing'){html+='<div class="workspace"><section class="card deadline-panel"><h2>접수한 민원의 처리기한</h2>'+procFields(o,null,'tool')+processResultHTML(o,null)+holidayField(o,'data-tool')+processingNote()+'</section><section class="card"><h2>처리기간 기준표</h2><p class="muted">서식별 조건 및 공식 처리기간</p><div class="proc-list">'+PROCESS.map(p=>'<div class="proc-row"><span>'+esc(p.label)+'</span><strong>'+esc(processLabel(p))+'</strong><div>'+(p.url?directLink(p.source,p.url)+lawMark('R',formPart(p.source)):esc(p.source||''))+'</div></div>').join('')+'</div></section></div>'}
 main.innerHTML=html;main.querySelectorAll('[data-tool]').forEach(e=>e.addEventListener('change',()=>{o[e.dataset.tool]=e.value;render()}));if(tab==='ratio'){bindFields(state.standalone);bindMaterials(state.standalone)}}
-function enforceReference(open=false){return '<details class="reference-details"'+(open?' open':'')+'><summary>처분 종류별 법령 원문</summary><div class="list">'+[['허가 취소·사용정지','L:제12조;R:제25조·별표 2'],['과징금','L:제13조;R:제26·27조'],['과태료','L:제39조;E:제23조'],['벌칙','L:제33~38조'],['청문','L:제29조;A:제21·22조']].map(([x,r])=>'<div class="listentry"><div><h3>'+x+'</h3>'+refs(r)+'</div></div>').join('')+'</div>'+note('과태료 금액, 처분 차수·기간 및 청문 필요 여부는 위반행위 당시 법령과 각 처분절차 특례를 별도 대조해야 합니다.','warn')+'</details>'}
+function enforceReference(open=false){return '<details class="reference-details"'+(open?' open':'')+'><summary>처분 종류별 법령 원문</summary><div class="list">'+[['허가 취소·사용정지','L:제12조;R:제25조·별표 2'],['시정명령','L:제11조의2·제14조·제17조·제23~27조;P:제13조'],['과징금','L:제13조;R:제26·27조'],['과태료','L:제39조;E:제23조'],['벌칙','L:제33~38조'],['청문','L:제29조;A:제21·22조']].map(([x,r])=>'<div class="listentry"><div><h3>'+x+'</h3>'+refs(r)+'</div></div>').join('')+'</div>'+note('과태료 금액, 처분 차수·기간 및 청문 필요 여부는 위반행위 당시 법령과 각 처분절차 특례를 별도 대조해야 합니다.','warn')+'</details>'}
 function lawRows(){return Object.entries(LAW).map(([k,l])=>{const n=LAW_DATA.changes.filter(x=>x.law===k).length;return '<div class="listentry lawrow"><div><h3>'+esc(l.name)+' '+(l.fixed?badge('종전본 고정'):n?badge('개정 '+n+'건','warn'):'')+'</h3><div class="sub">'+esc(l.fixed?'2024-03-20 시행본':lawVersionRow(k))+'</div></div><div class="row"><a class="btn small" target="_blank" rel="noopener noreferrer" href="'+esc(l.url)+'">'+(l.fixed?'종전 원문':'최신 원문')+' ↗</a></div></div>'}).join('')}
 function lawHistory(){const a=[...LAW_DATA.changes].reverse();return a.length?'<ul class="lawlist">'+a.map(changeRow).join('')+'</ul>':'<p>앱 기준일 이후 확인된 개정이 없습니다.</p>'}
 function sources(){main.innerHTML=head('법령·개정 내역','법령 기준일, 법정대상 판단 및 검증 범위를 명확히 구분합니다.')+lawSchedule()+'<section class="card topgap" id="lawHistory"><h2>개정 내역과 자동 반영</h2><p class="muted">'+(LAW_DATA.checkedAt?'국가법령정보센터 자동 점검: '+kday(LAW_DATA.checkedAt):'')+'</p>'+lawHistory()+(lawStale()?note(lawStale(),'warn'):'')+note('배수·용량·기한처럼 숫자가 바뀐 개정은 시행일부터 새 값으로 판정합니다. 조문 구조가 바뀐 개정은 시행일부터 해당 판정을 보류하고 추가 확인으로 표시합니다. 판정은 검토 건의 적용 기준일을 따르며 경과조치는 부칙에서 확인하세요.')+'</section><div class="sectionhead"><h2>공식 원문</h2></div>'+'<div class="list">'+lawRows()+'</div><section class="card topgap"><h2>기간 산정 자료</h2><p>'+HOLIDAY_URLS.map(([name,url])=>directLink(name,url)).join('')+'</p><p>2026~2027년 공식 달력, 2028년은 추정값. 임시공휴일은 직접 추가. 법령은 해당 조문·별표·서식이 열리고, 조례와 훈령은 전문이 열립니다. 항·호는 링크 이름으로 확인하세요.</p><h2 class="topgap">검증 및 데이터 정책</h2><p>기준일: 2026. 12. 23. 국가법령정보센터에서 법 제5조, 시행령 제3·15조, 시행규칙 제6조, 경기도 조례 시행일·제10조 등 핵심 근거를 확인하였으며, 나머지는 첨부 제공 법령 데이터와 실무 검토 항목을 연결했습니다.</p><p>지정수량표: 본부 파일에 수록된 시행령 별표 1(2026. 7. 1. 시행본) 데이터와 공식 별표를 참조. 복수 후보값은 선택하고 성상 근거 확인을 요구합니다.</p><p>본 시스템은 공식 행정 시스템이 아니며, 정밀한 공개 법령 원문 대조·관서별 검증 전까지 보조적 검토용으로 사용하세요. 기관 서버, 사용자 인증, 전자결재 연동은 제공하지 않습니다.</p><p>기록은 이 기기의 브라우저에만 자동 저장되고 외부로 전송되지 않습니다. 이용 현황 집계를 위해 방문 수, 무작위 기기 번호, 접속 시각만 보냅니다. 브라우저 데이터를 지우면 사라지므로 백업 파일을 따로 보관하세요. 공용 PC에서는 사용 후 검토함에서 전체 삭제하세요. 저장 내용과 백업은 암호화되지 않습니다. 개인정보·비밀정보·시설 상세도면을 입력하지 마세요.</p></section>'}
 function reportRows(c){return checklist(c).map(a=>({a,st:c.checks[a.id]?.status||'none',memo:c.checks[a.id]?.note||''}))}
 function report(c){const {r,p,t,bl}=resultSummary(c);return '<div class="row print-actions">'+button('검토 화면으로','step','','data-step="3"')+button('인쇄 / PDF 저장','print','primary')+button('TXT 다운로드','report-txt')+button('CSV 다운로드','report-csv')+'</div><article class="paper"><h1>위험물 '+esc(t.name)+' 검토 기록</h1><p class="muted">실무 참고용 초안 · 공식 처분 또는 허가 결과 아님 · 앱 V'+APP_VERSION+'</p><div class="tablewrap"><table class="table"><tbody>'+[['검토명',c.label],['기준일',c.basis],['시설 유형',f(c.facility)?.name||'미지정'],...(c.task==='enforce'?[['처분 검토',penaltySummary(c)]]:[]),['검토 상태',c.status],['기간',isTemp(c)?(c.start||'—')+' ~ '+(periodEnd(c)||'—'):'—'],['신고·승인 기한',deadlineFor(c)||'—'],['민원 접수일시',c.receipt||'—'],['민원 처리기간',caseProcessLabel(c)],['민원 처리기한',caseProcessDate(c)||'—'],['기간 계산 조건', (c.midnight==='yes'?'초일 산입 선택':'기산일 일반')+' / 확인 제외·연장 '+(c.adjust||'0')+' / 추가휴일 '+(c.holidays||'없음')],['합산 배수',ratioLabel(r)],['검토 완료',p.done+'/'+p.total],['상세 조건',c.facts||'—']].map(([a,b])=>'<tr><th>'+esc(a)+'</th><td>'+esc(b)+'</td></tr>').join('')+'</tbody></table></div><p>근거: '+refs(legalRefs(c,t))+'</p>'+note(bl.length?'미완료 사항: '+bl.join(' / '):'생성된 체크리스트 확인 기록 완료. 승인·처분 최종판정 아님.',bl.length?'warn':'good')+
 (r.ok?'<h2>위험물 품목</h2><table class="table"><thead><tr><th>품명</th><th>최대량</th><th>지정수량</th><th>배수</th></tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+esc(x.m.group+' '+x.m.name)+'</td><td>'+esc(x.q+' '+x.m.units)+'</td><td>'+x.d+'</td><td>'+esc(fmt(x.v))+'</td></tr>').join('')+'</tbody></table>':'')+
-'<h2>세부 검토 항목</h2><div class="tablewrap"><table class="table"><thead><tr><th>영역</th><th>검토사항 / 근거</th><th>상태</th><th>메모</th></tr></thead><tbody>'+reportRows(c).map(x=>'<tr><td>'+esc(x.a.group)+'</td><td>'+esc(x.a.title)+'<div>'+refs(x.a.ref)+'</div></td><td>'+esc(statusName[x.st])+'</td><td>'+esc(x.memo)+'</td></tr>').join('')+'</tbody></table></div><h2>종합 의견</h2><p style="white-space:pre-wrap">'+esc(c.notes||'작성하지 않음')+'</p><p class="muted">최신 원문·부칙·권한 및 공식 서식과 대조 후 사용. 기간은 입력한 기준·정식 접수시각·공휴일 자료에 따른 보조 산정값.</p></article>'}
+'<h2>'+(c.task==='enforce'?'업무 진행 순서':'세부 검토 항목')+'</h2><div class="tablewrap"><table class="table"><thead><tr><th>영역</th><th>검토사항 / 근거</th><th>상태</th><th>메모</th></tr></thead><tbody>'+reportRows(c).map(x=>'<tr><td>'+esc(x.a.group)+'</td><td>'+esc(x.a.title)+'<div>'+refs(x.a.ref)+'</div></td><td>'+esc(statusName[x.st])+'</td><td>'+esc(x.memo)+'</td></tr>').join('')+'</tbody></table></div><h2>종합 의견</h2><p style="white-space:pre-wrap">'+esc(c.notes||'작성하지 않음')+'</p><p class="muted">최신 원문·부칙·권한 및 공식 서식과 대조 후 사용. 기간은 입력한 기준·정식 접수시각·공휴일 자료에 따른 보조 산정값.</p></article>'}
 function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function txtReport(c){let x=resultSummary(c);return [T(c.task).name+' 검토 기록 (비공식)', '기준일: '+c.basis,'검토명: '+c.label,'시설: '+(f(c.facility)?.name||'미지정'),...(c.task==='enforce'?['처분 검토: '+penaltySummary(c)]:[]),'합산 배수: '+ratioLabel(x.r),'신고·승인 기한: '+(deadlineFor(c)||'미입력'),'민원 처리기간: '+caseProcessLabel(c),'민원 접수일시: '+(c.receipt||'미입력'),'민원 처리기한: '+(caseProcessDate(c)||'미입력'),'확인된 제외·연장량: '+(c.adjust||'0'),'추가 휴일: '+(c.holidays||'없음'),'검토 상태: '+c.status,'미완료: '+x.bl.join(' / '),'업무 근거: '+legalRefs(c,x.t),'상세 조건: '+c.facts, ...reportRows(c).map(({a,st,memo})=>'['+statusName[st]+'] '+a.title+' | '+a.ref+' | '+memo),'종합의견: '+c.notes,'법정 기준 원문·부칙·공식 서식 대조 후 사용.'].join('\n')}
 function csvCell(v){let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function csvReport(c){return '\uFEFF'+[['검토명','기준일','영역','검토항목','구분','법령근거','상태','메모'],...reportRows(c).map(x=>[c.label,c.basis,x.a.group,x.a.title,x.a.kind,x.a.ref,statusName[x.st],x.memo])].map(r=>r.map(csvCell).join(',')).join('\r\n')}
 function backup(){download('위험물_검토백업_'+TODAY()+'.json',JSON.stringify(snapshot(),null,2),'application/json');toast('백업 파일을 내려받았습니다. 암호화되지 않은 파일이므로 안전하게 보관하세요.')}
 const scrub=(s,n)=>typeof s==='string'?s.slice(0,n):'';
-function sanitizeCase(raw,standalone=false,legacy=false){if(raw&&Object.hasOwn(OLD_DISPOSITION,raw.disposition||'-'))raw={...raw,disposition:OLD_DISPOSITION[raw.disposition]};if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('잘못된 검토 건');if(!standalone&&!T(raw.task))throw Error('지원하지 않는 업무 유형');let c=standalone?{id:'standalone',materials:[],samePlace:'',checks:{}}:makeCase(raw.task);if(!standalone&&/^[a-z0-9]{8,40}$/.test(raw.id||''))c.id=raw.id;if(!standalone){for(const [k,n] of Object.entries({label:50,facts:1000,notes:1000,previousQty:30,period:3,extension:20,exception:20,disposition:50,actualDays:3,manualDays:3,manualRef:250,adjust:4,holidays:500,procId:40})){c[k]=scrub(raw[k],n)}for(const k of ['basis','start','previousDate','eventDate','created'])c[k]=validDate(raw[k])?raw[k]:'';c.facility=facilityOptions(c).some(a=>a[0]===raw.facility)?raw.facility:'';if(!PENALTY_KINDS.some(k=>k[0]===c.disposition))c.disposition='';if(violationsFor(c).some(v=>v.k===raw.violation)){c.violation=raw.violation;c.degree=['1','2','3','4'].includes(raw.degree)?raw.degree:''}c.midnight=raw.midnight==='yes'?'yes':'no';c.receipt=validReceipt(raw.receipt)?raw.receipt:'';c.eventType=typeof raw.eventType==='string'&&/^\d$/.test(raw.eventType)&&DEADLINES[Number(raw.eventType)]?raw.eventType:'';c.status='진행 중'}for(const k of ['manualRatio','liquid','siteIV'])c[k]=scrub(raw[k],20);
+function sanitizeCase(raw,standalone=false,legacy=false){if(raw&&Object.hasOwn(OLD_DISPOSITION,raw.disposition||'-'))raw={...raw,disposition:OLD_DISPOSITION[raw.disposition]};if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('잘못된 검토 건');if(!standalone&&!T(raw.task))throw Error('지원하지 않는 업무 유형');let c=standalone?{id:'standalone',materials:[],samePlace:'',checks:{}}:makeCase(raw.task);if(!standalone&&/^[a-z0-9]{8,40}$/.test(raw.id||''))c.id=raw.id;if(!standalone){for(const [k,n] of Object.entries({label:50,facts:1000,notes:1000,previousQty:30,period:3,extension:20,exception:20,disposition:50,actualDays:3,manualDays:3,manualRef:250,adjust:4,holidays:500,procId:40})){c[k]=scrub(raw[k],n)}for(const k of ['basis','start','previousDate','eventDate','created','due'])c[k]=validDate(raw[k])?raw[k]:'';c.facility=facilityOptions(c).some(a=>a[0]===raw.facility)?raw.facility:'';if(!PENALTY_KINDS.some(k=>k[0]===c.disposition))c.disposition='';if(violationsFor(c).some(v=>v.k===raw.violation)){c.violation=raw.violation;c.degree=['1','2','3','4'].includes(raw.degree)?raw.degree:''}c.midnight=raw.midnight==='yes'?'yes':'no';c.receipt=validReceipt(raw.receipt)?raw.receipt:'';c.eventType=typeof raw.eventType==='string'&&/^\d$/.test(raw.eventType)&&DEADLINES[Number(raw.eventType)]?raw.eventType:'';c.status='진행 중'}for(const k of ['manualRatio','liquid','siteIV'])c[k]=scrub(raw[k],20);
  c.buried=['yes','no','unknown'].includes(raw.buried)?raw.buried:'';
  c.gen=['burner','fill','hydraulic','mine','other','unknown'].includes(raw.gen)?raw.gen:'';
  c.permitMode=['permitted','exempt','temp','unknown'].includes(raw.permitMode)?raw.permitMode:'permitted';
@@ -3508,6 +3573,7 @@ function sanitizeCase(raw,standalone=false,legacy=false){if(raw&&Object.hasOwn(O
  if(raw.checks&&typeof raw.checks==='object'&&!Array.isArray(raw.checks)){
   if(legacy){for(const [id,v] of Object.entries(raw.checks).slice(0,200)){if(v&&Object.hasOwn(statusName,v.status)&&(v.status!=='none'||v.note))c.legacyReview.push({id:scrub(id,60),status:v.status,note:scrub(v.note,500)})}c.legacyReview=c.legacyReview.slice(0,400)}
   else for(const a of checklist(c)){const v=raw.checks[a.id];if(v&&Object.hasOwn(statusName,v.status))c.checks[a.id]={status:v.status,note:scrub(v.note,500)}}
+  if(!legacy&&c.task==='enforce')for(const [id,v] of Object.entries(raw.checks).slice(0,200))if(v&&!c.checks[id]&&Object.hasOwn(statusName,v.status)&&scrub(v.note,500).trim()&&c.legacyReview.length<400)c.legacyReview.push({id:'종전 항목',status:v.status,note:scrub(v.note,500)});
   if(!legacy&&raw.status==='검토 기록 완료'&&!blockers(c).length)c.status='검토 기록 완료';
  }
  }return c}
@@ -3661,6 +3727,58 @@ document.body.dataset.theme='d01';document.body.dataset.layout='topbar';document
 syncAppearance();syncMotionButton();render();
 updateLaw();
 
+/* 뒤로가기: 휴대폰 뒤로가기와 브라우저 ←로 앱 안의 이전 화면에 돌아간다.
+   - 메뉴 화면, 검토 건, 검토 단계를 옮기면 기록을 하나 쌓는다. 화면 안의 탭(계산기·편람·검토함 구분)은 쌓지 않고 마지막 탭만 기억한다.
+   - 업무 메뉴와 설치 창이 열려 있으면 그것부터 닫는다. 첫 화면에서 뒤로 가면 앱을 나간다.
+   - 단추로 바로 앞 화면에 돌아가면 새로 쌓지 않고 기록을 되돌려, 두 화면을 오가는 반복이 생기지 않는다. */
+const navPos=new Map(),navKey=()=>state.view+(['case','report'].includes(state.view)?'|'+state.active:'')+(state.view==='case'?'|'+state.step:'');
+const navNow=()=>history.state?.nav||null,navSnap=o=>({...o,key:navKey(),view:state.view,active:state.active,step:state.step,tools:state.tools,filter:state.caseFilter,group:state.group,q:state.filter,tab:state.guide.tab,fac:state.guide.facility});
+const navWrite=(o,push)=>{try{history[push?'pushState':'replaceState']({nav:navSnap(o)},'')}catch(e){}};
+let navRestoring=false,navWaiting=0,navReady=false,navId=0;
+const newId=()=>Date.now().toString(36)+'-'+(++navId);
+function navBack(n){navWaiting++;history.go(n)}
+function syncNav(){
+ if(navRestoring||navWaiting)return;
+ const cur=navNow(),key=navKey();
+ if(!navReady){navReady=true;navWrite({id:newId(),idx:cur?.idx||0,prev:cur?.prev||''},false);return}
+ if(!cur){navWrite({id:newId(),idx:0,prev:''},false);return}
+ // 업무 메뉴에서 화면을 고른 경우: 메뉴 자리를 새 화면으로 바꾼다.
+ if(cur.ov){if(cur.key===key)navBack(-1);else if(cur.prev===key)navBack(-2);else navWrite({id:newId(),idx:cur.idx+1,prev:cur.key},false);return}
+ if(cur.key===key)navWrite({id:cur.id,idx:cur.idx,prev:cur.prev},false);
+ else if(cur.prev===key)navBack(-1);
+ else navWrite({id:newId(),idx:cur.idx+1,prev:cur.key},true);
+}
+const overlayOpen=()=>$('#sidebar').classList.contains('open')||$('#installDialog').open;
+function closeOverlay(){$('#sidebar').classList.remove('open');if($('#installDialog').open)$('#installDialog').close();$('#menu').setAttribute('aria-expanded','false')}
+function syncOverlay(){
+ if(navRestoring||navWaiting||!navReady)return;
+ const cur=navNow(),open=overlayOpen();if(!cur)return;
+ $('#menu').setAttribute('aria-expanded',String($('#sidebar').classList.contains('open')));
+ if(open&&!cur.ov)navWrite({id:cur.id,idx:cur.idx,prev:cur.prev,ov:1},true);
+ else if(!open&&cur.ov)navBack(-1);
+}
+const navRender=render;
+render=function(){navRender();syncNav()};
+window.addEventListener('popstate',()=>{
+ const s=navNow();
+ // 단추로 되돌린 경우: 화면은 이미 맞으므로 기록만 맞춘다.
+ if(navWaiting){navWaiting--;if(!navWaiting){syncNav();syncOverlay()}return}
+ if(overlayOpen()){navRestoring=true;closeOverlay();navRestoring=false;if(s?.key===navKey())return}
+ if(!s)return;
+ // 지운 검토 건의 화면은 건너뛴다.
+ if(['case','report'].includes(s.view)&&s.active&&!state.cases.some(c=>c.id===s.active)){if(s.idx>0){history.back();return}s.view='cases'}
+ Object.assign(state,{view:s.view,step:s.step,tools:s.tools,caseFilter:s.filter,group:s.group,filter:s.q||''});if(s.active&&state.cases.some(c=>c.id===s.active))state.active=s.active;
+ state.guide.tab=s.tab;state.guide.facility=s.fac;
+ navRestoring=true;render();navRestoring=false;
+ navWrite({id:s.id,idx:s.idx,prev:s.prev},false);
+ window.scrollTo({top:navPos.get(s.id)||0,behavior:'instant'});
+});
+// 업무 검색어도 돌아왔을 때 그대로 둔다.
+document.addEventListener('change',e=>{if(e.target.id==='taskSearch')syncNav()});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('scroll',()=>{const s=navNow();if(s&&!navWaiting&&!s.ov&&!overlayOpen())navPos.set(s.id,window.scrollY)},{passive:true});
+{const o=new MutationObserver(syncOverlay);o.observe($('#sidebar'),{attributes:true,attributeFilter:['class']});o.observe($('#installDialog'),{attributes:true,attributeFilter:['open']})}
+
 /* 홈 화면 설치 · QR 공유 · PC용 파일. 웹으로 열었을 때만 설치 기능을 켠다. */
 const APP_URL='https://gurifire.github.io/hazmat/',WEB=location.protocol==='https:'||location.protocol==='http:';
 const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(UA);
@@ -3690,7 +3808,7 @@ function drawDialog(){
  const share=dialogMode==='share';
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
-  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="위험물어봐_V3.9.html" download="위험물어봐_V3.9.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
+  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="위험물어봐_V4.0.html" download="위험물어봐_V4.0.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 위쪽 <b>복원</b>으로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>'):'');
 }
 function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}

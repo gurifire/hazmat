@@ -162,6 +162,18 @@
       "pass": true
     },
     {
+      "name": "처분 업무 진행 순서: 종류별 순서와 시정명령",
+      "pass": true
+    },
+    {
+      "name": "처분 진행 순서: 화면은 번호 순서와 완료 단추만, 종전 메모 보존",
+      "pass": true
+    },
+    {
+      "name": "선택창: 줄이 어긋나는 optgroup 미사용",
+      "pass": true
+    },
+    {
       "name": "시설 단계: 검토 업무에 필요한 내용만",
       "pass": true
     },
@@ -634,7 +646,7 @@
       "pass": true
     }
   ],
-  "passed": 158,
-  "total": 158,
+  "passed": 161,
+  "total": 161,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

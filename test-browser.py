@@ -77,8 +77,8 @@ with sync_playwright() as p:
         g.click('main .step[data-step="0"]');g.fill('[data-field=facts]','발생 사실 요약');return n==5 and J("progress(active()).done")==5
     test('위반사실 입력해도 확인 5건 유지',chk)
     def none():
-        s=g.locator('.checkstatus').nth(6);n=s.locator('[data-state=none]');bg=lambda:n.evaluate("e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderColor");s.locator('[data-state=fix]').click();g.mouse.move(0,0);g.wait_for_timeout(300);a=bg();n.click();g.mouse.move(0,0);g.wait_for_timeout(300);return n.get_attribute('aria-pressed')=='true' and a!=bg()
-    g.click('main .step[data-step="2"]');test('미확인 단추: 누르면 선택 모양으로 바뀜',none);g.click('main .step[data-step="0"]')
+        s=g.locator('.checkstatus').first;n=s.locator('[data-state=none]');bg=lambda:n.evaluate("e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderColor");s.locator('[data-state=fix]').click();g.mouse.move(0,0);g.wait_for_timeout(300);a=bg();n.click();g.mouse.move(0,0);g.wait_for_timeout(300);return n.get_attribute('aria-pressed')=='true' and a!=bg()
+    J("window._e=state.active;newCase('closure')");g.click('main .step[data-step="2"]');test('미확인 단추: 누르면 선택 모양으로 바뀜',none);J("state.cases.pop();selectCase(_e)")
     test('기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지',lambda:(g.fill('[data-field=basis]','2027-03-01'),J("progress(active()).done==0&&progress(active()).unknown>0&&Object.values(active().checks).some(x=>x.note=='현장사진 3매')"))[-1])
     n=J("state.cases.length")
     g.wait_for_timeout(500);g.reload();g.wait_for_timeout(250)
@@ -96,7 +96,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.9' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.0' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -180,7 +180,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V3.9.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.0.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -257,7 +257,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.9.html') and Path(d.path()).read_text()==(root/'위험물어봐_V3.9.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.0.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.0.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -267,6 +267,42 @@ with sync_playwright() as p:
     test('PC 파일: 설치 배너·매니페스트 없음',lambda:g.locator('.installbar').count()==0 and g.locator('link[rel=manifest]').count()==0);c.close()
     c=b.new_context();g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());g.route('https://gurifire.github.io/**',lambda r:r.abort());g.goto(url);g.wait_for_timeout(300);g.evaluate("newCase('closure')")
     test('인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지',lambda:(g.set_input_files('#import',{'name':'법령자료.json','mimeType':'application/json','buffer':json.dumps(good).encode()}),g.wait_for_timeout(300),g.reload(),g.wait_for_timeout(300),g.evaluate("d=>val('prevent.3',d)==4000&&state.cases.length==1",D(30)))[-1]);c.close()
+    # 뒤로가기
+    c,g=page(360,780);J=g.evaluate;V=lambda:J("state.view+(state.view==='case'?state.step:'')")
+    def back(n=1):
+        for _ in range(n):J("history.back()");g.wait_for_timeout(150)
+        return V()
+    def go(sel):g.click(sel);g.wait_for_timeout(120)
+    def b1():
+        go('main [data-action=new-menu]');go('main [data-action=new-case][data-id=install]')
+        for i in (1,2,3):go(f'main .step[data-step="{i}"]')
+        go('main [data-action=report]');r=[V()]+[back() for _ in range(6)];return r==['report','case3','case2','case1','case0','tasks','home'] or print(r)
+    test('뒤로가기: 단계별로 되돌아가 홈까지',b1)
+    def b2():
+        go('#menu');a=J("$('#sidebar').classList.contains('open')");x=back();shut=not J("$('#sidebar').classList.contains('open')");go('#menu');go('#closeMenu');g.wait_for_timeout(150);n=J("history.state.nav.idx+'|'+!!history.state.nav.ov")
+        go('#menu');go('#nav [data-view=guide]');go('#menu');go('#nav [data-view=sources]');r=[back(),back()];return (a and shut and x=='home' and n=='0|false' and r==['guide','home']) or print(a,shut,x,n,r)
+    test('뒤로가기: 열린 업무 메뉴부터 닫고, 메뉴 이동은 한 번에 복귀',b2)
+    def b3():
+        J("openDialog('share')");g.wait_for_timeout(100);x=back();shut=not J("$('#installDialog').open");J("openDialog('share')");g.wait_for_timeout(100);go('#installDialog [data-install=close]');g.wait_for_timeout(150);return (shut and x=='home' and J("!history.state.nav.ov")) or print(shut,x)
+    test('뒤로가기: 열린 설치 창부터 닫음',b3)
+    def b4():
+        go('#menu');go('#nav [data-view=tools]');go('main [data-tab=ratio]');go('main [data-tab=temp]');go('#menu');go('#nav [data-view=sources]');x=back()+J("state.tools");y=back();return (x=='toolstemp' and y=='home') or print(x,y)
+    test('뒤로가기: 화면 안 탭은 쌓지 않고 마지막 탭으로 복귀',b4)
+    def b5():
+        J("newCase('install')");g.wait_for_timeout(100);go('main .step[data-step="3"]')
+        for _ in range(3):go('main [data-action=report]');go('.print-actions [data-action=step]');g.wait_for_timeout(150)
+        r=[V(),back(),J("history.state.nav.idx")];r2=back();return (r[:2]==['case3','case0'] and not r2.startswith('case')) or print(r,r2)
+    test('뒤로가기: 두 화면을 오가도 기록이 쌓이지 않음',b5)
+    def b6():
+        J("go('home')");g.wait_for_timeout(200);J("newCase('closure')");g.wait_for_timeout(100);go('main .step[data-step="2"]');J("openCases()");g.wait_for_timeout(100);J("(i=>{state.cases=state.cases.filter(x=>x.id!==i);state.active=null;mark();render()})(state.active)");g.wait_for_timeout(100);x=back();g.wait_for_timeout(400);return V()=='home' or print(x,V())
+    test('뒤로가기: 지운 검토 건은 건너뜀',b6)
+    def b7():
+        J("go('sources')");g.wait_for_timeout(400);J("scrollTo(0,600)");g.wait_for_timeout(200);y=J("scrollY");J("go('tools')");g.wait_for_timeout(150);z=J("scrollY");back();return (y>300 and z==0 and abs(J("scrollY")-y)<5) or print(y,z,J("scrollY"))
+    test('뒤로가기: 보던 위치로 복귀',b7)
+    def b8():
+        J("newCase('enforce')");g.wait_for_timeout(100);g.select_option('[data-field=disposition]','시정명령');g.select_option('[data-field=violation]','m1');g.fill('[data-field=due]','2026-12-30');go('main .step[data-step="2"]');t=g.inner_text('main');a='2027. 1. 6.까지 확인' in t and '업무 진행 순서' in t;g.locator('.checkconfirm').first.click();back();v=g.input_value('[data-field=violation]');J("history.forward()");g.wait_for_timeout(150);return (a and v=='m1' and J("progress(active()).done")==1 and g.locator('.flowstep.done').count()==1) or print(a,v)
+    test('시정명령: 이행 확인일 계산, 뒤로·앞으로 가도 입력 유지',b8)
+    c.close()
     # 화면
     for lab,w,h in (('폰360',360,780),('태블릿768',768,1024),('PC1440',1440,900)):
         c,g=page(w,h,device_scale_factor=1.5 if w<800 else 1);J=g.evaluate

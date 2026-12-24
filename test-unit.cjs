@@ -48,6 +48,17 @@ test('처분: 모든 위반·차수 화면과 체크리스트 생성, 종전 선
  equalExpr("[...new Set(VIOLATIONS.flatMap(v=>v.also).filter(k=>!violation(k)))]",[]);
  equalExpr("['제조소등 설치허가 취소','사용정지·기타 행정처분','과태료','형사벌·수사의뢰','미정'].map(d=>sanitizeCase({...makeCase('enforce'),disposition:d}).disposition)",['행정처분','행정처분','과태료','벌칙','']);
  equalExpr("(c=>[c.violation,c.degree])(sanitizeCase({...makeCase('enforce'),disposition:'과태료',violation:'f4',degree:'2'}))",['f4','2'])});
+test('처분 업무 진행 순서: 종류별 순서와 시정명령',()=>{const S=(d,v,g,x)=>JSON.parse(run("JSON.stringify(checklist("+PEN(d,v,g,x)+").map(v=>v.title))"));
+ assert.deepEqual(S('행정처분','a5','3'),['위반사실 확인','처분 기준과 차수 결정','같은 위반으로 함께 할 조치 진행','가중·감경 검토','청문 통지','청문 실시와 결과 반영','처분서 작성과 교부','이행 확인과 기록']);
+ assert.deepEqual(S('행정처분','a5','1'),['위반사실 확인','처분 기준과 차수 결정','같은 위반으로 함께 할 조치 진행','가중·감경 검토','과징금으로 대신할지 결정','사전통지','의견 검토','처분서 작성과 교부','이행 확인과 기록']);
+ assert.deepEqual(S('시정명령','m1',''),['위반사실 확인','명령 내용 결정','사전통지와 의견제출','명령서 작성과 교부','이행 여부 확인','이행하지 않은 경우','결과 기록']);
+ assert.deepEqual(S('과태료','f4','2'),['위반사실 확인','과태료 금액 결정','가중·감경 검토','사전통지','의견 검토와 자진납부 처리','과태료 부과','이의제기 또는 체납 처리','결과 기록']);
+ assert.deepEqual(S('벌칙','c36-2',''),['위반사실 확인','적용 조문과 대상자 확정','형사입건','같은 위반으로 함께 할 조치 진행','수사와 송치','결과 기록']);
+ const h=run("checklist("+PEN('시정명령','m1','',"due:'2026-12-30'")+").map(v=>v.hint).join('\\n')");assert.match(h,/1,500만원 이하 벌금\(법 제36조제5호\)/);assert.match(h,/사용정지 30일/);assert.match(h,/2027\. 1\. 6\.까지 확인/);
+ equalExpr("['2026-12-30','2026-12-18','2027-02-04'].map(orderCheckDate)",['2027-01-06','2026-12-24','2027-02-13'])});
+test('처분 진행 순서: 화면은 번호 순서와 완료 단추만, 종전 메모 보존',()=>{const h=run("checkBody("+PEN('과태료','f4','2')+")");assert.equal((h.match(/class="flownum"/g)||[]).length,8);assert.doesNotMatch(h,/보완 필요|추가 확인|해당 없음|미확인/);
+ equalExpr("sanitizeCase({...makeCase('enforce'),checks:{'task:zzz':{status:'ok',note:'옛 메모'}}}).legacyReview.map(x=>x.note)",['옛 메모'])});
+test('선택창: 줄이 어긋나는 optgroup 미사용',()=>{for(const f of fs.readdirSync(path.join(root,'src')))assert.doesNotMatch(fs.readFileSync(path.join(root,'src',f),'utf8'),/<optgroup/)});
 test('시설 단계: 검토 업무에 필요한 내용만',()=>{const W=(t,fa,q='100000')=>run("integratedWorkspace({...makeCase('"+t+"'),facility:'"+fa+"',samePlace:'yes',materials:[{mid:'34',d:'1000',q:'"+q+"',confirm:true}]},true)");
  const ch=W('change','10');for(const w of ['시설별 법정의무','위험물안전관리자 선임','정기점검','시설 운영·허가 구분','지하 매설 취급탱크','연계 업무'])assert.ok(!ch.includes(w),w);assert.match(ch,/탱크를 바꾸면 대상/);assert.match(ch,/이 조건의 설치·구조 기준/);
  assert.match(W('change','1','1000000'),/기술검토/);assert.doesNotMatch(W('change','1'),/기술원 기술검토/);assert.match(W('prevention','2','1000'),/비대상/);assert.match(W('inspection','10'),/시설별 법정의무/);

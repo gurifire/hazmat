@@ -25,7 +25,7 @@ lf=root/'hazmat-law.json';law=json.loads(lf.read_text()) if lf.exists() else Non
 if law and law.get('app')!=meta['version']:law['app']=meta['version'];lf.write_text(json.dumps(law,ensure_ascii=False,indent=1))
 # 점검 자료가 있을 때만 내장
 data=data.replace('/*__LAW_EMBED__*/null',json.dumps(law,ensure_ascii=False).replace('</','<\\/'))
-app=(src/'app.js').read_text().replace('/*__LAW_REMOTE__*/',meta['url']+'hazmat-law.json');motion=(design/'motion.js').read_text();studio=(design/'live.js').read_text()+'\n'+(design/'install.js').read_text().replace('{{QR}}',(design/'qr.svg').read_text().strip())
+app=(src/'app.js').read_text().replace('/*__LAW_REMOTE__*/',meta['url']+'hazmat-law.json');motion=(design/'motion.js').read_text();studio=(design/'live.js').read_text()+'\n'+(design/'nav.js').read_text()+'\n'+(design/'install.js').read_text().replace('{{QR}}',(design/'qr.svg').read_text().strip())
 TOK={'{{NAME}}':meta['name'],'{{SHORT}}':meta['short_name'],'{{TAGLINE}}':meta['tagline'],'{{VERSION}}':meta['version'],'{{URL}}':meta['url'],'{{FILE}}':FILE}
 def fill(s):
  for k,v in TOK.items():s=s.replace(k,v)
