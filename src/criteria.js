@@ -30,7 +30,8 @@ function facilityItems(c){
      criterion('변경 전후 소화설비·경보설비 적용 기준 변화 여부','R:별표 17')];
  }
  if(c.task==='tanktest'){
-   return [criterion('선택 시설의 탱크 구조·재료·용량 및 검사 적용 기준',baseRef),
+   // 옥외저장소·판매취급소·이송취급소 별표에는 탱크 기준이 없다.
+   return [...(['8','11','12'].includes(c.facility)?[]:[criterion('선택 시설의 탱크 구조·재료·용량 및 검사 적용 기준',baseRef)]),
      criterion('검사 종류에 해당하는 시험방법·면제·판정 기준','L:제8조;R:제12~18조')];
  }
  if(c.task==='usepart'){
@@ -207,11 +208,11 @@ function legalDutiesRaw(c,facId=c.facility){
   else if(p[0]==='yes'){period='yes';reason='예방규정 대상 제조소등에 해당';}
   else if(c.buried!=='no'){period='unknown';reason=(p[0]==='unknown'?'예방규정 대상 및 ':'')+'지하 매설 취급탱크 유무 확인 필요';}
  }else if(p[0]==='yes')reason='예방규정 대상 제조소등에 해당';
- out.push(resultDuty('periodic','정기점검 및 결과 제출',period,reason+(period==='yes'?' · 연 1회 이상 점검, 점검일부터 '+V('dl.6')+'일 이내 결과 제출(일반 기록 3년 보존)':''),'E:제16조;L:제18조제1·2항;R:제64·68조','periodic'));
+ out.push(resultDuty('periodic','정기점검 및 결과 제출',period,reason+(period==='yes'?' · 연 1회 이상 점검, 점검일부터 '+V('dl.6')+'일 이내 결과 제출(일반 기록 3년 보존)':''),'E:제15조·제16조;L:제18조제1·2항;R:제64·68·69조','periodic'));
  const reg=facId==='3'?volumeAt(l,V('regular')):'no';
  const regWhy=facId!=='3'?num(V('regular'))+'L 이상 액체위험물 옥외탱크저장소에 해당하지 않음':reg==='unknown'?l.source+' · '+num(V('regular'))+'L 이상 여부 확인':l.source+(l.value?' '+prettyNumber(fmt(l.value))+'L':'')+' · '+num(V('regular'))+'L '+(reg==='yes'?'이상':'미만');
  out.push(resultDuty('regular','정기검사',reg,regWhy+(reg==='yes'?' · 중간 4년, 정밀 최초 12년·최근 정밀검사 후 11년 이내(지정 시기·특례 확인)':''),'E:제17조;L:제18조제3항;R:제70조','periodic'));
- if(facId==='3')out.push(resultDuty('structure','특정·준특정 옥외탱크 구조안전점검',reg,regWhy+(reg==='yes'?' · 최초 12년, 최근 정밀검사 후 11년, 인정된 안전조치 13년 등 적용 시기 및 기록 보존 25년/30년 확인':''),'R:제65조','periodic'));
+ if(facId==='3')out.push(resultDuty('structure','특정·준특정 옥외탱크 구조안전점검',reg,regWhy+(reg==='yes'?' · 최초 12년, 최근 정밀검사 후 11년, 인정된 안전조치 13년 등 적용 시기 및 기록 보존 25년/30년 확인':''),'R:제65조·제68조','periodic'));
  const evaluation=p[0]==='no'||(dr.total!==null&&cmp(dr.total,integer(V('evaluation')))<0)?'no':p[0]==='yes'&&dr.total!==null?yesAt(dr.total,V('evaluation')):'unknown';
  out.push(resultDuty('evaluation','예방규정 이행실태 평가',evaluation,p[0]==='no'?'예방규정 대상이 아님':'예방규정 대상 중 '+num(V('evaluation'))+'배 이상인지 확인 · 평가 가능 대상','L:제17조제4항;E:제15조제2항','prevention'));
  if(['1','3','13'].includes(facId)){

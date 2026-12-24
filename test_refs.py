@@ -1,0 +1,58 @@
+"""화면에 나오는 모든 내용의 근거 조문이 맞는지 원문과 대조한다.
+1) 앱 안에서 여는 조문(src/lawtext.js)이 law_snapshots와 같은지  2) 근거로 단 조문이 실제로 있는지
+3) 설명의 숫자·서식 번호가 그 근거 조문에 있는지  4) 핵심 용어가 그 근거 조문에 있는지"""
+import json,re,subprocess
+from pathlib import Path
+root=Path(__file__).resolve().parent;S={p.name.split('-')[0]:json.loads(p.read_text()) for p in (root/'law_snapshots').glob('*.json')}
+bad=[];ok=0
+def need(c,m):
+    global ok
+    if c:ok+=1
+    else:bad.append(m)
+norm=lambda s:re.sub(r'[\s,·ㆍ]','',s)
+JS=r'''
+const fs=require('fs'),vm=require('vm');const el=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='querySelectorAll'?()=>[]:el,set:()=>true,apply:()=>el});
+const ctx=vm.createContext({document:el,window:el,localStorage:el,location:{protocol:'file:'},console,Intl,setTimeout:()=>0,clearTimeout(){}});
+const files=fs.readFileSync(process.argv[1]+'/make_refs.cjs','utf8').match(/for\(const f of (\[[^\]]+\])/)[1];
+for(const f of eval(files))vm.runInContext(fs.readFileSync(process.argv[1]+'/src/'+f+'.js','utf8'),ctx);
+console.log(vm.runInContext(`(()=>{const M=new Map(),put=(w,t,r,h)=>{if(!r)return;const k=t+'|'+r;let e=M.get(k);if(!e)M.set(k,e={w,t,r,p:r.split(';').filter(Boolean).flatMap(v=>{const [k,...q]=v.split(':');return LAW[k]?refParts(q.join(':')).map(p=>[k,lawPart(p)||p]):[['?',v]]}),h:[]});if(h&&!e.h.includes(h))e.h.push(h)};
+for(const basis of ['2026-12-24','2027-03-01'])for(const t of TASKS)for(const fa of ['',...FACILITIES.map(x=>x.id)])for(const [mid,d,q] of [['31','200','50'],['31','200','4000'],['31','200','40000'],['31','200','500000'],['34','1000','900000000'],['32','400','4000']])for(const buried of ['','yes']){
+ const c={...makeCase(t.id),basis,facility:fa,samePlace:'yes',buried,materials:[{mid,d,q,confirm:true}]};checklist(c).forEach(a=>put('체크 '+t.id,a.title,a.ref,a.hint));if(fa)legalDuties(c).forEach(x=>put('의무',x.name,x.ref,x.why));if(fa&&TASK_DUTY[t.id])taskDutyRows(c).forEach(x=>put('시설 '+t.id,x.name,x.ref,x.why));put('업무',t.name,legalRefs(c,t),'')}
+for(const v of VIOLATIONS)for(const g of ['','1','2','3','4']){const c={...makeCase('enforce'),basis:'2027-03-01',disposition:v.kind,violation:v.k,degree:g,facility:'10',manualRatio:'250',due:'2026-12-30'};checklist(c).forEach(a=>put('절차 '+v.kind,a.title,a.ref,a.hint))}
+DEADLINES.forEach((d,i)=>put('기한',d[0],d[2],filingText(i)));
+return JSON.stringify({pairs:[...M.values()],text:LAW_TEXT})})()`,ctx))'''
+D=json.loads(subprocess.check_output(['node','-e',JS,str(root)],text=True))
+for k,arts in D['text'].items():
+    for a,t in arts.items():
+        body=''.join(l for l in t.split('\n') if not l.startswith('(표)'));need(re.sub(r'\s','',body)==S[k][a]['x'],f'앱 안 조문 {k} {a}')
+        tb=''.join(l[3:] for l in t.split('\n') if l.startswith('(표)'))
+        if tb:need(re.sub(r'\s','',tb)==S[k][a+' 표']['x'],f'앱 안 표 {k} {a}')
+# 입력값으로 계산한 숫자(원문에 없는 것이 정상)
+CALC=re.compile(r'변경 후 [\d,.]+배|합산 [\d,.]+배|^[\d,.]+배:|현재 [\d,.]+배로|입력한 배수 [\d,.]+배|제4류 [\d,.]+배:|제4류 배수 [\d,.]+배|이 건은 [\d,.]+배라|입력 용량 기준 [\d,]+ L|용량 [\d,]+ ?L|[\d,]+원|→ \d+일|\(\d+일 → \d+일\)|24만 L 이상 지상탱크|허가수량 기준: [\d,.]+배|× \d+일|\d+일 → |→ [\d,.]+만원|\d{4}\. \d+\. \d+\.')
+KEY=['소방민원정보시스템','청문','의견제출','이의제기','자진 납부','가산금','송치','형사입건','행정심판','양벌','합의서','수리 사실','증거','과징금','재차','공휴일','대리자','가사용','구조안전점검','기술검토','중복','상호응원','교육','소화기','방화벽','안전관리책임자','일지']
+ALIAS={'이의제기':['이의제기'],'자진 납부':['자진'],'양벌':['그행위자를벌하는외','행위자를벌하는외'],'증거':['출입','검사'],'행정심판':['행정심판'],'재차':['재차'],'송치':['송치'],'기술검토':['기술검토','기술원의검토'],'중복':['중복'],'구조안전점검':['구조안전점검','특정·준특정','정기점검'],'합의서':['합의서']}
+for x in D['pairs']:
+    txt='';skip=False
+    for k,p in x['p']:
+        if k in('Q','J'):skip=True;continue   # 자동 점검 대상이 아닌 법률
+        v=S.get(k,{}).get(p);need(v is not None,f"없는 조문 {k}:{p} ← {x['t']}")
+        if v:txt+=norm((v.get('t') or '')+v['x']+S[k].get(p+' 표',{}).get('x',''))
+    if skip:continue
+    for h in x['h']:
+        for l in h.split('\n'):
+            # 다른 처분·벌칙을 옮겨 적은 줄은 그 위반의 근거 조문(test_guide.py)에서 대조한다
+            m=CALC.sub(' ',l)
+            for n,u in re.findall(r'(?<![\d.])(\d[\d,.]*)\s*(개소|개월|천만원|만원|만 L|배|mm|cm|kPa|km|m|L|일|년|단위|시간|㎡|%|℃|분|명)(?![A-Za-z])',m):
+                n=n.replace(',','').rstrip('.');f=float(n);alt=[n]
+                if f>=1000 and f%1000==0:alt+=[f'{int(f//1000)}천']
+                if f>=10000 and f%10000==0:alt+=[f'{int(f//10000)}만']
+                if f==1500:alt+=['1천500']
+                if u=='만 L':alt=[n+'만']
+                U={'m':'(?:m(?!m)|미터|M)','mm':'(?:mm|㎜|밀리미터)','cm':'(?:cm|㎝|센티미터)','km':'(?:km|㎞|킬로미터)','L':'(?:L|ℓ|ℓ|리터|l)','만 L':'(?:L|ℓ|리터|l)','kPa':'(?:kPa|㎪|킬로파스칼)','㎡':'(?:㎡|제곱미터)','%':'(?:%|퍼센트)','℃':'(?:℃|도)','분':'분','년':'년'}.get(u,re.escape(u.replace('천만원','')))
+                strict=len(n.replace('.',''))<=2 and u not in('만원','mm','명','배')
+                need(any(a in txt for a in alt) if not strict else any(re.search(r'(?<![\d.])'+re.escape(a)+r'(?:\([^)]*\))?'+U,txt) for a in alt),f"숫자 {n}{u} | {x['w']} | {x['t']} | {x['r']} | {l[:90]}")
+            for a in re.findall(r'별지 제\d+호(?:의\d+)?서식|별표 \d+(?:의\d+)?',m):
+                hit=norm(a) in txt or any(k in 'LER' and p==a for k,p in x['p']) or a.startswith('별지') and re.search(r'제\d+호(?:의\d+)?서식내지',txt);need(hit,f"{a} | {x['w']} | {x['t']} | {x['r']} | {l[:90]}")
+            for w in KEY:
+                if w in l:need(any(norm(a) in txt for a in ALIAS.get(w,[w])),f"용어 '{w}' | {x['w']} | {x['t']} | {x['r']} | {l[:110]}")
+seen=sorted(set(bad));print('\n'.join(seen));print(f'{ok} / {ok+len(bad)}');raise SystemExit(bool(bad))

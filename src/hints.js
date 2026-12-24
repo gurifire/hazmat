@@ -242,6 +242,32 @@ const FAC_EXTRA=[
 const hintOf=(h,X)=>typeof h==='function'?h(X):h;
 // 근거 조문이 개정·시행됐으면 답이 옛 기준일 수 있음을 알린다.
 function hintStale(ref,D){for(const s of String(ref||'').split(';')){const [k,...q]=s.split(':');if(LAW[k])for(const p of refParts(q.join(':')))if(changesOf(k,lawPart(p)).some(z=>z.ef<=D&&z.kind!=='wording'))return true}return false}
+const REF_FIX={
+install:[['추가서류와 기술검토서','R:제6조·제9조;E:제6조제2항제3호'],['설치허가 예외','L:제6조제3항'],['허가 권한','E:제21조']],
+change:[['변경허가 신청서','R:제7조·별표 25'],['기술원 기술검토','E:제6조제2항제3호;R:제7·9조'],['완공검사와 가사용','L:제9조;R:제19~21조']],
+tanktest:[['검사 신청서','R:제18조·별표 25']],
+complete:[['완공검사 신청서','R:제19조·별표 25'],['탱크안전성능검사 대상','L:제8조;R:제18조']],
+succession:[['지위승계 신고서','R:제22조·별표 25'],['승계일부터','L:제10조제3항;P:제5조']],
+closure:[['현장 확인','R:제23조;P:제6조']],
+pause:[['안전조치 이행','L:제11조의2제3·4항']],
+resume:[['사용중지·재개 이력','P:제9조']],
+temporary:[['임시저장·취급 승인 신청서',v=>v.ref+';R:별표 25'],['반복승인 제한 및',v=>v.ref+';L:제5조제2항']],
+manager:[['선임 대상·예외','L:제15조;E:제13조·별표 6'],['자격과 중복선임','E:제11~13조·별표 5·별표 6;R:제54·56조'],['안전관리자 부재','L:제15조제5항;R:제54조']],
+periodic:[['정기점검·정기검사 대상','E:제15~17조;L:제18조;R:제68~70조'],['정기점검 기록 보존','L:제18조;R:제68·69조']],
+inspection:[['예방규정 제출','L:제17조;E:제15조;R:제63조'],['연 1회 이상 정기점검','L:제18조;R:제64·68·69조'],['특정·준특정','R:제65조·제68조']],
+enforce:[['이행 확인 및 결과','P:제9조·제13조']]
+};
+// 다른 별표를 준용하는 기준은 수치가 실제로 적힌 별표를 함께 단다.
+const fixRef=(c,v,title,hint,id)=>{
+ if(v.gid==='task'){const a=REF_FIX[c.task]?.find(x=>title.startsWith(x[0]));return a?typeof a[1]==='function'?a[1](v):a[1]:v.ref}
+ if(v.gid!=='facility'||!hint)return v.ref;
+ const add=[];
+ if(/주거 10m/.test(hint)||id==='13'&&!title.includes('특례 유형')||/피뢰침/.test(hint)&&id!=='1')add.push('R:별표 4');
+ if(id==='4'&&/3\.2mm|옥외탱크저장소 기준/.test(hint)||id==='9'&&/옥외탱크 기준/.test(hint))add.push('R:별표 6');
+ if(id==='5'&&/통기관 지상/.test(hint))add.push('R:별표 7');
+ if(id==='8'&&/인화점 0℃/.test(hint))add.push('E:별표 2');
+ return [v.ref,...add.filter(x=>!v.ref.includes(x))].join(';');
+};
 function applyHints(c,list){
  const X=hintContext(c),find=(a,t)=>a?.find(r=>t.startsWith(r[0])||t.includes(r[0]))?.[1],out=[];
  for(const v of list){
@@ -252,7 +278,8 @@ function applyHints(c,list){
   h=h===undefined?'':hintOf(h,X);
   if(h===null)continue;
   const r=typeof h==='object'?{...v,title:h.t,hint:h.h}:{...v,hint:h||''};
-  if(r.hint&&hintStale(v.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
+  if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);
+  if(r.hint&&hintStale(r.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
   out.push(r);
  }
  return out;

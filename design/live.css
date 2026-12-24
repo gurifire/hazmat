@@ -204,8 +204,8 @@ body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;te
 @media print{.lawmark{min-height:0;border:1px solid #555;color:#111!important}}
 
 /* V2.0 — 설치·공유 */
-#installDialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
-#installDialog::backdrop{background:#000a}
+#installDialog,#lawDialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+#installDialog::backdrop,#lawDialog::backdrop{background:#000a}
 #installDialog h2{padding-right:80px;margin-bottom:12px}#installDialog h3{margin:24px 0 6px;padding-top:18px;border-top:1px solid var(--line)}
 .dialog-close{position:absolute;top:16px;right:16px}.wide-btn{width:100%;margin-top:14px;min-height:56px!important;font-size:16px!important}
 .steps-list{margin:10px 0 0;padding-left:24px;font-size:16px;line-height:1.75}.steps-list li{margin:8px 0}
@@ -213,7 +213,7 @@ body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;te
 .installbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}.appnews .btn{margin-left:8px}
 footer .btn{margin-top:10px}
 .top{padding-top:max(12px,env(safe-area-inset-top))!important}
-@media print{#installDialog{display:none}}
+@media print{#installDialog,#lawDialog{display:none}}
 
 /* V2.1 — 조건별 설치 대상 요약 */
 .needs{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
@@ -299,3 +299,11 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .flowbody li+li{margin-top:3px}
 .flowact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;margin-top:10px}
 .flowact textarea{min-height:44px;padding:9px 11px}
+/* 앱 안에서 여는 조문 */
+#lawDialog{width:min(680px,calc(100vw - 28px))}
+.lawtext-name{margin:0 84px 6px 0;color:var(--muted);font-size:14px}
+#lawDialog h2{margin:0 0 14px;padding:0 84px 12px 0;border-bottom:1px solid var(--line);font-size:20px;line-height:1.45}
+.lawtext p{margin:0 0 10px;font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.lawtext .ho{padding-left:16px}.lawtext .mok{padding-left:32px}
+.lawtext .hit{background:var(--soft);box-shadow:-6px 0 0 var(--soft),-9px 0 0 var(--blue),6px 0 0 var(--soft)}
+.ref-in{background:none;border:0;padding:0;font:inherit;font-size:13px;line-height:1.6;color:inherit;cursor:pointer;text-align:left}

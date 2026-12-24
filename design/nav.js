@@ -19,8 +19,8 @@ function syncNav(){
  else if(cur.prev===key)navBack(-1);
  else navWrite({id:newId(),idx:cur.idx+1,prev:cur.key},true);
 }
-const overlayOpen=()=>$('#sidebar').classList.contains('open')||$('#installDialog').open;
-function closeOverlay(){$('#sidebar').classList.remove('open');if($('#installDialog').open)$('#installDialog').close();$('#menu').setAttribute('aria-expanded','false')}
+const overlayOpen=()=>$('#sidebar').classList.contains('open')||$('#installDialog').open||$('#lawDialog').open;
+function closeOverlay(){$('#sidebar').classList.remove('open');for(const d of [$('#installDialog'),$('#lawDialog')])if(d.open)d.close();$('#menu').setAttribute('aria-expanded','false')}
 function syncOverlay(){
  if(navRestoring||navWaiting||!navReady)return;
  const cur=navNow(),open=overlayOpen();if(!cur)return;
@@ -48,4 +48,4 @@ window.addEventListener('popstate',()=>{
 document.addEventListener('change',e=>{if(e.target.id==='taskSearch')syncNav()});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('scroll',()=>{const s=navNow();if(s&&!navWaiting&&!s.ov&&!overlayOpen())navPos.set(s.id,window.scrollY)},{passive:true});
-{const o=new MutationObserver(syncOverlay);o.observe($('#sidebar'),{attributes:true,attributeFilter:['class']});o.observe($('#installDialog'),{attributes:true,attributeFilter:['open']})}
+{const o=new MutationObserver(syncOverlay);o.observe($('#sidebar'),{attributes:true,attributeFilter:['class']});for(const d of [$('#installDialog'),$('#lawDialog')])o.observe(d,{attributes:true,attributeFilter:['open']})}

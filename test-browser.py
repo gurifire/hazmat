@@ -96,7 +96,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.0' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.1' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -180,7 +180,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.0.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.1.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -257,7 +257,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.0.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.0.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.1.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.1.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -288,6 +288,12 @@ with sync_playwright() as p:
     def b4():
         go('#menu');go('#nav [data-view=tools]');go('main [data-tab=ratio]');go('main [data-tab=temp]');go('#menu');go('#nav [data-view=sources]');x=back()+J("state.tools");y=back();return (x=='toolstemp' and y=='home') or print(x,y)
     test('뒤로가기: 화면 안 탭은 쌓지 않고 마지막 탭으로 복귀',b4)
+    for ww,hh,nm in ((360,780,'휴대폰'),(1280,800,'PC')):
+        def law(ww=ww,hh=hh):
+            c4,q=page(ww,hh);q.evaluate("newCase('enforce');Object.assign(active(),{disposition:'시정명령',violation:'m1'});state.step=2;render()");q.click('main [data-law=P][data-part="제13조"]');q.wait_for_timeout(150);t=q.inner_text('#lawBody');top=q.evaluate("$('#lawDialog h2').getBoundingClientRect().top");a='제13조(소방검사 결과조치)' in t and '재차 시정명령' in t and 0<=top<hh and q.evaluate("$('#lawDialog').scrollWidth<=$('#lawDialog').clientWidth+1")
+            q.evaluate("history.back()");q.wait_for_timeout(200);b2=not q.evaluate("$('#lawDialog').open") and q.evaluate("state.view+state.step")=='case2'
+            q.evaluate("openLawText('O','제11조제4·5항')");q.wait_for_timeout(200);b3=q.locator('#lawBody .hit').count()==6 and q.locator('#lawBody .hit').first.is_visible();q.click('#lawDialog .dialog-close');q.wait_for_timeout(150);b3=b3 and not q.evaluate("$('#lawDialog').open");c4.close();return (a and b2 and b3) or print(a,b2,b3,top)
+        test('조문 바로 열기('+nm+'): 처리규정 제13조가 맨 위에, 뒤로가기로 닫힘',law)
     def b5():
         J("newCase('install')");g.wait_for_timeout(100);go('main .step[data-step="3"]')
         for _ in range(3):go('main [data-action=report]');go('.print-actions [data-action=step]');g.wait_for_timeout(150)

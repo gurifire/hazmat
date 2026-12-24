@@ -170,6 +170,10 @@
       "pass": true
     },
     {
+      "name": "처분 결과 기록의 근거는 처리규정 제9조",
+      "pass": true
+    },
+    {
       "name": "선택창: 줄이 어긋나는 optgroup 미사용",
       "pass": true
     },
@@ -646,7 +650,7 @@
       "pass": true
     }
   ],
-  "passed": 161,
-  "total": 161,
+  "passed": 162,
+  "total": 162,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
