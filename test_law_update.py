@@ -50,6 +50,7 @@ class Fake:
         if path=='lawSearch.do':
             k=next(k for k,n in U.NAMES.items() if n==p['query']);t,row,name,seq=U.FIELDS[U.KIND.get(k,'law')]
             return ET.fromstring('<R>'+''.join(f'<{row[3:]}><{name}>{U.NAMES[k]}</{name}><{seq}>{list(U.NAMES).index(k)*1000+i}</{seq}><시행일자>{e.replace("-","")}</시행일자><공포일자>20260101</공포일자></{row[3:]}>' for i,e in enumerate(sorted(s.v[k])))+'</R>')
+        if p.get('MST')=='1914049':return ET.fromstring('<L><조문><조><조내용>제1조(목적) 목적</조내용></조><조><조내용>제11조(임시저장) 종전</조내용></조></조문></L>')
         n=int(p.get('MST') or p.get('ID'));k=list(U.NAMES)[n//1000];a,b=s.v[k][sorted(s.v[k])[n%1000]]
         if U.KIND.get(k)=='ordin':return ET.fromstring('<L><조문>'+''.join(f'<조><조내용>제{x}조({t}) {escape(c)}</조내용></조>' for x,(t,c) in a.items())+'</조문></L>')
         if U.KIND.get(k)=='admrul':return ET.fromstring('<A>'+''.join(f'<조문내용>제{x}조({t}) {escape(c)}</조문내용>' for x,(t,c) in a.items())+'</A>')
@@ -100,6 +101,7 @@ try:U.main();code=0
 except SystemExit as e:code=e.code
 test('조회 실패 시 기존 자료 유지, 인증값 비노출',code and U.OUT.read_text()=='{"keep":1}' and 'SECRETKEY' not in str(code))
 U.Api=lambda oc:Fake({'E':{'2027-03-01':(edit('E','17',('50만','30만')),A1)}});os.environ['NOTICE']=str(tmp/'n.md');U.main();first=(tmp/'n.md').read_text();(tmp/'n.md').unlink();U.main()
+test('종전 조례 고정본 저장',json.loads((U.SNAP/'O-2024-03-20-1914049.json').read_text())['제11조']['x'].endswith('종전'))
 test('알림은 새 개정에 한 번만',('정기검사' in first) and not (tmp/'n.md').exists())
 class Files(Fake):
     n=0
