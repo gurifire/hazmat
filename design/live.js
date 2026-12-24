@@ -17,17 +17,27 @@ home=function(){
  main.innerHTML=lawAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section><div class="desk-notice">'+note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요. 검토 기록은 이 기기에만 자동 저장되니 중요한 건은 백업하세요.','warn')+'</div></div>';
 }
 const baseRender=render;
-let lastPage='',pageAnimation=null;
+let lastPage='',lastTab='',animations=[];
+// 메인 메뉴: 화면 전체가 아래에서 올라온다. 화면 안의 탭: 제목·탭은 그대로 두고 아래 내용만 제자리에서 바뀐다.
+function play(els,frames,options){
+ animations.forEach(a=>a.cancel());animations=[];
+ if(reduction.matches)return;
+ animations=els.filter(el=>el?.animate).map(el=>el.animate(frames,options));
+}
 function softEntry(el){
- if(reduction.matches||!el?.animate)return;
- pageAnimation?.cancel();
- pageAnimation=el.animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)',fill:'none'});
+ play([el],[{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)',fill:'none'});
+}
+function softSwap(){
+ const bar=main.querySelector?.(':scope>.tooltabs,:scope>.steps'),els=[];
+ if(bar)for(let el=bar.nextElementSibling;el;el=el.nextElementSibling)els.push(el);else els.push($('#taskResults'));
+ play(els,[{opacity:.3},{opacity:1}],{duration:150,easing:'ease-out',fill:'none'});
 }
 render=function(){
- const key=[state.view,state.step,state.tools,state.active,state.caseFilter].join('|');
+ const page=state.view+(state.view==='case'?'|'+state.active:''),tab=[state.step,state.tools,state.caseFilter,state.group,state.guide.tab].join('|');
  baseRender();main.dataset.page=state.view;
  $('#menu').setAttribute('aria-expanded',String(!!$('#sidebar').classList.contains?.('open')));
- if(lastPage!==key){lastPage=key;softEntry(main)}
+ if(lastPage!==page)softEntry(main);else if(lastTab!==tab)softSwap();
+ lastPage=page;lastTab=tab;
  refreshFrames();
 };
 const reduction=window.matchMedia('(prefers-reduced-motion: reduce)');

@@ -81,7 +81,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.0' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.1' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -111,7 +111,9 @@ with sync_playwright() as p:
     web=f'http://127.0.0.1:{hs.server_port}/index.html'
     today=dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date();D=lambda n:(today+dt.timedelta(n)).isoformat()
     ch=lambda law,part,ef,kind,keys=[]:{'law':law,'part':part,'title':'','ef':ef,'no':'1','kind':kind,'keys':keys}
-    law=lambda values=[],changes=[],at=None:(srv/'hazmat-law.json').write_text(json.dumps({'schema':1,'checkedAt':at or today.isoformat(),'versions':{'E':['2026-07-01',D(30)]},'values':values,'changes':changes},ensure_ascii=False))
+    import os,itertools;tick=itertools.count(1)  # 시험 서버는 변경 시각을 초 단위로만 비교하므로 매번 다른 시각을 준다
+    def stamp():os.utime(srv/'hazmat-law.json',(1.8e9+next(tick)*10,)*2)
+    law=lambda values=[],changes=[],at=None:((srv/'hazmat-law.json').write_text(json.dumps({'schema':1,'checkedAt':at or today.isoformat(),'versions':{'E':['2026-07-01',D(30)]},'values':values,'changes':changes},ensure_ascii=False)),stamp())
     law([{'key':'prevent.3','from':D(30),'v':4000},{'key':'mat.31','from':D(60),'v':300},{'key':'dl.2','from':D(-5),'v':20},{'key':'proc.closure','from':D(-5),'v':3}],
         [ch('E','제15조',D(30),'auto',['prevent.3']),ch('E','별표 1',D(60),'auto',['mat.31']),ch('E','제17조',D(40),'hold'),ch('L','제11조',D(-5),'auto',['dl.2']),ch('R','서식 29',D(-5),'auto',['proc.closure']),ch('R','별표 6',D(-3),'notice')])
     c=b.new_context(viewport={'width':1200,'height':900},timezone_id='Asia/Seoul');g=c.new_page();g.set_default_timeout(4000);g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());J=g.evaluate
@@ -148,7 +150,7 @@ with sync_playwright() as p:
     bad=[('범위 밖 값',{'schema':1,'checkedAt':D(1),'values':[{'key':'regular','from':D(-1),'v':1}],'changes':[]}),('모르는 항목',{'schema':1,'checkedAt':D(1),'values':[{'key':'x','from':D(-1),'v':5}],'changes':[]}),('형식 오류',{'a':1})]
     def reject():
         for _,x in bad:
-            (srv/'hazmat-law.json').write_text(json.dumps(x));J("lawFetched=0;updateLaw()");g.wait_for_timeout(300)
+            (srv/'hazmat-law.json').write_text(json.dumps(x));stamp();J("lawFetched=0;updateLaw()");g.wait_for_timeout(300)
             if J("val('regular')")!=400000:return False
         return True
     test('잘못된 법령 자료는 거부하고 기존 값 유지',reject)
@@ -220,7 +222,17 @@ with sync_playwright() as p:
             if not all(r):raise Exception(str(w)+str(r))
     test('모바일 홈: 제목·설명·그래픽·버튼 겹침 없음(320~720)',heroes)
     test('업무 메뉴: 모바일과 PC의 항목·순서 같음',menus)
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.0.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    for w in (384,1280):
+        c3,m=page(w,700)
+        m.evaluate("()=>{for(let i=0;i<6;i++)newCase('quantity');window.moved=s=>{const y=scrollY;document.querySelector(s).click();const a=animations.map(x=>x.effect);return [a.some(x=>x.target===main),a.length>0,a.some(x=>x.getKeyframes().some(k=>k.transform&&k.transform!=='none')),scrollY===y]}}")
+        def tabs(m=m):
+            ok=m.evaluate("()=>{go('home');return moved('#nav [data-view=cases]')}")[:3]==[True,True,True]
+            for v,s in (('cases','[data-filter=fix]'),('tools','[data-tab=tank]'),('tasks','[data-action=group]:nth-child(3)'),('guide','[data-tab=form]')):
+                m.evaluate("v=>go(v)",v);m.evaluate("scrollTo(0,40)");ok=ok and m.evaluate("s=>moved(s)",'main '+s)==[False,True,False,True]
+            m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
+        test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
+        c3.close()
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.1.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

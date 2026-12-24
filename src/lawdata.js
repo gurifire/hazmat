@@ -39,6 +39,17 @@ const seenChanges=()=>{const v=prefs().seen;return Array.isArray(v)?v:[]};
 const newChanges=()=>{const s=seenChanges();return LAW_DATA.changes.filter(x=>x.ef>=dayAdd(TODAY(),-MARK_DAYS)&&!s.includes(x.id+'|'+x.kind))};
 function markSeen(){setPref('seen',LAW_DATA.changes.map(x=>x.id+'|'+x.kind).slice(-1000))}
 function changeRow(x){const n=daysBetween(TODAY(),x.ef);return '<li><strong>'+esc(LAW[x.law].name+' '+x.part)+(x.title?' ('+esc(x.title)+')':'')+'</strong> <span class="lawday">'+kday(x.ef)+' '+(n>0?'시행 예정 · '+n+'일 남음':'시행')+'</span><br>'+badge(...KIND[x.kind])+' '+esc(changeSummary(x))+' '+directLink('원문',lawLink(x.law,x.part))+'</li>'}
+// 변경 일정: 앞으로 시행되거나 시행된 지 90일이 안 된 변경. 제목은 바뀌는 것(법령·조례)에 따라 정해진다.
+const SCHEDULE_DAYS=90,ORDINANCE_DAY='2027-02-17',isOrdinance=k=>k==='O'||k==='N';
+function lawSchedule(t=TODAY()){
+ const near=ef=>daysBetween(ef,t)<=SCHEDULE_DAYS,left=ef=>{const n=daysBetween(t,ef);return n>0?'시행 예정 · '+n+'일 남음':'시행 중'};
+ const card=(b,day,text,links)=>'<div class="card" style="box-shadow:none">'+b+'<h3 class="topgap">'+day+'</h3><p>'+text+'</p>'+links+'</div>',by=new Map();
+ for(const x of LAW_DATA.changes)if(near(x.ef)){const k=x.ef+'|'+x.law;by.set(k,[...(by.get(k)||[]),x])}
+ const groups=[...by.values()].sort((a,b)=>a[0].ef.localeCompare(b[0].ef)),cards=o=>groups.filter(g=>isOrdinance(g[0].law)===o).map(g=>{const x=g[0],parts=[...new Set(g.map(y=>y.part))];
+  return card(badge(left(x.ef),'warn'),kday(x.ef),esc(LAW[x.law].name+' '+parts.slice(0,3).join(', ')+(parts.length>3?' 외 '+(parts.length-3)+'건':'')),directLink('원문',LAW[x.law].url))}).join('');
+ const whole=near(ORDINANCE_DAY),law=cards(false),ord=(whole?card(badge('종전 시행본'),'2024. 3. 20.','종전 제11조를 기준으로 임시저장·취급 승인 검토',refs('O:제11조'))+card(badge('전부개정 '+left(ORDINANCE_DAY),'warn'),'2027. 2. 17.','제9009호(2026. 12. 16. 공포): 제10조 승인절차 및 부칙 적용관계',refs('N:제10조·부칙')):'')+cards(true);
+ const title=law&&!ord?'법령 변경 일정':ord&&!law?'조례 변경 일정':'법령·조례 변경 일정',grid=h=>'<div class="grid two">'+h+'</div>';
+ return '<div class="card" id="lawSchedule"><h2>'+title+'</h2>'+(law&&ord?'<h3>법령</h3>'+grid(law)+'<h3 class="topgap">조례</h3>'+grid(ord):law||ord?grid(law||ord):'<p>예정된 변경이 없습니다.</p>')+(law||ord?note('기존 시설, 처분·신청, 시행일 경계는 부칙을 개별 확인하세요. 기준일에 따른 체크리스트 분기는 법률상 경과조치 판단을 대체하지 않습니다.','warn'):'')+'</div>'}
 // 내려받은 파일을 쓰는 PC에 새 앱이 나왔음을 알린다(웹·설치 앱은 항상 최신).
 const verNum=v=>String(v).split('.').reduce((a,x)=>a*1000+Number(x),0);
 function appNews(){return !location.protocol.startsWith('http')&&LAW_DATA.app&&verNum(LAW_DATA.app)>verNum(APP_VERSION)?'<section class="notice warn appnews"><strong>새 버전 V'+esc(LAW_DATA.app)+'이 있습니다</strong> (지금 V'+APP_VERSION+'). 백업한 뒤 새 파일을 받아 쓰세요. <a class="btn small" target="_blank" rel="noopener noreferrer" href="'+LAW_REMOTE.replace('hazmat-law.json','')+'">새 파일 받으러 가기 ↗</a></section>':''}

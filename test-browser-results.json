@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 159,
-  "total": 159,
+  "passed": 161,
+  "total": 161,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -345,6 +345,14 @@
     },
     {
       "name": "업무 메뉴: 모바일과 PC의 항목·순서 같음",
+      "pass": true
+    },
+    {
+      "name": "모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 384px",
+      "pass": true
+    },
+    {
+      "name": "모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 1280px",
       "pass": true
     },
     {

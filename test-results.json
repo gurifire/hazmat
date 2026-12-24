@@ -562,6 +562,10 @@
       "pass": true
     },
     {
+      "name": "변경 일정 제목: 조례만·법령만·둘 다·없음",
+      "pass": true
+    },
+    {
       "name": "설치 요약: 배수 미입력·주유취급소·이동탱크·임시저장",
       "pass": true
     },
@@ -602,7 +606,7 @@
       "pass": true
     }
   ],
-  "passed": 150,
-  "total": 150,
+  "passed": 151,
+  "total": 151,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

@@ -169,6 +169,9 @@ test('설치 요약: 옥내·옥외저장소·옥외탱크 보유공지 표 전 
  for(const [n,w] of [[500,3],[1000,5],[2000,9],[3000,12],[4000,15]])assert.ok(need('3',[['31','200',String(200*n)]]).includes('보유공지: '+w+'m'),n);
  assert.match(need('3',[['31','200','800200']]),/지름\(긴 변\)과 높이/)});
 test('설치 요약: 제6류만이면 피뢰침·안전거리·방유제 제외',()=>{const t=need('3',[['53','300','900000']]);assert.doesNotMatch(t,/피뢰|안전거리|방유제/);assert.match(t,/소화난이도 Ⅲ/)});
+test('변경 일정 제목: 조례만·법령만·둘 다·없음',()=>{const T=(today,ch)=>run("(()=>{const D=LAW_DATA;try{LAW_DATA={...D,changes:"+JSON.stringify(ch)+"};return lawSchedule('"+today+"')}finally{LAW_DATA=D}})()"),t=h=>h.match(/<h2>(.*?)<\/h2>/)[1],E=(law,ef,part='제15조')=>({law,part,title:'',ef,no:'1',kind:'notice',keys:[]});
+ assert.equal(t(T('2026-12-24',[])),'조례 변경 일정');assert.equal(t(T('2026-12-24',[E('E','2027-03-01')])),'법령·조례 변경 일정');assert.equal(t(T('2027-09-01',[E('E','2027-10-01')])),'법령 변경 일정');assert.equal(t(T('2027-09-01',[E('N','2027-10-01')])),'조례 변경 일정');
+ assert.match(T('2027-09-01',[]),/예정된 변경이 없습니다/);assert.match(T('2026-12-24',[]),/전부개정 시행 예정 · 55일 남음/);assert.match(T('2027-03-01',[]),/전부개정 시행 중/);assert.match(T('2027-09-01',[1,2,3,4,5].map(n=>E('R','2027-10-01','별표 '+n))),/별표 3 외 2건/)});
 test('설치 요약: 배수 미입력·주유취급소·이동탱크·임시저장',()=>{
  assert.match(need('1',[]),/\?보유공지: 배수를 입력/);assert.match(need('10',[['31','200','50000']]),/유도등/);
  const m=need('7',[['31','200','20000']]);assert.match(m,/자동차용소화기 2개/);assert.match(m,/접지도선/);assert.doesNotMatch(m,/경보설비/);
