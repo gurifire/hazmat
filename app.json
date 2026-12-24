@@ -1,7 +1,7 @@
 {
  "name": "위험물어봐",
  "short_name": "위험물어봐",
- "tagline": "허가·신고 검토와 기한 계산",
- "version": "2.9",
+ "tagline": "기준 판단부터 서식·법령까지",
+ "version": "3.0",
  "url": "https://gurifire.github.io/hazmat/"
 }
