@@ -42,7 +42,12 @@ html=html.replace("script-src 'unsafe-inline'","script-src "+" ".join("'"+h+"'" 
 for f in root.glob('위험물*_V*.html'):f.unlink()  # 이전 버전 배포 파일은 남기지 않는다(git 기록에 있음)
 out=root/FILE;out.write_text(html)
 (root/'design/palette.json').write_text(json.dumps(palettes,ensure_ascii=False,indent=2))
-(root/'index.html').write_text(html)  # GitHub Pages 첫 화면
+# GitHub Pages 첫 화면: PC용 파일과 같고, 앱 관제 오비트 이용자 카운터만 더 들어간다. 허용 주소는 아래 두 곳뿐이다.
+TRACK='https://gurifire.github.io/orbit/track.js';TRACK_DB='https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app'
+page=html
+for a,b in [("; style-src 'unsafe-inline'",' '+TRACK+"; style-src 'unsafe-inline'"),("connect-src 'self' https://gurifire.github.io;","connect-src 'self' https://gurifire.github.io "+TRACK_DB+"/_orbit.json;"),('\n</body>','\n<!-- 앱 관제 오비트 이용자 카운터 (개인정보 없음, 실패해도 앱 동작 영향 없음) -->\n<script async src="'+TRACK+'"></script>\n</body>')]:
+ assert page.count(a)==1,a;page=page.replace(a,b)
+(root/'index.html').write_text(page)
 print(out, out.stat().st_size)
 (root/'sw.js').write_text(fill((src/'sw.template.js').read_text()))
 (root/'app.webmanifest').write_text(json.dumps({'id':'./','name':meta['name'],'short_name':meta['short_name'],'description':meta['tagline'],'lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#101113','theme_color':'#101113','icons':[{'src':f'icons/icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in (192,512) for p in ('any','maskable')]},ensure_ascii=False,indent=1))

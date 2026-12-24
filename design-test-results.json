@@ -1,6 +1,6 @@
 {
-  "passed": 25,
-  "total": 25,
+  "passed": 26,
+  "total": 26,
   "results": [
     {
       "name": "스크립트 4개 해시 CSP 허용",
@@ -8,6 +8,10 @@
     },
     {
       "name": "외부 네트워크·코드 없음",
+      "pass": true
+    },
+    {
+      "name": "웹 첫 화면: PC 파일과 카운터만 다름",
       "pass": true
     },
     {
