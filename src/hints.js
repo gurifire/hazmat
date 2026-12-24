@@ -262,7 +262,7 @@ const fixRef=(c,v,title,hint,id)=>{
  if(v.gid==='task'){const a=REF_FIX[c.task]?.find(x=>title.startsWith(x[0]));return a?typeof a[1]==='function'?a[1](v):a[1]:v.ref}
  if(v.gid!=='facility'||!hint)return v.ref;
  const add=[];
- if(/주거 10m/.test(hint)||id==='13'&&!title.includes('특례 유형')||/피뢰침/.test(hint)&&id!=='1')add.push('R:별표 4');
+ if(/주거 10m/.test(hint)||id==='13'&&v.ref.includes('별표 16')&&!title.includes('특례 유형')||/피뢰침/.test(hint)&&id!=='1')add.push('R:별표 4');
  if(id==='4'&&/3\.2mm|옥외탱크저장소 기준/.test(hint)||id==='9'&&/옥외탱크 기준/.test(hint))add.push('R:별표 6');
  if(id==='5'&&/통기관 지상/.test(hint))add.push('R:별표 7');
  if(id==='8'&&/인화점 0℃/.test(hint))add.push('E:별표 2');

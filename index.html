@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PP6Ih6GBeCwYjQy8s1Uk3Ls8ZKBzIyNLzgiGY2UQbTw=' 'sha256-G2s1G9SaW9GPGwxWgi4ZXssVYi2SmxNMOy1SjCIBpCQ=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-3uTrT4vBzIhA+uH3fJn4BfLfC6MGXlGV6I+8XUoOnZU=' https://gurifire.github.io/orbit/track.js; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oRGeGJFG080D2V6wJuH4pZyq6FwA7f/FGApd61RjKg0=' 'sha256-G2s1G9SaW9GPGwxWgi4ZXssVYi2SmxNMOy1SjCIBpCQ=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-3uTrT4vBzIhA+uH3fJn4BfLfC6MGXlGV6I+8XUoOnZU=' https://gurifire.github.io/orbit/track.js; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHJlY3Qgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIiByeD0iMTciIGZpbGw9IiNlOGM3ODkiLz48cGF0aCBkPSJNMTYgMjF2MzBjMCA1IDkgOSAyMCA5czIwLTQgMjAtOVYyMXoiIGZpbGw9IiMyMjFlMTYiLz48ZWxsaXBzZSBjeD0iMzYiIGN5PSIyMSIgcng9IjIwIiByeT0iOCIgZmlsbD0iI2U4Yzc4OSIgc3Ryb2tlPSIjMjIxZTE2IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjYgNDNsNyA3IDEzLTEzIiBzdHJva2U9IiNlOGM3ODkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -2401,7 +2401,7 @@ const fixRef=(c,v,title,hint,id)=>{
  if(v.gid==='task'){const a=REF_FIX[c.task]?.find(x=>title.startsWith(x[0]));return a?typeof a[1]==='function'?a[1](v):a[1]:v.ref}
  if(v.gid!=='facility'||!hint)return v.ref;
  const add=[];
- if(/주거 10m/.test(hint)||id==='13'&&!title.includes('특례 유형')||/피뢰침/.test(hint)&&id!=='1')add.push('R:별표 4');
+ if(/주거 10m/.test(hint)||id==='13'&&v.ref.includes('별표 16')&&!title.includes('특례 유형')||/피뢰침/.test(hint)&&id!=='1')add.push('R:별표 4');
  if(id==='4'&&/3\.2mm|옥외탱크저장소 기준/.test(hint)||id==='9'&&/옥외탱크 기준/.test(hint))add.push('R:별표 6');
  if(id==='5'&&/통기관 지상/.test(hint))add.push('R:별표 7');
  if(id==='8'&&/인화점 0℃/.test(hint))add.push('E:별표 2');

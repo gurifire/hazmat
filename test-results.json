@@ -174,6 +174,10 @@
       "pass": true
     },
     {
+      "name": "준용 별표는 수치가 필요한 항목에만 추가",
+      "pass": true
+    },
+    {
       "name": "선택창: 줄이 어긋나는 optgroup 미사용",
       "pass": true
     },
@@ -650,7 +654,7 @@
       "pass": true
     }
   ],
-  "passed": 162,
-  "total": 162,
+  "passed": 163,
+  "total": 163,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
