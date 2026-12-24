@@ -1,0 +1,33 @@
+name: tmp ordin
+on:
+  push:
+    branches: [tmp-ordin]
+permissions:
+  contents: read
+jobs:
+  get:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          LAW_API_OC: ${{ secrets.LAW_API_OC }}
+        run: |
+          mkdir -p got
+          python3 - <<'P'
+          import os,re,html,urllib.request,time,law_update as U
+          import xml.etree.ElementTree as ET
+          root=U.Api(os.environ['LAW_API_OC']).get('lawService.do',target='ordin',MST='1914049')
+          t=''.join(html.unescape(x.text or '') for x in root.iter())
+          open('got/raw.txt','w').write(t.replace(os.environ['LAW_API_OC'],'***'))
+          i=t.find('공지를 확보');print(t[max(0,i-100):i+700].replace(os.environ['LAW_API_OC'],'***'))
+          for n,u in enumerate(dict.fromkeys(re.findall(r'<img[^>]*?src=["\']?([^"\' >]+)',t))):
+              u=html.unescape(u);u=u if u.startswith('http') else 'https://www.law.go.kr'+u
+              if re.match(r'https?://www\.law\.go\.kr/',u):
+                  for _ in range(4):
+                      try:
+                          b=urllib.request.urlopen(urllib.request.Request(u.replace('http://','https://'),headers={'User-Agent':'Mozilla/5.0'}),timeout=60).read();open(f'got/img{n}.bin','wb').write(b);print(n,len(b),b[:4]);break
+                      except Exception as e:print(type(e).__name__);time.sleep(5)
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: got, path: got, retention-days: 1}
