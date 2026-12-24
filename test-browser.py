@@ -50,11 +50,16 @@ with sync_playwright() as p:
     test('연계 업무로 품목 복사',lambda:(g.locator('main .route-link').first.click(),J("state.view=='case'&&active().materials.length==2"))[-1])
     def tools():
         g.click('#nav [data-view=tools]')
-        for t in ('processing','tank','compare','deadline'):
+        for t in ('ratio','temp','processing','deadline'):
             A('tool-tab',f'[data-tab={t}]')
             if J("state.tools")!=t:return False
         g.select_option('[data-tool=deadline]','2');g.fill('[data-tool=date]','2026-12-11');g.locator('[data-tool=date]').dispatch_event('change');return '2026-12-28' in g.inner_text('main')
     test('기한 탭 4개, 폐지일 12.11.→12.28. (성탄절·주말 순연)',tools)
+    def quick():
+        J("state.standalone=blankCalc();state.tools='ratio';go('tools')");A('add-material');g.select_option('[data-field=samePlace]','yes');g.locator('[data-mat=mid]').first.select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').first.fill('5000');ok='5 배' in g.inner_text('#ratioResult')
+        A('tool-tab','[data-tab=temp]');g.fill('[data-tool=start]','2026-12-24');g.locator('[data-tool=start]').dispatch_event('change');g.fill('[data-tool=period]','90');g.locator('[data-tool=period]').dispatch_event('change')
+        return ok and '2027-03-23' in g.inner_text('main')
+    test('계산기: 배수 5배, 임시저장 90일 종료일',quick);J("state.tools='deadline';go('tools')")
     test('민원 처리기한: 12.23. 16:00 접수 3일 → 12.29. 16:00',lambda:J("(r=>r.date+' '+r.time)(processingCalc('2026-12-23T16:00',3))")=='2026-12-29 16:00')
     test('2028년 기한은 계산하고 추정값 안내',lambda:(g.fill('[data-tool=date]','2027-12-20'),g.locator('[data-tool=date]').dispatch_event('change'),'2028-01-03' in g.inner_text('main') and '추정값' in g.inner_text('main'))[-1])
     # 확인 상태와 메모
@@ -67,7 +72,7 @@ with sync_playwright() as p:
     test('기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지',lambda:(g.fill('[data-field=basis]','2027-03-01'),J("progress(active()).done==0&&progress(active()).unknown>0&&Object.values(active().checks).some(x=>x.note=='현장사진 3매')"))[-1])
     n=J("state.cases.length")
     g.wait_for_timeout(500);g.reload();g.wait_for_timeout(250)
-    test('새로고침 후 전체 기록·메모·계산값 복원',lambda:J("state.cases.length")==n and J("Object.values(state.cases.at(-1).checks).some(x=>x.note=='현장사진 3매')&&state.standalone.materials.length==2"))
+    test('새로고침 후 전체 기록·메모·계산값 복원',lambda:J("state.cases.length")==n and J("Object.values(state.cases.at(-1).checks).some(x=>x.note=='현장사진 3매')&&state.standalone.materials.length==1&&state.standalone.materials[0].q=='5000'"))
     g.evaluate("newCase('closure')");g.reload();test('저장 직후 바로 새로고침해도 유실 없음',lambda:J("state.cases.length")==n+1)
     def tab():
         _,h=page(1200,800,c);h.evaluate("newCase('pause')");h.wait_for_timeout(500);v=J("state.cases.length");h.close();return v==n+2
@@ -81,7 +86,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.1' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V3.2' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -92,7 +97,7 @@ with sync_playwright() as p:
     test('사용자 입력 코드 실행 차단(XSS)',lambda:(J("active()||selectCase(state.cases[0].id);active().label='<img src=x onerror=window.X=1>';go('cases')"),g.wait_for_timeout(150),J("window.X===undefined&&!main.querySelector('img')"))[-1])
     # 법령 링크
     refs=J("""()=>{const s=new Set(),add=r=>String(r||'').split(';').filter(Boolean).forEach(v=>{const[k,...x]=v.split(':');if(!LAW[k]){s.add('BAD '+v);return}refParts(x.join(':')).forEach(p=>s.add(k+'|'+p+'|'+lawLink(k,p)))});
-      for(const t of TASKS){add(t.ref);for(const basis of ['2026-12-23','2027-03-01'])for(const fa of [{id:''},...FACILITIES])for(const q of ['10','500000']){const c={...makeCase(t.id),basis,facility:fa.id,samePlace:'yes',materials:[{mid:'31',d:'200',q}],smallType:'옥외'};checklist(c).forEach(a=>add(a.ref));legalDuties(c).forEach(d=>add(d.ref));add(legalRefs(c,t))}}
+      for(const t of TASKS){add(t.ref);for(const basis of ['2026-12-23','2027-03-01'])for(const fa of [{id:''},...FACILITIES])for(const q of ['10','500000']){const c={...makeCase(t.id),basis,facility:fa.id,samePlace:'yes',materials:[{mid:'31',d:'200',q}]};checklist(c).forEach(a=>add(a.ref));legalDuties(c).forEach(d=>add(d.ref));add(legalRefs(c,t))}}
       DEADLINES.forEach(d=>add(d[2]));PROCESS.filter(p=>p.url).forEach(p=>s.add('R|'+p.source+'|'+p.url));return [...s]}""")
     ok=re.compile(r'^https://www\.law\.go\.kr/(법령/[가-힣]+(/(제\d+조(의\d+)?|부칙))?|법령별표서식/\([가-힣]+,(별표|서식)\d+(의\d+)?\)|자치법규/경기도위험물안전관리조례|행정규칙/위험물예방행정처리규정)$')
     bad=[r for r in refs if not r.startswith('O|') and not ok.match(unquote(r.split('|')[-1]))]
@@ -227,12 +232,12 @@ with sync_playwright() as p:
         m.evaluate("()=>{for(let i=0;i<6;i++)newCase('quantity');window.moved=s=>{const y=scrollY;document.querySelector(s).click();const a=animations.map(x=>x.effect);return [a.some(x=>x.target===main),a.length>0,a.some(x=>x.getKeyframes().some(k=>k.transform&&k.transform!=='none')),scrollY===y]}}")
         def tabs(m=m):
             ok=m.evaluate("()=>{go('home');return moved('#nav [data-view=cases]')}")[:3]==[True,True,True]
-            for v,s in (('cases','[data-filter=fix]'),('tools','[data-tab=tank]'),('tasks','[data-action=group]:nth-child(3)'),('guide','[data-tab=form]')):
+            for v,s in (('cases','[data-filter=fix]'),('tools','[data-tab=processing]'),('tasks','[data-action=group]:nth-child(3)'),('guide','[data-tab=form]')):
                 m.evaluate("v=>go(v)",v);m.evaluate("scrollTo(0,40)");ok=ok and m.evaluate("s=>moved(s)",'main '+s)==[False,True,False,True]
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.1.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V3.2.html') and Path(d.path()).read_text()==(root/'index.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

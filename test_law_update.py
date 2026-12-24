@@ -89,7 +89,7 @@ if all(real.values()):
 wrong=json.loads(json.dumps(BASE));wrong['values']['regular']['v']=400000
 shutil.rmtree(U.SNAP,ignore_errors=True);d,n=U.analyse(Fake({'E':{'2027-03-01':(edit('E','17',('50만','30만')),A1)}}),wrong,REFS,'2026-12-24');test('앱 값이 원문과 다르면 자동 반영하지 않고 알림',one(d,'제17조')=='hold' and any('정기검사' in x for x in n))
 d,n=run({'E':{'2027-03-01':(ART['E'],A1)}},drop=['E']);test('비교할 기준본이 없으면 판정 조문 보류',one(d,'제15조')=='hold' and n)
-d,_=run({'N':{'2028-01-01':({'1':('목적','목적'),'2':('정의','정의 변경'),'10':('승인','승인')},{})}});test('조례 조문 변경 알림',one(d,'제2조')=='notice' and one(d,'제10조')=='notice')
+d,_=run({'N':{'2028-01-01':({'1':('목적','목적'),'12':('특례','특례 변경'),'10':('승인','승인 변경')},{})}});test('조례 조문 변경 알림',one(d,'제12조')=='notice' and one(d,'제10조')=='notice')
 class Bad(Fake):
     def get(s,path,**p):
         if path=='lawService.do':raise U.Fail('x')

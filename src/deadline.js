@@ -34,9 +34,7 @@ const PROCESS=[
  proc('resume','resume','사용 재개 신고',3,'별지 제29호의2서식'),
  proc('manager','manager','안전관리자 선임 신고',0,'별지 제32호서식'),
  proc('prevention','prevention','예방규정 제정·변경 제출',5,'별지 제39호서식'),
- {task:'temporary',id:'temporary',label:'임시저장·취급 승인',days:null,source:'경기도 조례 제11조(종전) / 제10조(개정) 및 관서 민원편람',detail:'관서 적용 처리기간을 확인하여 직접 입력'},
- {task:'tempchange',id:'tempchange',label:'임시승인 변경·재신청',days:null,source:'관서 민원편람 / 승인 유형 확인'},
- {task:'small',id:'small',label:'지정수량 미만·소량위험물',days:null,source:'조례·관서 민원사무 적용여부 확인'},
+ {task:'temporary',id:'temporary',label:'임시저장·취급 승인',days:5,source:'관서 적용 처리기간 · 경기도 조례 제11조(종전) / 제10조(개정)'},
  {task:'periodic',id:'periodic',label:'정기점검 결과 제출 (관서 처리기간 확인)',days:null,source:'개별 검사 유형 및 관서 민원편람 확인'},
  proc('periodic','periodicChange','정기검사 시기 변경승인',5,'별지 제45호서식'),
  {id:'manual',label:'기타 민원 (근거 확인 후 직접 입력)',days:null,source:'담당자가 확인한 공식 민원편람·서식'}

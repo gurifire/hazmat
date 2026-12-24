@@ -121,10 +121,10 @@ function formSearch(raw){
 }
 function formGuideView(raw){
  const s=String(raw||'').trim(),{fac,groups}=formSearch(s),n=new Set(groups.flatMap(g=>g[2].map(x=>x[0]+x[1]))).size;
- const local=!s||fac.some(i=>TEMP_TYPES.includes(i))||'임시저장 임시승인 소량위험물 지정수량 미만 조례 별지 승인신청서'.includes(s);
+ const local=!s||fac.some(i=>TEMP_TYPES.includes(i))||'임시저장 임시승인 조례 별지 승인신청서'.includes(s);
  return ((s&&n?'<p class="form-count" role="status">'+esc(fac.length?(fac.length>3?'"'+s+'" 시설 '+fac.length+'종':fac.map(i=>f(i).name).join(', '))+'에 쓰는 별표·서식 '+n+'개':'"'+s+'" 검색 결과 '+n+'개')+'</p>':'')+
  groups.map(([g,t,a])=>'<section class="guide-row"><h3>'+esc(g)+'</h3>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(formLink).join('')+'</ul></section>').join('')+
- (local?'<section class="guide-row"><h3>임시저장·취급, 소량위험물(경기도 조례)</h3><p class="muted">별지 서식은 조례 전문에서 엽니다. 2027. 2. 17.부터 전부개정 조례를 적용합니다.</p><div class="refs">'+refs('O:제11조;N:제10조;O:제3조;N:제3조')+'</div></section>':''))||'<div class="empty">찾는 별표·서식이 없습니다.</div>';
+ (local?'<section class="guide-row"><h3>임시저장·취급(경기도 조례)</h3><p class="muted">별지 서식은 조례 전문에서 엽니다. 2027. 2. 17.부터 전부개정 조례를 적용합니다.</p><div class="refs">'+refs('O:제11조;N:제10조')+'</div></section>':''))||'<div class="empty">찾는 별표·서식이 없습니다.</div>';
 }
 function guideView(){
  const s=state.guide,tab=s.tab,fac=s.facility;
