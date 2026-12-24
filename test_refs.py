@@ -22,9 +22,11 @@ for(const v of VIOLATIONS)for(const g of ['','1','2','3','4']){const c={...makeC
 DEADLINES.forEach((d,i)=>put('기한',d[0],d[2],filingText(i)));
 return JSON.stringify({pairs:[...M.values()],text:LAW_TEXT})})()`,ctx))'''
 D=json.loads(subprocess.check_output(['node','-e',JS,str(root)],text=True))
+for k in ('Q','QE','J'):S[k]={a:{'x':re.sub(r'\s','',t)} for a,t in D['text'][k].items()}   # 자동 점검 대상이 아니어서 앱에 넣은 원문으로 대조
+flat=lambda s:re.sub(r'[\s"\'“”‘’]','',s).replace('ㆍ','·')
 for k,arts in D['text'].items():
     for a,t in arts.items():
-        body=''.join(l for l in t.split('\n') if not l.startswith('(표)'));need(re.sub(r'\s','',body)==S[k][a]['x'],f'앱 안 조문 {k} {a}')
+        body=''.join(l for l in t.split('\n') if not l.startswith('(표)'));need(flat(body)==flat(S[k][a]['x']),f'앱 안 조문 {k} {a}')
         tb=''.join(l[3:] for l in t.split('\n') if l.startswith('(표)'))
         if tb:need(re.sub(r'\s','',tb)==S[k][a+' 표']['x'],f'앱 안 표 {k} {a}')
 # 입력값으로 계산한 숫자(원문에 없는 것이 정상)
@@ -32,12 +34,10 @@ CALC=re.compile(r'변경 후 [\d,.]+배|합산 [\d,.]+배|^[\d,.]+배:|현재 [\
 KEY=['소방민원정보시스템','청문','의견제출','이의제기','자진 납부','가산금','송치','형사입건','행정심판','양벌','합의서','수리 사실','증거','과징금','재차','공휴일','대리자','가사용','구조안전점검','기술검토','중복','상호응원','교육','소화기','방화벽','안전관리책임자','일지']
 ALIAS={'이의제기':['이의제기'],'자진 납부':['자진'],'양벌':['그행위자를벌하는외','행위자를벌하는외'],'증거':['출입','검사'],'행정심판':['행정심판'],'재차':['재차'],'송치':['송치'],'기술검토':['기술검토','기술원의검토'],'중복':['중복'],'구조안전점검':['구조안전점검','특정·준특정','정기점검'],'합의서':['합의서']}
 for x in D['pairs']:
-    txt='';skip=False
+    txt=''
     for k,p in x['p']:
-        if k in('Q','J'):skip=True;continue   # 자동 점검 대상이 아닌 법률
         v=S.get(k,{}).get(p);need(v is not None,f"없는 조문 {k}:{p} ← {x['t']}")
         if v:txt+=norm((v.get('t') or '')+v['x']+S[k].get(p+' 표',{}).get('x',''))
-    if skip:continue
     for h in x['h']:
         for l in h.split('\n'):
             # 다른 처분·벌칙을 옮겨 적은 줄은 그 위반의 근거 조문(test_guide.py)에서 대조한다

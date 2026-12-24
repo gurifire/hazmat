@@ -56,16 +56,24 @@ function lawLink(key,part){
 }
 function directLink(label,url){return '<a class="ref" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'"><span class="ref-label">'+esc(label)+'</span><span class="ref-arrow" aria-hidden="true">↗</span></a>'}
 const LAW_SHORT={L:'법',E:'영',R:'규칙',O:'종전 조례',N:'개정 조례',P:'처리규정',M:'민원처리법',ME:'민원처리법 시행령',B:'행정기본법',C:'민법'};
-// 조문 주소가 없는 처리규정·조례는 눌렀을 때 앱 안에서 그 조문을 바로 연다.
+// 조문은 눌렀을 때 앱 안에서 해당 항·호를 바로 연다. 별표·서식만 국가법령정보센터로 보낸다.
 const textPart=(key,part)=>LAW_TEXT[key]?.[lawPart(part)]?lawPart(part):'';
 function refLink(key,part){const label=(LAW_SHORT[key]||LAW[key].name)+' '+part;return textPart(key,part)?'<button type="button" class="ref ref-in" data-action="law-text" data-law="'+key+'" data-part="'+esc(part)+'"><span class="ref-label">'+esc(label)+'</span></button>':directLink(label,lawLink(key,part))}
 function refs(ref){const seen=new Set();return String(ref||'').split(';').filter(Boolean).map(v=>{const [key,...rest]=v.split(':');if(!LAW[key])return esc(v);return refParts(rest.join(':')).filter(part=>!seen.has(key+part)&&seen.add(key+part)).map(part=>refLink(key,part)+lawMark(key,part)).join('')}).join('')}
+// 근거에 적힌 항·호. 예: '제12조제3호의2' → 호 '3의2', '제16조제1·2항' → 항 1, 2
+function lawSpot(part){const list=(x,u)=>(x||'').split('·').filter(Boolean).flatMap(v=>{const [a,b]=v.split('~').map(Number);return Array.from({length:(b||a)-a+1},(_,i)=>String(a+i))}),h=part.match(/제([\d·~]+)항/),o=part.match(/제([\d·~]+)호(의\d+)?/);return {hang:list(h?.[1]),ho:o?.[2]?[o[1]+o[2]]:list(o?.[1])}}
 function lawTextHTML(key,part){
- const p=textPart(key,part),law=LAW[key],[title,...lines]=LAW_TEXT[key][p].split('\n'),hang=new Set((part.match(/제([\d·~]+)항/)?.[1]||'').split('·').filter(Boolean).map(Number)),old=changesOf(key,p).filter(x=>x.ef<=TODAY()&&x.kind!=='wording');
- let n=0;const body=lines.map(l=>{const c='①②③④⑤⑥⑦⑧⑨⑩'.indexOf(l[0]);if(c>=0)n=c+1;return '<p class="'+(c>=0||!n?'hang':/^[가-힣]\. /.test(l)?'mok':'ho')+(hang.has(n)?' hit':'')+'">'+esc(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('');
- return '<p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(title)+'</h2>'+(old.length?note('이 조문은 '+kday(old[0].ef)+'에 개정되었습니다. 아래는 개정 전 내용이니 전문 보기에서 확인하세요.','warn'):'')+'<div class="lawtext">'+body+'</div><p class="muted">'+esc((law.fixed?'2024. 3. 20. 시행본':kday(law.date)+' 시행본')+' 기준')+'</p><div class="row topgap"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(law.url)+'">국가법령정보센터 전문 ↗</a><button type="button" class="btn" data-action="law-text-close">닫기</button></div>';
+ const p=textPart(key,part),law=LAW[key],[title,...lines]=LAW_TEXT[key][p].split('\n'),spot=lawSpot(part.replace(p,'')),old=changesOf(key,p).filter(x=>x.ef<=TODAY()&&x.kind!=='wording');
+ let hang='',ho='';const body=lines.map(l=>{
+  const c='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.indexOf(l[0]),m=l.match(/^(\d+(?:의\d+)?)\. ?/);let cls='hang';
+  if(c>=0){hang=String(c+1);ho=''}else if(m){ho=m[1];cls='ho'}else if(/^[가-힣]\. ?/.test(l))cls='mok';else if(/^\d+\)/.test(l))cls='mok deep';else if(hang||ho)cls=ho?'ho':'hang';
+  const hit=(spot.hang.length||spot.ho.length)&&(!spot.hang.length||spot.hang.includes(hang))&&(!spot.ho.length||spot.ho.includes(ho));
+  return '<p class="'+cls+(hit?' hit':'')+'">'+esc(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('');
+ const url=lawLink(key,p);
+ return '<header class="lawhead"><div><p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(title)+'</h2></div><button type="button" class="btn small" data-action="law-text-close">닫기</button></header><div class="lawtext" id="lawScroll" tabindex="0">'+(old.length?note('이 조문은 '+kday(old[0].ef)+'에 개정되었습니다. 아래는 개정 전 내용이니 국가법령정보센터에서 확인하세요.','warn'):'')+body+'<p class="muted">'+esc((law.fixed?'2024. 3. 20. 시행본':kday(law.date)+' 시행본')+' 기준')+'</p></div><footer class="lawfoot"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">국가법령정보센터 '+(url===law.url?'전문':'원문')+' ↗</a></footer>';
 }
-function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=lawTextHTML(key,part);if(!d.open)d.showModal();d.scrollTop=0;d.querySelector('.hit')?.scrollIntoView({block:'center'})}
+// 지정한 항·호가 제목 바로 아래에 오게 연다.
+function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=lawTextHTML(key,part);if(!d.open)d.showModal();const box=$('#lawScroll'),hit=d.querySelector('.hit');box.scrollTop=hit?hit.offsetTop-12:0;box.focus({preventScroll:true})}
 
 function field(key,label,value='',type='text',attrs=''){return '<label class="field">'+esc(label)+'<input type="'+type+'" data-field="'+esc(key)+'" value="'+esc(value)+'" '+attrs+'></label>'}
 function select(key,label,value,options){return '<label class="field">'+esc(label)+'<select data-field="'+esc(key)+'"><option value="">선택하세요</option>'+options.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'" '+(a[0]===value?'selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select></label>'}

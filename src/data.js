@@ -1,4 +1,4 @@
-const APP_VERSION='4.1';
+const APP_VERSION='4.2';
 // 선택창 묶음 제목. 안드로이드는 optgroup 안의 항목을 첫 줄만 들여써서 글자 위치가 어긋나므로 선택할 수 없는 항목으로 둔다.
 const optionHead=t=>'<option disabled>── '+t+' ──</option>';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)
@@ -18,8 +18,9 @@ const LAW={
  B:{name:'행정기본법',date:'2026-03-19',path:'법령/행정기본법'},
  C:{name:'민법',date:'2026-03-17',path:'법령/민법'},
  // 링크만 쓰는 법률(자동 점검 대상 아님)
- Q:{name:'질서위반행위규제법',path:'법령/질서위반행위규제법',link:true},
- J:{name:'형사소송법',path:'법령/형사소송법',link:true}
+ Q:{name:'질서위반행위규제법',date:'2026-10-02',path:'법령/질서위반행위규제법',link:true},
+ QE:{name:'질서위반행위규제법 시행령',date:'2026-06-30',path:'법령/질서위반행위규제법시행령',link:true},
+ J:{name:'형사소송법',date:'2026-10-02',path:'법령/형사소송법',link:true}
 };
 for(const x of Object.values(LAW))x.url=LAW_SITE+x.path;
 // 국가법령정보 공동활용 '한글주소' 공식 형식: /법령별표서식/(법령명,별표X|서식X)

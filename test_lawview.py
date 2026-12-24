@@ -1,0 +1,36 @@
+"""앱에 나오는 모든 조문 링크를 휴대폰·PC 화면에서 실제로 눌러, 제목과 지정한 항·호가 보이는 위치로 열리는지 전수 검사한다."""
+import json,re,sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parent;url=next(root.glob('위험물어봐_V*.html')).as_uri();bad=[];n=0
+ALL=r'''()=>{const s=new Set(),add=r=>{const d=document.createElement('div');d.innerHTML=refs(r);d.querySelectorAll('.ref').forEach(e=>s.add(e.dataset.law?e.dataset.law+'|'+e.dataset.part:'밖|'+e.textContent+'|'+e.href))};
+for(const basis of ['2026-12-24','2027-03-01'])for(const t of TASKS)for(const fa of ['',...FACILITIES.map(x=>x.id)])for(const q of ['50','4000','500000','900000000']){const c={...makeCase(t.id),basis,facility:fa,samePlace:'yes',buried:'yes',materials:[{mid:'31',d:'200',q,confirm:true}]};checklist(c).forEach(a=>add(a.ref));legalDuties(c).forEach(d=>add(d.ref));add(legalRefs(c,t))}
+for(const v of VIOLATIONS)for(const g of ['','1','2','3','4']){const c={...makeCase('enforce'),basis:'2027-03-01',disposition:v.kind,violation:v.k,degree:g,facility:'10',manualRatio:'250'};checklist(c).forEach(a=>add(a.ref));add(legalRefs(c,T('enforce')))}
+DEADLINES.forEach(d=>add(d[2]));dutyGuide('2026-12-24').forEach(x=>add(x.r));
+for(const v of ['home','tools','guide','enforce','sources','calc']){state.view=v;render();document.querySelectorAll('main [data-law]').forEach(e=>s.add(e.dataset.law+'|'+e.dataset.part))}
+return [...s]}'''
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for name,kw in (('휴대폰',dict(p.devices['Galaxy S9+'])),('PC',dict(viewport={'width':1366,'height':768}))):
+        c=b.new_context(**kw);g=c.new_page();g.route('https://**',lambda r:r.abort());g.goto(url);g.wait_for_timeout(300);L=g.evaluate(ALL)
+        out=[x for x in L if x.startswith('밖')];inn=[x for x in L if not x.startswith('밖')]
+        for x in out:
+            n+=1
+            if not re.search(r'별표|서식|부칙',x.split('|')[1]):bad.append((name,'앱 밖으로 나가는 조문',x))
+        for x in inn:
+            k,part=x.split('|')
+            g.evaluate("([k,p])=>{const m=document.querySelector('#main');m.innerHTML=refs(k+':'+p);window._w=[...m.querySelectorAll('.ref')].find(e=>e.dataset.part===p)||m.querySelector('.ref')}",[k,part])
+            el=g.locator('#main .ref').first;el.tap() if name=='휴대폰' else el.click()
+            r=g.evaluate("""()=>{const d=$('#lawDialog'),h=d.querySelector('h2').getBoundingClientRect(),s=$('#lawScroll'),b=s.getBoundingClientRect(),t=[...d.querySelectorAll('.hit')],a=t[0]?.getBoundingClientRect(),f=d.querySelector('.lawfoot a').getBoundingClientRect();return {open:d.open,title:d.querySelector('h2').textContent,h:h.top>=0&&h.bottom<=innerHeight&&h.right<=innerWidth,f:f.bottom<=innerHeight,first:t[0]?.textContent||'',top:a?a.top-b.top:null,vis:a?a.top>=b.top&&a.top<b.bottom-20:null,end:s.scrollTop+s.clientHeight>=s.scrollHeight-2,wide:s.scrollWidth<=s.clientWidth+1,y:s.scrollTop}}""")
+            n+=1;art=re.match(r'제\d+조(?:의\d+)?',part).group(0);rest=part[len(art):];ok=r['open'] and r['title'].startswith(art) and not r['title'][len(art):].startswith('의') and r['h'] and r['f'] and r['wide']
+            if re.search('[항호]',rest):
+                ho=re.search(r'제(\d+)[\d·~]*호(의\d+)?',rest);ha=re.search(r'제(\d+)[\d·~]*항',rest)
+                want=(ho.group(1)+(ho.group(2) or '')+'.') if ho else '①②③④⑤⑥⑦⑧⑨⑩'[int(ha.group(1))-1]
+                ok=ok and r['first'].startswith(want) and r['vis'] and (r['top']<=20 or r['end'])
+            else:ok=ok and r['y']==0 and not r['first']
+            if not ok:bad.append((name,k,part,r))
+            g.click('#lawDialog [data-action=law-text-close]')
+        print(name,'앱 안',len(inn),'/ 별표·서식(밖)',len(out));c.close()
+    b.close()
+for x in bad[:40]:print('FAIL',x)
+print(f'{n-len(bad)} / {n}');sys.exit(bool(bad))
