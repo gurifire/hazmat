@@ -339,3 +339,14 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .needs>.mix-tt:first-child{margin-top:0}
 .temp-note{margin-top:18px}
 .notes-box{margin:28px 0 20px;padding-top:22px;border-top:1px solid var(--line)}
+.result-head{display:grid;gap:4px;margin:14px 0 0;padding:16px 18px;border-left:4px solid var(--blue);border-radius:12px;background:var(--soft)}.result-head strong{font-size:22px;line-height:1.35;color:var(--blue);word-break:keep-all}.result-head span{font-size:14px;color:var(--muted)}
+.result-head.good{border-color:var(--good)}.result-head.good strong{color:var(--good)}.result-head.bad{border-color:var(--bad)}.result-head.bad strong{color:var(--bad)}
+.result-list{list-style:none;margin:10px 0 0;padding:0}.result-list li{padding:14px 0 8px;border-bottom:1px solid var(--line)}.result-list li>div{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.result-list b{min-width:0;font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.result-list li>div>:last-child{flex:none;white-space:nowrap}.result-list p{margin:6px 0 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.result-card .go-check{display:inline-block;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--blue);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.result-card .go-check:hover{text-decoration:underline}
+.result-more{margin-top:14px}.result-more summary{padding:10px 0;color:var(--blue);font-size:14px;font-weight:700;cursor:pointer}
+.result-h{margin:26px 0 6px;font-size:17px}.result-keys{margin:0}.result-keys>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.result-keys>div:last-child{border-bottom:0}.result-keys dt{font-size:14px;font-weight:700;line-height:1.6}.result-keys dd{margin:0;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.result-act button:disabled{opacity:.5;cursor:default}.result-foot{margin:12px 0 0;font-size:13px}.report-hint{margin:4px 0!important;line-height:1.55}
+.spot{border-radius:12px;outline:2px solid var(--blue);outline-offset:8px}
+.paper .report-items td:nth-child(3){white-space:nowrap}.paper .report-items th:nth-child(1){width:15%}.paper .report-items th:nth-child(4){width:20%}
+@media print{.paper .refs,.paper .ref,.paper .ref *{font-size:9px!important}}
+.paper .report-items td{word-break:keep-all;overflow-wrap:anywhere}

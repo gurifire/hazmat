@@ -202,6 +202,10 @@
       "pass": true
     },
     {
+      "name": "결과 화면: 모든 업무에서 핵심이 올바르고 남은 항목을 빠짐없이 표시",
+      "pass": true
+    },
+    {
       "name": "보관 기준표: 전체 품목 판정과 같은 결과",
       "pass": true
     },
@@ -686,7 +690,7 @@
       "pass": true
     }
   ],
-  "passed": 171,
-  "total": 171,
+  "passed": 172,
+  "total": 172,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
