@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PxGBbis0tx4JzDhGKbnHwuIcbvlqsnL+v5Ed7hHqyPs=' 'sha256-n/86GdhI5K4hc1tVM1sZYqkAkYgT4PPghuVNw7v0nGI=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-DaZm3kHBquGYt8D0ptxsk/UKwPcyX6xPtqghb+iRYcQ=' 'sha256-OoZJD5lv7tBf4dy9jIyIwkv58rvVXW04c82ilfg83wM='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KuJ6e+lKpj2Xp4egeFe2tE/zsYd0IanLxFYgbD+xcfc=' 'sha256-j0orGVc7NowC7uiJi3MBt4Qibq8wnBFlHJUURtZhpmA=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-5u6sE62sw34ba0TdIprHxVP0tDU9ZX/fiEINSgCXysU=' 'sha256-OoZJD5lv7tBf4dy9jIyIwkv58rvVXW04c82ilfg83wM='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHJlY3Qgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIiByeD0iMTciIGZpbGw9IiNlOGM3ODkiLz48cGF0aCBkPSJNMTYgMjF2MzBjMCA1IDkgOSAyMCA5czIwLTQgMjAtOVYyMXoiIGZpbGw9IiMyMjFlMTYiLz48ZWxsaXBzZSBjeD0iMzYiIGN5PSIyMSIgcng9IjIwIiByeT0iOCIgZmlsbD0iI2U4Yzc4OSIgc3Ryb2tlPSIjMjIxZTE2IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjYgNDNsNyA3IDEzLTEzIiBzdHJva2U9IiNlOGM3ODkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -770,6 +770,7 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .mix-table td.on{outline:2px solid var(--blue);outline-offset:-2px;font-weight:800}.mix-table td.no.on{color:var(--bad)}
 .mix-table td.if{color:var(--blue);font-weight:700}.mix-key{margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink);word-break:keep-all}.mix dl>.on dt{color:var(--blue)}
 .needs>.mix-tt:first-child{margin-top:0}
+.temp-note{margin-top:18px}
 
 @media(min-width:1060px){body[data-layout="topbar"] .desk{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"hero status" "actions records" "notice notice"}}</style>
 </head>
@@ -779,7 +780,7 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
   <div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="17" fill="#e8c789"/><path d="M16 21v30c0 5 9 9 20 9s20-4 20-9V21z" fill="#221e16"/><ellipse cx="36" cy="21" rx="20" ry="8" fill="#e8c789" stroke="#221e16" stroke-width="5"/><path d="M26 43l7 7 13-13" stroke="#e8c789" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>위험물어봐</strong><small>기준 판단부터 서식·법령까지</small></div></div>
   
   <nav id="nav" aria-label="업무 메뉴"></nav><button type="button" id="closeMenu" aria-label="메뉴 닫기">닫기 ×</button>
-  <div class="sidefoot">V4.8</div>
+  <div class="sidefoot">V4.9</div>
 </aside>
 <div class="shell">
   <header class="top"><button class="mobile-menu" id="menu" aria-label="메뉴 열기">☰</button><div class="crumb">위험물어봐 <span>/</span> <strong id="crumb">홈</strong></div><div class="topright"><span class="topstatus" id="storeStatus" role="status">이 기기에 자동 저장</span><button type="button" class="btn small" id="appearanceToggle" aria-pressed="false">☀ 밝게</button><button type="button" class="btn small" id="motionToggle" aria-pressed="false">Ⅱ 멈춤</button><button class="btn small" id="backup" aria-label="백업 파일 저장">백업</button><label class="btn small file" title="백업 파일 열기">복원<input type="file" accept=".json,application/json" id="import"></label></div></header>
@@ -1381,7 +1382,7 @@ const LAW_BASE={"dates":{"L":"2025-08-07","E":"2026-07-01","R":"2026-07-01","N":
 "proc.periodicChange":{"v":5,"label":"처리기간 · 정기검사 시기 변경승인","unit":"일","law":"R","part":"서식 45"}
 }};
 
-const APP_VERSION='4.8';
+const APP_VERSION='4.9';
 // 선택창 묶음 제목. 안드로이드는 optgroup 안의 항목을 첫 줄만 들여써서 글자 위치가 어긋나므로 선택할 수 없는 항목으로 둔다.
 const optionHead=t=>'<option disabled>── '+t+' ──</option>';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)
@@ -1466,7 +1467,7 @@ const DEADLINES=[
    LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
-const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-27", "app": "4.8", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "files": {"R|별표 1": [172230023, 172229057], "R|별표 1의2": [172230041, 172230027], "R|별표 2": [172230053, 172230045], "R|별표 3": [172230061, 172230057], "R|별표 3의2": [172230067, 172230065], "R|별표 4": [172230101, 172230071], "R|별표 5": [172230125, 172230105], "R|별표 6": [172230163, 172230129], "R|별표 7": [172230177, 172230167], "R|별표 8": [172230197, 172230181], "R|별표 9": [172230205, 172230201], "R|별표 10": [172230223, 172230209], "R|별표 11": [172230233, 172230227], "R|별표 12": [172230241, 172230237], "R|별표 13": [172230277, 172230245], "R|별표 14": [172230285, 172230281], "R|별표 15": [172230319, 172230289], "R|별표 16": [172230355, 172230323], "R|별표 17": [172230385, 172230359], "R|별표 18": [172230421, 172230389], "R|별표 19": [172230447, 172230425], "R|별표 20": [172230453, 172230451], "R|별표 21": [172230461, 172230457], "R|별표 22": [172230467, 172230465], "R|별표 23": [172230473, 172230471], "R|별표 24": [172230481, 172230477], "R|별표 25": [172230497, 172230485], "R|서식 1": [172230505, 172230501], "R|서식 2": [172230513, 172230509], "R|서식 3": [172230519, 172230517], "R|서식 4": [172230525, 172230523], "R|서식 5": [172230531, 172230529], "R|서식 6": [172230537, 172230535], "R|서식 7": [172230543, 172230541], "R|서식 8": [172230549, 172230547], "R|서식 9": [172230555, 172230553], "R|서식 10": [172230561, 172230559], "R|서식 11": [172230567, 172230565], "R|서식 12": [172230573, 172230571], "R|서식 13": [172230579, 172230577], "R|서식 14": [172230585, 172230583], "R|서식 15": [172230593, 172230589], "R|서식 16": [172230601, 172230597], "R|서식 17": [172230609, 172230605], "R|서식 17의2": [172230617, 172230613], "R|서식 18": [172230625, 172230621], "R|서식 19": [172230633, 172230629], "R|서식 20": [172230641, 172230637], "R|서식 21": [172230647, 172230645], "R|서식 22": [172230655, 172230651], "R|서식 23": [172230663, 172230659], "R|서식 24": [172230669, 172230667], "R|서식 25": [172230677, 172230673], "R|서식 26": [172230685, 172230681], "R|서식 27": [172230693, 172230689], "R|서식 28": [172230701, 172230697], "R|서식 29": [172230709, 172230705], "R|서식 29의2": [172230717, 172230713], "R|서식 30": [172230725, 172230721], "R|서식 31": [172230733, 172230729], "R|서식 32": [172230743, 172230737], "R|서식 33": [172230749, 172230747], "R|서식 34": [172230757, 172230753], "R|서식 35": [172230763, 172230761], "R|서식 35의2": [172230769, 172230767], "R|서식 36": [172230777, 172230773], "R|서식 37": [172230783, 172230781], "R|서식 38": [172230789, 172230787], "R|서식 39": [172230797, 172230793], "R|서식 39의2": [172230805, 172230801], "R|서식 40": [172230813, 172230809], "R|서식 41": [172230821, 172230817], "R|서식 42": [172230829, 172230825], "R|서식 43": [172230835, 172230833], "R|서식 44": [172230843, 172230839], "R|서식 45": [172230851, 172230847], "R|서식 46": [172230857, 172230855], "R|서식 47": [172230863, 172230861], "R|서식 48": [172230871, 172230867], "E|별표 1": [166025451, 166025439], "E|별표 2": [166025459, 166025455], "E|별표 3": [166025467, 166025463], "E|별표 4": [166025473, 166025471], "E|별표 5": [166025479, 166025477], "E|별표 6": [166025487, 166025483], "E|별표 7": [166025493, 166025491], "E|별표 8": [166025499, 166025497], "E|별표 9": [166025511, 166025503]}, "filesOf": {"R": "287841", "E": "287381"}};
+const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-27", "app": "4.9", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17"]}, "values": [], "changes": [], "files": {"R|별표 1": [172230023, 172229057], "R|별표 1의2": [172230041, 172230027], "R|별표 2": [172230053, 172230045], "R|별표 3": [172230061, 172230057], "R|별표 3의2": [172230067, 172230065], "R|별표 4": [172230101, 172230071], "R|별표 5": [172230125, 172230105], "R|별표 6": [172230163, 172230129], "R|별표 7": [172230177, 172230167], "R|별표 8": [172230197, 172230181], "R|별표 9": [172230205, 172230201], "R|별표 10": [172230223, 172230209], "R|별표 11": [172230233, 172230227], "R|별표 12": [172230241, 172230237], "R|별표 13": [172230277, 172230245], "R|별표 14": [172230285, 172230281], "R|별표 15": [172230319, 172230289], "R|별표 16": [172230355, 172230323], "R|별표 17": [172230385, 172230359], "R|별표 18": [172230421, 172230389], "R|별표 19": [172230447, 172230425], "R|별표 20": [172230453, 172230451], "R|별표 21": [172230461, 172230457], "R|별표 22": [172230467, 172230465], "R|별표 23": [172230473, 172230471], "R|별표 24": [172230481, 172230477], "R|별표 25": [172230497, 172230485], "R|서식 1": [172230505, 172230501], "R|서식 2": [172230513, 172230509], "R|서식 3": [172230519, 172230517], "R|서식 4": [172230525, 172230523], "R|서식 5": [172230531, 172230529], "R|서식 6": [172230537, 172230535], "R|서식 7": [172230543, 172230541], "R|서식 8": [172230549, 172230547], "R|서식 9": [172230555, 172230553], "R|서식 10": [172230561, 172230559], "R|서식 11": [172230567, 172230565], "R|서식 12": [172230573, 172230571], "R|서식 13": [172230579, 172230577], "R|서식 14": [172230585, 172230583], "R|서식 15": [172230593, 172230589], "R|서식 16": [172230601, 172230597], "R|서식 17": [172230609, 172230605], "R|서식 17의2": [172230617, 172230613], "R|서식 18": [172230625, 172230621], "R|서식 19": [172230633, 172230629], "R|서식 20": [172230641, 172230637], "R|서식 21": [172230647, 172230645], "R|서식 22": [172230655, 172230651], "R|서식 23": [172230663, 172230659], "R|서식 24": [172230669, 172230667], "R|서식 25": [172230677, 172230673], "R|서식 26": [172230685, 172230681], "R|서식 27": [172230693, 172230689], "R|서식 28": [172230701, 172230697], "R|서식 29": [172230709, 172230705], "R|서식 29의2": [172230717, 172230713], "R|서식 30": [172230725, 172230721], "R|서식 31": [172230733, 172230729], "R|서식 32": [172230743, 172230737], "R|서식 33": [172230749, 172230747], "R|서식 34": [172230757, 172230753], "R|서식 35": [172230763, 172230761], "R|서식 35의2": [172230769, 172230767], "R|서식 36": [172230777, 172230773], "R|서식 37": [172230783, 172230781], "R|서식 38": [172230789, 172230787], "R|서식 39": [172230797, 172230793], "R|서식 39의2": [172230805, 172230801], "R|서식 40": [172230813, 172230809], "R|서식 41": [172230821, 172230817], "R|서식 42": [172230829, 172230825], "R|서식 43": [172230835, 172230833], "R|서식 44": [172230843, 172230839], "R|서식 45": [172230851, 172230847], "R|서식 46": [172230857, 172230855], "R|서식 47": [172230863, 172230861], "R|서식 48": [172230871, 172230867], "E|별표 1": [166025451, 166025439], "E|별표 2": [166025459, 166025455], "E|별표 3": [166025467, 166025463], "E|별표 4": [166025473, 166025471], "E|별표 5": [166025479, 166025477], "E|별표 6": [166025487, 166025483], "E|별표 7": [166025493, 166025491], "E|별표 8": [166025499, 166025497], "E|별표 9": [166025511, 166025503]}, "filesOf": {"R": "287841", "E": "287381"}};
 let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{}};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
@@ -2614,7 +2615,7 @@ const TECH_ITEMS={
  '5':['탱크실 설치 또는 법정 예외에 해당하는 매설구조','탱크 용량·재질·강도·기밀 및 검사 결과','기초·고정 및 부상 방지','상부 하중 보호 및 배치','누설검지관 또는 이중벽 누설감지설비','외면 부식방지','통기관·안전장치·액면계','주입구·배관 연결 및 밸브','표지·게시판·특수 구조별 기준'],
  '6':['설치 장소·공지와 실외/실내 조건','탱크 수량·용량 제한','탱크 구조·강도·충수 등 검사','기초·고정 및 외면 보호','통기관·주입구·액면계와 배관','누출·유출 방지','표지·게시판'],
  '7':['이동저장탱크의 구조·재료·강도 및 용량','탱크실·칸막이·방파판 등 적용 구조','탱크 시험과 기밀·누설 여부','안전장치·맨홀·측면/상부 보호설비','주입구·배출구·밸브·배관 및 호스','차량과 탱크의 고정·하중 및 안정성','상치장소의 위치·구조 및 이격','위험물 표지·게시판 및 용도별 표시'],
- '8':['옥외저장소 허용 품명·성상 및 저장 형태(용기/덩어리 상태 등)','침수·재해 우려 및 견고한 지반·배수','용기 저장 시 저장구역의 경계표시','용기 저장 시 최대수량에 따른 별표 11 보유공지 표 및 예외','표지·게시판·금연표지','선반 사용 시 불연재료·고정·하중에 대한 안정성','용기 저장·적재 및 햇빛 방호의 적용 기준','덩어리 상태의 황 등 해당 저장형태의 별도 기준'],
+ '8':['옥외저장소 허용 품명·성상 및 저장 형태(용기/덩어리 상태 등)','침수·재해 우려 및 견고한 지반·배수','용기 저장 시 저장구역의 경계표시','용기 저장 시 최대수량에 따른 별표 11 보유공지 표 및 예외','표지·게시판·금연표지','선반 사용 시 불연재료·고정·하중에 대한 안정성','용기 저장·적재 및 햇빛 방호의 적용 기준','덩어리 상태의 황 등 해당 저장형태의 별도 기준','보호대상과의 안전거리 및 예외'],
  '9':['암반탱크의 지질·암반 및 저장공동 적합성','저장 용량·시설 배치 및 보호대상','수막·수봉 및 기밀·누설 방지','탱크 구조와 연결 배관·접근설비','계측·감시·환기 및 안전장치','검사 및 특수 기술기준'],
  '10':['주유공지·급유공지 및 경계·출입 제한','건축물 위치·용도·방화구획','전용탱크·주입구 및 배관','고정주유·급유설비 위치와 구조','포장·배수·유분리 및 유출 방지','전기·환기설비와 특수 주유취급소 기준','표지·게시판'],
  '11':['판매취급소 종류와 취급 품명·수량','판매실·저장실 위치 및 구획','건축구조 및 출입구 방화설비','위험물 용기·진열·선반의 안전성','환기·채광·조명 및 유출 방지','표지·게시판'],
@@ -2623,6 +2624,7 @@ const TECH_ITEMS={
 };
 const TEMP_TECH_IDS=['2','3','4','7','8'];
 function criterion(title,ref,kind='C'){return I(title,ref,kind)}
+const tempNote=c=>note('보유공지·경계표시·소화기는 조례를 적용합니다. 규칙 별표 기준 대신 임시승인 · 조례 기준 항목으로 확인하세요.')+'<div class="refs">'+refs(era(c)==='개정'?'N:제10조제3항':'O:제11조제3항')+'</div>';
 function facilityItems(c){
  const x=f(c.facility);if(!x)return [];
  const ref='R:별표 '+x.annex, rule='R:제'+x.article+'조', temp=isTemp(c)||c.permitMode==='temp', ord=era(c)==='개정'?'N:제10조':'O:제11조제3항제2호';
@@ -2652,6 +2654,8 @@ function facilityItems(c){
  if(temp&&x.id==='8'){
    a[0]=criterion('임시 옥외저장소의 허용 품명: 시행령 별표 2 제7호와 적용 조례의 제한 범위 확인','E:별표 2;'+baseRef);
  }
+ // 임시저장에서 공지·경계표시·소화기는 조례가 따로 정하므로 준용 기준에서 뺀다(TEMP_NOTE로 안내).
+ if(isTemp(c))a=a.filter(v=>!/보유공지|저장구역의 경계표시/.test(v.title));
  a.push(criterion(temp?'해당 저장소의 소화·경보·피난설비 추가 적용 여부(조례의 소화기 의무와 구분)':'품명·규모·시설형태별 소화·경보·피난설비 적용 기준','R:별표 17;R:제41~43조'));
  if(!temp)a.push(criterion('해당 시설의 실제 저장·취급 기준 및 준용·특례','R:별표 18;R:제49조'));
  return a;
@@ -3259,9 +3263,9 @@ const FAC_HINTS={
 '6':['옥외는 주위 공지 1m 이상, 전용실 안은 벽과 0.5m 이상','1기 600L 이하, 3기 이하, 같은 품질의 위험물은 1기만','두께 3.2mm 이상 강판, 70kPa로 10분간 수압시험','움직이거나 넘어지지 않게 고정, 외면 녹 방지 도장','통기관 지름 25mm 이상, 지상 1.5m 이상, 인화방지장치',null,signRow],
 '7':['두께 3.2mm 이상 강철판 등, 외면 부식방지 도장','4,000L 이하마다 칸막이, 칸마다 방파판 2개 이상(2,000L 미만 칸은 생략 가능)','70kPa로 10분간 수압시험(압력탱크는 최대상용압력의 1.5배)','칸마다 맨홀·안전장치. 방호틀은 부속장치보다 50mm 이상 높게, 측면틀 설치',
  X=>'배출밸브와 폐쇄장치. 주입설비는 길이 50m 이내, 분당 200L 이하'+(X.some(NEEDS_ID([30,31,32,34,35]))?'. 접지도선 설치':X.known?'':'. 특수인화물·제1·2석유류는 접지도선'),'컨테이너식은 하중의 4배에 견디는 체결금속구','옥외는 화기 취급장소·인근 건축물에서 5m 이상(1층 건축물 3m), 옥내는 내화·불연 건축물의 1층',signRow],
-'8':[X=>{const bad=X.M.filter(m=>!(m.group==='제6류'||NEEDS_ID([13,18,31,32,33,34,35,36,37,38,39])(m))).map(m=>m.name.length>20?m.group:m.name);return '허용 품명: 황, 인화점 0℃ 이상 인화성고체·제1석유류, 알코올류, 제2·3·4석유류, 동식물유류, 제6류'+(bad.length?'\n입력한 '+bad.join(', ')+'은(는) 허용 품명이 아님(보세구역·IMDG Code 용기 예외 확인)':'')},X=>'습기 없고 배수가 잘되는 곳'+(X.some(NEEDS_ID([31,32,33]))?'. 배수구와 집유설비'+(X.some(NEEDS_ID([31]))?', 유분리장치':''):''),'울타리 기능의 경계표시',gapHint,signRow,'불연재료로 고정, 높이 6m 이하, 용기 낙하 방지',
+'8':[X=>{const bad=X.M.filter(m=>!(m.group==='제6류'||NEEDS_ID([13,18,31,32,33,34,35,36,37,38,39])(m))).map(m=>m.name.length>20?m.group:m.name);return '허용 품명: 황, 인화점 0℃ 이상 인화성고체·제1석유류, 알코올류, 제2·3·4석유류, 동식물유류, 제6류'+(bad.length?'\n입력한 '+bad.join(', ')+'은(는) 허용 품명이 아님('+(X.temp?'':'보세구역·')+'IMDG Code 용기 예외 확인)':'')},X=>'습기 없고 배수가 잘되는 곳'+(X.some(NEEDS_ID([31,32,33]))?'. 배수구와 집유설비'+(X.some(NEEDS_ID([31]))?', 유분리장치':''):''),'울타리 기능의 경계표시',gapHint,signRow,'불연재료로 고정, 높이 6m 이하, 용기 낙하 방지',
  X=>'겹쳐 쌓는 높이 '+(X.all(NEEDS_ID([36,37,38,39]))?'4m':'3m')+' 이하(기계로 하역하는 용기만 쌓으면 6m)'+(X.some(NEEDS_ID([51,52]))?'. 과산화수소·과염소산은 천막 등으로 햇빛을 가림':'')+(X.some(M_ANNEX11)?'. 살수설비 등 온도 유지 설비':''),
- X=>X.known&&!X.some(NEEDS_ID([13]))?null:'덩어리 황: 경계표시 안 100㎡ 이하, 높이 1.5m 이하, 배수구와 분리장치'],
+ X=>X.known&&!X.some(NEEDS_ID([13]))?null:'덩어리 황: 경계표시 안 100㎡ 이하, 높이 1.5m 이하, 배수구와 분리장치',safeRow],
 '9':['투수계수 1초당 10만분의 1m 이하인 천연암반, 내벽 낙반 방지','지하수면 아래에 설치','유입 지하수는 충전량보다 적게, 지하수압은 최대운영압보다 크게. 필요하면 수벽공','펌프는 전용공동에 설치. 배관·주입구는 제조소·옥외탱크 기준 준용','지하수위 관측공, 계량구와 자동계량장치, 압력계·안전장치','암반탱크검사(기술원)'],
 '10':[X=>X.row('주유공지'),'직원 외 출입 부분 면적 합 1,000㎡ 이하. 내화구조 또는 불연재료, 30분 이상 방화문','전용탱크 50,000L 이하(고속국도 60,000L), 지하 매설. 10,000L를 넘으면 탱크전용실','도로경계선 4m, 부지경계선·담·벽 2m(개구부 없는 벽 1m) 이상. 주유관 길이 5m 이내','공지 바닥은 주위보다 높게 경사, 배수구·집유설비·유분리장치','펌프실은 환기·배출설비. 옥내, 셀프, 전기차 충전, 수소충전 등은 별도 특례',signRow],
 '11':[X=>X.N===null?'제1종 20배 이하, 제2종 40배 이하':X.over(40)?X.N2+': 판매취급소 한도 40배 초과':X.over(20)?X.N2+': 제2종(40배 이하)':X.N2+': 제1종(20배 이하)','건축물 1층. 배합실 바닥면적 6㎡ 이상 15㎡ 이하',X=>(X.over(20)?'벽·기둥·바닥·보 내화구조':'내화구조 또는 불연재료, 다른 부분과의 격벽은 내화구조')+'. 30분 이상 방화문, 망입유리','운반용기에 담은 채로 판매','배합실은 집유설비, 문턱 0.1m 이상, 증기를 지붕 위로 내보내는 설비',signRow],
@@ -3271,10 +3275,21 @@ const FAC_HINTS={
 };
 const USE_RULE={'2':'용기에 담아 저장, 온도 55℃ 이하','3':'방유제 배수구는 평상시 폐쇄, 주입구·밸브는 쓸 때만 개방','4':'주입구·밸브는 쓸 때만 개방','5':'주입구·밸브는 쓸 때만 개방','7':'완공검사합격확인증·정기점검기록 비치. 인화점 40℃ 미만을 주입할 때 원동기 정지','8':'용기에 담아 저장(덩어리 황 예외)','10':'고정주유설비로 직접 주유. 인화점 40℃ 미만은 자동차 원동기 정지','11':'운반용기에 담은 채로 판매','12':'이송 전 안전 확인, 이송 중 압력·유량 감시'};
 const fireHint=X=>['소화설비','경보설비','피난설비'].map(k=>X.row(k)?k+': '+X.row(k):'').filter(Boolean).join('\n');
+// 임시저장: 소화기는 조례 항목에서 보므로 그 밖의 설비만 남긴다. 남는 것이 없으면 항목을 뺀다.
+function tempFire(X){
+ const r=X.row('소화설비')||'',lv=X.n?.level,al=X.row('경보설비')||'',one=r.match(/Ⅰ등급이면 (.+)$/)?.[1],w=[];
+ if(!lv&&!['7'].includes(X.id))w.push('소화설비: '+r);
+ else if(lv==='Ⅰ')w.push('소화설비: '+r.replace(/, 소형수동식소화기 등 2개 이상/,''));
+ else if(one)w.push('소화설비: 소화난이도 Ⅰ에 해당하면 '+one);
+ else w.push(...(X.n?.asks||[]).filter(a=>/소화난이도 Ⅰ/.test(a)&&!/낮아질/.test(a)).map(a=>'소화설비: '+a));
+ if(X.id==='7'&&/마른모래/.test(r))w.push('알킬알루미늄등: 마른모래나 팽창질석 추가');
+ if(al&&!al.includes('의무 없음'))w.push('경보설비: '+al);
+ return w.length?{t:'소화기 외 소화설비와 경보설비',h:w.join('\n')}:null;
+}
 const FAC_EXTRA=[
  ['컨테이너식 이동저장탱크',()=>'하중의 4배에 견디는 체결금속구. 상자틀 수납 등 기준을 갖추면 칸막이·방파판·측면틀 기준 제외'],
  ['임시 옥외저장소',X=>hintOf(FAC_HINTS['8'][0],X)],
- ['해당 저장소의 소화',X=>fireHint(X)],['품명·규모·시설형태별 소화',X=>fireHint(X)],
+ ['해당 저장소의 소화',X=>isTemp(X.c)?tempFire(X):fireHint(X)],['품명·규모·시설형태별 소화',X=>fireHint(X)],
  ['해당 시설의 실제',X=>'허가·신고한 품명·수량·배수를 넘지 않을 것'+(USE_RULE[X.id]?'. '+USE_RULE[X.id]:'')],
  ['변경 후 품명',X=>{const i={'2':3,'4':1,'6':1,'8':0,'10':2,'11':0,'13':0}[X.id];return i!==undefined?hintOf(FAC_HINTS[X.id][i],X):X.id==='7'?'품명·수량 상한 없음. 허가받은 탱크 용량 안에서 저장':['품명·수량 상한 없음. 공지·소화설비는 바뀐 품명·배수로 다시 확인',...TOO_SPECIAL(X)].join('\n')}],
  ['변경된 수량',X=>gapHint(X)?'변경 후 보유공지 '+gapHint(X):X.id==='5'||X.id==='11'?hintOf(FAC_HINTS[X.id][X.id==='5'?3:2],X):'이 시설은 배수에 따라 달라지는 보유공지 기준이 없음'],['변경 전후 소화',X=>fireHint(X)],
@@ -4720,7 +4735,7 @@ function integratedWorkspace(c,inCase){
 function dutyBasis(c){const dr=dutyRatio(c);return c.facility?'지정수량 배수: '+(dr.total===null?'미확인':esc(prettyNumber(fmt(dr.total)))+'배')+' · '+esc(dr.source):'품목별 합산 결과와 시설 조건을 함께 확인합니다.'}
 // 허가시설은 '이 조건의 설치·구조 기준'(needs.js)에 합쳤다. 임시저장은 그 요약이 없어 준용 기준 목록을 그대로 쓴다.
 function technicalPanel(c){const x=f(c.facility);if(!x||!(isTemp(c)||c.permitMode==='temp'))return '';const items=facilityItems({...c,task:isTemp(c)||c.permitMode==='temp'?'temporary':(c.task||'inspection'),basis:c.basis||TODAY()});
- return '<details class="card technical-panel"><summary><span>'+esc(x.name)+' 기술기준</span><small>'+items.length+'개 항목 · 별표 '+x.annex+'</small></summary><p>'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</p><div class="list">'+items.map(a=>'<div class="listentry"><div><h3>'+esc(a.title)+'</h3>'+refs(a.ref)+'</div></div>').join('')+'</div></details>'}
+ return '<details class="card technical-panel"><summary><span>'+esc(x.name)+' 기술기준</span><small>'+items.length+'개 항목 · 별표 '+x.annex+'</small></summary><p>'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</p><div class="list">'+items.map(a=>'<div class="listentry"><div><h3>'+esc(a.title)+'</h3>'+refs(a.ref)+'</div></div>').join('')+'</div>'+tempNote({...c,basis:c.basis||TODAY()})+'</details>'}
 function routeTasks(c){
  const groups=new Map(),add=(id,reason)=>{if(!T(id)||id===c.task)return;if(!groups.has(id))groups.set(id,[]);if(reason&&!groups.get(id).includes(reason))groups.get(id).push(reason)};
  const r=ratio(c),dr=dutyRatio(c),permit=()=>{add('install','새로 설치할 때 · 지정수량 이상, 허가 예외 검토');add('change','기존 시설의 위치·구조·설비를 바꿀 때')};
@@ -4754,7 +4769,7 @@ function checkBody(c){
  return '<div class="check"><div class="checktitle">'+badge(label,x.kind==='D'?'blue':'')+'<div><b>'+esc(x.title)+'</b>'+(x.hint?'<p class="check-hint">'+esc(x.hint).replace(/\n/g,'<br>')+'</p>':'')+'<div class="refs">'+refs(x.ref)+'</div></div></div>'+
  '<div class="checkstatus" role="group" aria-label="'+esc(x.title)+'"><label class="checkconfirm '+(status==='ok'?'on':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'" data-state="ok" '+(status==='ok'?'checked':'')+'> 확인 완료</label>'+
  ['fix','unknown','na','none'].map(k=>'<button type="button" data-check="'+esc(x.id)+'" data-state="'+k+'" class="'+(status===k?'on':'')+'" aria-pressed="'+(status===k)+'">'+statusName[k]+'</button>').join('')+'</div>'+
- '<textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="확인 근거·보완사항·해당 없음 사유">'+esc(ch.note||'')+'</textarea></div>'}).join('')+'</section>').join('')+
+ '<textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="확인 근거·보완사항·해당 없음 사유">'+esc(ch.note||'')+'</textarea></div>'}).join('')+(isTemp(c)&&a.some(x=>x.group===g&&x.gid==='facility')?'<div class="temp-note">'+tempNote(c)+'</div>':'')+'</section>').join('')+
  '<div class="row topgap">'+button('이전','step','','data-step="'+(T(c.task).facility?1:0)+'"')+button('다음: 결과·출력','step','primary','data-step="3"')+'</div></section>'
 }
 function legacyDetails(c){return c.legacyReview?.length?'<details class="legacy-review"><summary>이전 버전 검토 기록 ('+c.legacyReview.length+'개) · 재확인 필요</summary>'+note('이전 체크리스트는 항목 순서가 달라졌으므로 새 항목에 자동 반영하지 않았습니다. 원본 백업과 아래 기록을 참고하여 재검토하세요.','warn')+'<ul>'+c.legacyReview.map(x=>'<li>'+esc(x.id)+' · '+esc(statusName[x.status]||'미확인')+(x.note?' — '+esc(x.note):'')+'</li>').join('')+'</ul></details>':''}
@@ -5104,7 +5119,7 @@ function drawDialog(){
  const share=dialogMode==='share';
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
-  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="위험물어봐_V4.8.html" download="위험물어봐_V4.8.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
+  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="위험물어봐_V4.9.html" download="위험물어봐_V4.9.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 위쪽 <b>복원</b>으로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>'):'');
 }
 function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}

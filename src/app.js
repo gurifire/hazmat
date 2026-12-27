@@ -192,7 +192,7 @@ function integratedWorkspace(c,inCase){
 function dutyBasis(c){const dr=dutyRatio(c);return c.facility?'지정수량 배수: '+(dr.total===null?'미확인':esc(prettyNumber(fmt(dr.total)))+'배')+' · '+esc(dr.source):'품목별 합산 결과와 시설 조건을 함께 확인합니다.'}
 // 허가시설은 '이 조건의 설치·구조 기준'(needs.js)에 합쳤다. 임시저장은 그 요약이 없어 준용 기준 목록을 그대로 쓴다.
 function technicalPanel(c){const x=f(c.facility);if(!x||!(isTemp(c)||c.permitMode==='temp'))return '';const items=facilityItems({...c,task:isTemp(c)||c.permitMode==='temp'?'temporary':(c.task||'inspection'),basis:c.basis||TODAY()});
- return '<details class="card technical-panel"><summary><span>'+esc(x.name)+' 기술기준</span><small>'+items.length+'개 항목 · 별표 '+x.annex+'</small></summary><p>'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</p><div class="list">'+items.map(a=>'<div class="listentry"><div><h3>'+esc(a.title)+'</h3>'+refs(a.ref)+'</div></div>').join('')+'</div></details>'}
+ return '<details class="card technical-panel"><summary><span>'+esc(x.name)+' 기술기준</span><small>'+items.length+'개 항목 · 별표 '+x.annex+'</small></summary><p>'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</p><div class="list">'+items.map(a=>'<div class="listentry"><div><h3>'+esc(a.title)+'</h3>'+refs(a.ref)+'</div></div>').join('')+'</div>'+tempNote({...c,basis:c.basis||TODAY()})+'</details>'}
 function routeTasks(c){
  const groups=new Map(),add=(id,reason)=>{if(!T(id)||id===c.task)return;if(!groups.has(id))groups.set(id,[]);if(reason&&!groups.get(id).includes(reason))groups.get(id).push(reason)};
  const r=ratio(c),dr=dutyRatio(c),permit=()=>{add('install','새로 설치할 때 · 지정수량 이상, 허가 예외 검토');add('change','기존 시설의 위치·구조·설비를 바꿀 때')};
@@ -226,7 +226,7 @@ function checkBody(c){
  return '<div class="check"><div class="checktitle">'+badge(label,x.kind==='D'?'blue':'')+'<div><b>'+esc(x.title)+'</b>'+(x.hint?'<p class="check-hint">'+esc(x.hint).replace(/\n/g,'<br>')+'</p>':'')+'<div class="refs">'+refs(x.ref)+'</div></div></div>'+
  '<div class="checkstatus" role="group" aria-label="'+esc(x.title)+'"><label class="checkconfirm '+(status==='ok'?'on':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'" data-state="ok" '+(status==='ok'?'checked':'')+'> 확인 완료</label>'+
  ['fix','unknown','na','none'].map(k=>'<button type="button" data-check="'+esc(x.id)+'" data-state="'+k+'" class="'+(status===k?'on':'')+'" aria-pressed="'+(status===k)+'">'+statusName[k]+'</button>').join('')+'</div>'+
- '<textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="확인 근거·보완사항·해당 없음 사유">'+esc(ch.note||'')+'</textarea></div>'}).join('')+'</section>').join('')+
+ '<textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="확인 근거·보완사항·해당 없음 사유">'+esc(ch.note||'')+'</textarea></div>'}).join('')+(isTemp(c)&&a.some(x=>x.group===g&&x.gid==='facility')?'<div class="temp-note">'+tempNote(c)+'</div>':'')+'</section>').join('')+
  '<div class="row topgap">'+button('이전','step','','data-step="'+(T(c.task).facility?1:0)+'"')+button('다음: 결과·출력','step','primary','data-step="3"')+'</div></section>'
 }
 function legacyDetails(c){return c.legacyReview?.length?'<details class="legacy-review"><summary>이전 버전 검토 기록 ('+c.legacyReview.length+'개) · 재확인 필요</summary>'+note('이전 체크리스트는 항목 순서가 달라졌으므로 새 항목에 자동 반영하지 않았습니다. 원본 백업과 아래 기록을 참고하여 재검토하세요.','warn')+'<ul>'+c.legacyReview.map(x=>'<li>'+esc(x.id)+' · '+esc(statusName[x.status]||'미확인')+(x.note?' — '+esc(x.note):'')+'</li>').join('')+'</ul></details>':''}

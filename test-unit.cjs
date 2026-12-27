@@ -87,6 +87,12 @@ test('혼재 항목: 맨 위에 결론부터, 판정하지 못하면 이유 표�
  assert.equal(a[0],'위험물 혼재 가능 여부와 이격거리');assert.match(a[1],/^함께 저장 금지\n2곳으로 나눠 저장/);assert.match(first('2',[[18,1000,1000],[31,200,4000]])[1],/^1m 이상 떼어 함께 저장 가능/);
  assert.match(first('2',[...two,[18,1000,1000]])[1],/^함께 저장할 수 없는 조합 있음/);assert.match(first('2',two,"{samePlace:'no'}")[1],/^다른 장소에 따로 보관/);assert.match(first('',two)[1],/^시설 유형을 선택/);
  assert.equal(a[2],run("criterionKey('task',I('함께 보관하는 위험물의 이격거리','R:별표 18','I'))"));assert.notEqual(first('2',[[31,200,4000],[34,1000,4000]],"{samePlace:'no'}")[0],a[0])});
+test('임시저장 준용 기준: 조례가 정한 공지·경계표시·소화기는 빼고 안내로 모음',()=>{
+ for(const fa of ['2','3','4','7','8'])for(const b of ['2026-12-27','2027-03-01']){const q=MIX(fa,[[34,1000,20000],[18,1000,10000]],"{basis:'"+b+"'}",'temporary'),l=JSON.parse(run("JSON.stringify(checklist("+q+").filter(v=>v.gid==='facility').map(v=>[v.title,v.hint]))"));
+  assert.ok(l.length>3);for(const [t,h] of l){assert.doesNotMatch(t,/보유공지|저장구역의 경계표시/);assert.doesNotMatch(h,/수동식소화기|자동차용소화기|조례의 임시 장소 공지/)}
+  assert.match(run("checkBody("+q+")"),/보유공지·경계표시·소화기는 조례를 적용합니다/)}
+ assert.match(run("checklist("+MIX('8',[[34,1000,20000]])+").map(v=>v.title).join()"),/보유공지/);assert.doesNotMatch(run("checkBody("+MIX('8',[[34,1000,20000]])+")"),/조례를 적용합니다/);
+ assert.match(run("checklist("+MIX('8',[[34,1000,20000]])+").find(v=>v.title.startsWith('보호대상과의 안전거리')).hint"),/주거 10m/)});
 test('보관 기준표: 전체 품목 판정과 같은 결과',()=>{
  const got=JSON.parse(run("JSON.stringify(['2','8','3'].map(fa=>{const o={};for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++){const l=g=>MATERIALS.filter(m=>m.group==='제'+g+'류').flatMap(m=>{const n=Number(m.id);return ([4,10].includes(n)||n===50?['yes','no']:n===29?['p','al','n']:g===4?['n','al','o']:['']).map(k=>({no:n,g,k}))}),s=new Set(l(a).flatMap(x=>l(b).map(y=>mixPair(x,y,fa).s)));o[a+'-'+b]=s.has('gap')?s.has('no')?'if':'ok':'no'}return o}))"));
  ['2','8','3'].forEach((fa,i)=>{const h=run("keepTable("+MIX(fa,[])+")"),rows=[...h.matchAll(/<th scope="row"[^>]*>(\d)류<\/th>(.*?)<\/tr>/g)];assert.equal(rows.length,6);

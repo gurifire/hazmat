@@ -198,6 +198,10 @@
       "pass": true
     },
     {
+      "name": "임시저장 준용 기준: 조례가 정한 공지·경계표시·소화기는 빼고 안내로 모음",
+      "pass": true
+    },
+    {
       "name": "보관 기준표: 전체 품목 판정과 같은 결과",
       "pass": true
     },
@@ -682,7 +686,7 @@
       "pass": true
     }
   ],
-  "passed": 170,
-  "total": 170,
+  "passed": 171,
+  "total": 171,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
