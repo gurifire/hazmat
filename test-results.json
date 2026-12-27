@@ -182,6 +182,18 @@
       "pass": true
     },
     {
+      "name": "혼합 보관: 55개 품목 전체 조합을 별표 18 Ⅲ 제2·3호와 대조",
+      "pass": true
+    },
+    {
+      "name": "혼합 보관: 나누는 장소 수와 탱크 간격",
+      "pass": true
+    },
+    {
+      "name": "혼합 보관: 체크리스트에는 해당할 때만, 업무별로, 답 저장·복원",
+      "pass": true
+    },
+    {
       "name": "시설 단계: 검토 업무에 필요한 내용만",
       "pass": true
     },
@@ -654,7 +666,7 @@
       "pass": true
     }
   ],
-  "passed": 163,
-  "total": 163,
+  "passed": 166,
+  "total": 166,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

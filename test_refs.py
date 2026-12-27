@@ -18,6 +18,7 @@ for(const f of eval(files))vm.runInContext(fs.readFileSync(process.argv[1]+'/src
 console.log(vm.runInContext(`(()=>{const M=new Map(),put=(w,t,r,h)=>{if(!r)return;const k=t+'|'+r;let e=M.get(k);if(!e)M.set(k,e={w,t,r,p:r.split(';').filter(Boolean).flatMap(v=>{const [k,...q]=v.split(':');return LAW[k]?refParts(q.join(':')).map(p=>[k,lawPart(p)||p]):[['?',v]]}),h:[]});if(h&&!e.h.includes(h))e.h.push(h)};
 for(const basis of ['2026-12-24','2027-03-01'])for(const t of TASKS)for(const fa of ['',...FACILITIES.map(x=>x.id)])for(const [mid,d,q] of [['31','200','50'],['31','200','4000'],['31','200','40000'],['31','200','500000'],['34','1000','900000000'],['32','400','4000']])for(const buried of ['','yes']){
  const c={...makeCase(t.id),basis,facility:fa,samePlace:'yes',buried,materials:[{mid,d,q,confirm:true}]};checklist(c).forEach(a=>put('체크 '+t.id,a.title,a.ref,a.hint));if(fa)legalDuties(c).forEach(x=>put('의무',x.name,x.ref,x.why));if(fa&&TASK_DUTY[t.id])taskDutyRows(c).forEach(x=>put('시설 '+t.id,x.name,x.ref,x.why));put('업무',t.name,legalRefs(c,t),'')}
+for(const basis of ['2026-12-24','2027-03-01'])for(const t of MIX_TASKS)for(const fa of FACILITIES.map(x=>x.id))for(const l of [[['6','300','30000'],['51','300','3000']],[['31','200','40000'],['34','1000','100000']],[['31','200','4000000'],['23','20','900'],['19','10','50'],['40','10','455']],[['18','1000','1000'],['33','400','400000'],['6','300','300']],[['51','300','3000000'],['53','300','3000']]]){const c={...makeCase(t),basis,facility:fa,samePlace:'yes',materials:l.map(([mid,d,q])=>({mid,d,q,confirm:true}))};mixCheck(c).forEach(a=>put('혼합 '+fa,a.title,a.rx,a.h))}
 for(const v of VIOLATIONS)for(const g of ['','1','2','3','4']){const c={...makeCase('enforce'),basis:'2027-03-01',disposition:v.kind,violation:v.k,degree:g,facility:'10',manualRatio:'250',due:'2026-12-30'};checklist(c).forEach(a=>put('절차 '+v.kind,a.title,a.ref,a.hint))}
 DEADLINES.forEach((d,i)=>put('기한',d[0],d[2],filingText(i)));
 return JSON.stringify({pairs:[...M.values()],text:LAW_TEXT})})()`,ctx))'''
@@ -30,7 +31,7 @@ for k,arts in D['text'].items():
         tb=''.join(l[3:] for l in t.split('\n') if l.startswith('(표)'))
         if tb:need(re.sub(r'\s','',tb)==S[k][a+' 표']['x'],f'앱 안 표 {k} {a}')
 # 입력값으로 계산한 숫자(원문에 없는 것이 정상)
-CALC=re.compile(r'변경 후 [\d,.]+배|합산 [\d,.]+배|^[\d,.]+배:|현재 [\d,.]+배로|입력한 배수 [\d,.]+배|제4류 [\d,.]+배:|제4류 배수 [\d,.]+배|이 건은 [\d,.]+배라|입력 용량 기준 [\d,]+ L|용량 [\d,]+ ?L|[\d,]+원|→ \d+일|\(\d+일 → \d+일\)|24만 L 이상 지상탱크|허가수량 기준: [\d,.]+배|× \d+일|\d+일 → |→ [\d,.]+만원|\d{4}\. \d+\. \d+\.')
+CALC=re.compile(r'변경 후 [\d,.]+배|합산 [\d,.]+배|^[\d,.]+배:|현재 [\d,.]+배로|입력한 배수 [\d,.]+배|제4류 [\d,.]+배:|제4류 배수 [\d,.]+배|이 건은 [\d,.]+배라|입력 용량 기준 [\d,]+ L|용량 [\d,]+ ?L|[\d,]+원|→ \d+일|\(\d+일 → \d+일\)|24만 L 이상 지상탱크|[가-힣) ][\d,.]+배: |^[\d]+번 장소|\d+구역|옆 탱크 방향 공지 [\d,.]+m|합산 [\d,.]+배: |허가수량 기준: [\d,.]+배|× \d+일|\d+일 → |→ [\d,.]+만원|\d{4}\. \d+\. \d+\.')
 KEY=['소방민원정보시스템','청문','의견제출','이의제기','자진 납부','가산금','송치','형사입건','행정심판','양벌','합의서','수리 사실','증거','과징금','재차','공휴일','대리자','가사용','구조안전점검','기술검토','중복','상호응원','교육','소화기','방화벽','안전관리책임자','일지']
 ALIAS={'이의제기':['이의제기'],'자진 납부':['자진'],'양벌':['그행위자를벌하는외','행위자를벌하는외'],'증거':['출입','검사'],'행정심판':['행정심판'],'재차':['재차'],'송치':['송치'],'기술검토':['기술검토','기술원의검토'],'중복':['중복'],'구조안전점검':['구조안전점검','특정·준특정','정기점검'],'합의서':['합의서']}
 for x in D['pairs']:

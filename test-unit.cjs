@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -62,6 +62,27 @@ test('처분 결과 기록의 근거는 처리규정 제9조',()=>{for(const [d,
  assert.match(run("refs('P:제13조')"),/<button[^>]+data-action="law-text"[^>]+data-part="제13조"/);assert.match(run("refs('L:제12조제1호')"),/data-law="L" data-part="제12조제1호"/);assert.match(run("lawTextHTML('L','제12조제1호')"),/href="https:\/\/www\.law\.go\.kr\/법령\/위험물안전관리법\/제12조"/);assert.match(run("refs('R:별표 2')"),/href="https/);assert.equal((run("refs('P:제13조;P:제13조')").match(/<button/g)||[]).length,1)});
 test('준용 별표는 수치가 필요한 항목에만 추가',()=>{const l=JSON.parse(run("JSON.stringify(checklist({...makeCase('install'),facility:'13',samePlace:'yes',materials:[{mid:'31',d:'200',q:'4000',confirm:true}]}).map(v=>[v.title,v.ref]))"));for(const [t,r] of l)if(/별표 1[78]/.test(r))assert.doesNotMatch(r,/별표 4(?!\d)/,t);assert.ok(l.some(([,r])=>/별표 16;R:별표 4/.test(r)))});
 test('선택창: 줄이 어긋나는 optgroup 미사용',()=>{for(const f of fs.readdirSync(path.join(root,'src')))assert.doesNotMatch(fs.readFileSync(path.join(root,'src',f),'utf8'),/<optgroup/)});
+const MIX=(fa,ms,x="{}",t='install')=>"({...makeCase('"+t+"'),facility:'"+fa+"',samePlace:'yes',materials:"+JSON.stringify(ms.map(([mid,d,q,mix])=>({mid:String(mid),d:String(d),q:String(q),confirm:true,...(mix?{mix}:{})})))+",..."+x+"})";
+test('혼합 보관: 55개 품목 전체 조합을 별표 18 Ⅲ 제2·3호와 대조',()=>{
+ // 앱 코드와 따로 만든 기준표: [유별, 품목 번호, 성상]
+ const items=[];for(let n=1;n<=55;n++){const g=n<=10?1:n<=18?2:n<=29?3:n<=39?4:n<=50?5:6;const ks=[4,10].includes(n)?['yes','no']:n===29?['p','al','n']:n===50?['yes','no']:g===4?['n','al','o']:[''];for(const k of ks)items.push({n,g,k})}
+ const P=x=>x.n===23||x.n===29&&x.k==='p',A=x=>x.n===21||x.n===22||x.n===29&&x.k==='al',O5=x=>x.n===40||x.n===50&&x.k==='yes';
+ const want=(a,b,fa)=>{if(a.g===b.g)return a.g===3&&P(a)!==P(b)?'no':'same';if(!['2','8'].includes(fa))return 'no';const [x,y]=a.g<b.g?[a,b]:[b,a];
+  return x.g===1&&y.g===5&&x.k!=='yes'||x.g===1&&y.g===6||x.g===1&&P(y)||x.g===2&&y.g===4&&x.n===18||A(x)&&y.g===4&&y.k==='al'||x.g===4&&x.k==='o'&&O5(y)?'gap':'no'};
+ const got=JSON.parse(run("JSON.stringify("+JSON.stringify(items)+".map((a,i,l)=>['2','3','8'].map(fa=>l.map(b=>mixPair({no:a.n,g:a.g,k:a.k},{no:b.n,g:b.g,k:b.k},fa).s))))"));let n=0;
+ items.forEach((a,i)=>['2','3','8'].forEach((fa,j)=>items.forEach((b,m)=>{assert.equal(got[i][j][m],want(a,b,fa),JSON.stringify([a,b,fa]));n++})));assert.ok(n>10000)});
+test('혼합 보관: 나누는 장소 수와 탱크 간격',()=>{const R=(...a)=>JSON.parse(run("(R=>JSON.stringify(R&&{h:R.head,r:R.rooms.map(l=>l.map(x=>x.no)),e:R.extra.map(x=>x.join(': '))}))(mixResult("+MIX(...a)+"))"));
+ let x=R('2',[[6,300,3000],[51,300,3000]]);assert.equal(x.h,'1m 이상 떼어 함께 저장 가능');assert.equal(x.r.length,1);
+ x=R('2',[[6,300,3000],[51,300,3000],[31,200,4000],[40,10,455],[23,20,900],[19,10,50]]);assert.equal(x.r.length,5);assert.ok(x.e.some(t=>/황린 45배.*5구역 이상.*0\.3m/.test(t)));
+ assert.equal(R('2',[[4,50,100],[40,10,50]]).h,'성상을 선택하세요');assert.equal(R('2',[[4,50,100,'yes'],[40,10,50]]).h,'2곳으로 나눠 저장');
+ assert.match(R('5',[[31,200,4000],[34,1000,80000]]).e[0],/0\.5m 이상\(용량 합계 100배 이하\)/);assert.match(R('5',[[31,200,4000],[34,1000,80001]]).e[0],/1m 이상\(용량 합계 100배 초과\)/);
+ assert.match(R('3',[[31,200,500000],[34,1000,100000]]).e[0],/4m 이상/);assert.match(R('3',[[51,300,1000000],[53,300,3000]]).e[0],/1\.67m 이상/);
+ assert.match(R('8',[[6,300,3000],[51,300,3000]]).e[0],/질산염류.*IMDG/);assert.equal(R('1',[[6,300,3000],[31,200,3000]]).h,'1m 기준 적용 대상 아님');assert.equal(run("mixResult("+MIX('2',[[6,300,3000]])+")"),null);
+ assert.equal(run("mixResult({..."+MIX('2',[[6,300,3000],[51,300,3000]])+",samePlace:'no'})"),null)});
+test('혼합 보관: 체크리스트에는 해당할 때만, 업무별로, 답 저장·복원',()=>{const n=(...a)=>run("checklist("+MIX(...a)+").filter(v=>v.title==='함께 보관하는 위험물의 이격거리').length"),two=[[6,300,3000],[51,300,3000]];
+ for(const t of ['install','change','complete','quantity','inspection'])assert.equal(n('2',two,'{}',t),1,t);assert.equal(n('2',two,"{basis:'2026-12-27'}",'temporary'),1);assert.equal(n('2',two,'{}','manager'),0);assert.equal(n('2',[[6,300,3000]]),0);
+ equalExpr("(a=>[...new Set(a)].length)(["+MIX('2',two)+","+MIX('2',[[6,300,3000],[31,200,3000]])+"].map(c=>mixCheck(c)[0].title+mixCheck(c)[0].ref))",1);
+ equalExpr("sanitizeCase("+MIX('2',[[4,50,100,'no'],[40,10,50]])+").materials.map(m=>m.mix||'')",['no','']);assert.doesNotMatch(run("calcBody("+MIX('2',two,'{}','manager')+",true)"),/mixResult/)});
 test('시설 단계: 검토 업무에 필요한 내용만',()=>{const W=(t,fa,q='100000')=>run("integratedWorkspace({...makeCase('"+t+"'),facility:'"+fa+"',samePlace:'yes',materials:[{mid:'34',d:'1000',q:'"+q+"',confirm:true}]},true)");
  const ch=W('change','10');for(const w of ['시설별 법정의무','위험물안전관리자 선임','정기점검','시설 운영·허가 구분','지하 매설 취급탱크','연계 업무'])assert.ok(!ch.includes(w),w);assert.match(ch,/탱크를 바꾸면 대상/);assert.match(ch,/이 조건의 설치·구조 기준/);
  assert.match(W('change','1','1000000'),/기술검토/);assert.doesNotMatch(W('change','1'),/기술원 기술검토/);assert.match(W('prevention','2','1000'),/비대상/);assert.match(W('inspection','10'),/시설별 법정의무/);

@@ -278,7 +278,7 @@ function applyHints(c,list){
   h=h===undefined?'':hintOf(h,X);
   if(h===null)continue;
   const r=typeof h==='object'?{...v,title:h.t,hint:h.h}:{...v,hint:h||''};
-  if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);
+  if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);else if(v.rx)r.ref=v.rx;
   if(r.hint&&hintStale(r.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
   out.push(r);
  }

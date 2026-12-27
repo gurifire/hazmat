@@ -313,3 +313,17 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .lawtext .hit p:last-child{margin-bottom:0}
 .lawfoot{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .ref-in{background:none;border:0;padding:0;font:inherit;font-size:13px;line-height:1.6;color:inherit;cursor:pointer;text-align:left}
+/* 함께 보관할 때 이격거리 */
+.mix-head{margin:10px 0 2px;font-size:22px;font-weight:800;line-height:1.4;color:var(--ink)}
+.mix-sub{margin:0 0 6px;font-size:15px;line-height:1.65;word-break:keep-all}
+.mix-ask{margin-top:12px}
+.mix-rooms,.mix-rows{list-style:none;margin:12px 0 0;padding:0}
+.mix-rooms li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}
+.mix-rooms em{display:block;font-style:normal;font-weight:700;color:var(--blue)}
+.mix-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55}
+.mix-rows li>div{display:flex;flex-wrap:wrap;gap:0 7px;font-weight:700;color:var(--ink)}
+.mix-rows i{font-style:normal;color:var(--muted)}
+.mix-rows p{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted);word-break:keep-all}
+.mix .refs{margin-top:10px}
+@media(max-width:720px){.tool-modes .btn:last-child:nth-child(odd){grid-column:1/-1}}
+.mix-pairs{margin-top:10px;border-top:1px solid var(--line)}.mix-pairs summary{display:list-item;cursor:pointer;padding:13px 2px;min-height:48px;font-weight:700;font-size:15px;color:var(--blue)}.mix-pairs .mix-rows{margin-top:0}
