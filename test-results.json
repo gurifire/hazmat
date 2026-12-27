@@ -190,6 +190,10 @@
       "pass": true
     },
     {
+      "name": "보관 기준표: 전체 품목 판정과 같은 결과",
+      "pass": true
+    },
+    {
       "name": "운반 혼재: 유별 조합, 차량 수, 10분의 1 이하 제외",
       "pass": true
     },
@@ -670,7 +674,7 @@
       "pass": true
     }
   ],
-  "passed": 167,
-  "total": 167,
+  "passed": 168,
+  "total": 168,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

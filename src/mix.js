@@ -123,20 +123,35 @@ function moveResult(c){
  const cars=on.length?mixRooms(on,'',(a,b)=>moveOk(a.g,b.g)?'ok':'no',x=>String(x.g)):[];
  return {list,on,off,pairs,cars,head:list.length<2?'':cars.length>1?'차량 '+cars.length+'대로 나눠 운반':'함께 실을 수 있음',tone:cars.length>1?'bad':'good'};
 }
+// 1~6류 기준표. cell(a,b) → [모양, 기호, 읽는 말]
+function mixTable(has,cell){
+ const N=[1,2,3,4,5,6];
+ return '<table class="mix-table"><thead><tr><td aria-hidden="true"></td>'+N.map(g=>'<th scope="col" class="'+(has(g)?'on':'')+'">'+g+'류</th>').join('')+'</tr></thead><tbody>'+N.map(a=>'<tr><th scope="row" class="'+(has(a)?'on':'')+'">'+a+'류</th>'+N.map(b=>{const [k,t,say]=a===b?['self','·','같은 유별']:cell(a,b);return '<td class="'+k+(a!==b&&has(a)&&has(b)?' on':'')+'"><span aria-label="'+say+'">'+t+'</span></td>'}).join('')+'</tr>').join('')+'</tbody></table>';
+}
+// 보관 기준표(별표 18 Ⅲ 제2·3호): 옥내·옥외저장소만 예외 조합이 있고 탱크저장소는 모두 금지.
+const KEEP_IF={'1-3':'제3류가 황린(함유 포함)일 때','1-5':'제1류가 알칼리금속의 과산화물(함유 포함)이 아닐 때','2-4':'제2류가 인화성고체일 때','3-4':'제3류가 알킬알루미늄등이고, 제4류가 알킬알루미늄·알킬리튬을 함유한 것일 때','4-5':'둘 다 유기과산화물(함유 포함)일 때'};
+function keepTable(c){
+ const {list}=mixItems(c),has=g=>list.some(x=>x.g===g),tank=['3','4','5','6','7','9'].includes(c.facility),key=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
+ const cell=(a,b)=>!tank&&key(a,b)==='1-6'?['ok','○','1m 이상 떼어 함께 저장 가능']:!tank&&KEEP_IF[key(a,b)]?['if','△','조건에 맞으면 1m 이상 떼어 함께 저장 가능']:['no','×','함께 저장 금지'];
+ return '<section class="needs mix" aria-label="유별 보관 기준표"><h5 class="mix-tt">유별 보관 기준표 ('+(tank?'탱크저장소':'옥내·옥외저장소')+')</h5>'+mixTable(has,cell)+
+ '<p class="mix-key">'+(tank?'× 함께 저장 금지. 탱크저장소는 유별이 다르면 예외가 없습니다.':'○ 1m 이상 떼어 함께 저장 가능 · △ 아래 조건에 맞으면 1m 이상 떼어 가능 · × 함께 저장 금지')+'</p>'+
+ (tank?'':'<dl>'+Object.entries(KEEP_IF).map(([k,v])=>'<div'+(k.split('-').every(g=>has(Number(g)))?' class="on"':'')+'><dt>△ '+k.replace('-','류 + ')+'류</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>')+
+ '<dl><div><dt>같은 제3류</dt><dd>황린과 금수성물질은 함께 저장 금지</dd></div></dl><div class="refs">'+refs('R:별표 18')+'</div></section>';
+}
 function moveHTML(c){
- const R=moveResult(c),has=g=>R.on.some(x=>x.g===g),N=[1,2,3,4,5,6],names=g=>'제'+g+'류 '+[...new Set(R.on.filter(x=>x.g===g).map(x=>x.name))].join(', ');
+ const R=moveResult(c),has=g=>R.on.some(x=>x.g===g),names=g=>'제'+g+'류 '+[...new Set(R.on.filter(x=>x.g===g).map(x=>x.name))].join(', ');
  return '<section class="needs mix" aria-label="차량으로 운반할 때 혼재 여부"><h4>차량으로 운반할 때 혼재 여부</h4>'+
  (R.head?'<p class="mix-head '+R.tone+'">'+esc(R.head)+'</p><p class="mix-sub">'+esc(R.cars.length>1?'한 차량에 함께 실을 수 없는 유별이 있습니다.':R.pairs.length?'유별이 달라도 혼재가 허용되는 조합입니다.':R.on.length>1?'같은 유별이어서 혼재 금지 대상이 아닙니다.':'지정수량 10분의 1 이하인 위험물에는 혼재 금지가 적용되지 않습니다.')+'</p>':'')+
  (hintStale('R:별표 19',lawDate(c))?note('개정된 조문이 있어 원문을 먼저 확인하세요. 아래는 개정 전 기준입니다.','bad'):'')+
  (R.cars.length>1?'<ol class="mix-rooms">'+R.cars.map((l,i)=>'<li><b>차량 '+(i+1)+'</b><span>'+esc(mixGroups(l))+'</span></li>').join('')+'</ol>':'')+
  (R.pairs.length?'<ul class="mix-rows topgap">'+R.pairs.map(p=>'<li><div><span>'+esc(names(p.a))+'</span><i>↔</i><span>'+esc(names(p.b))+'</span></div>'+badge(p.ok?'혼재 가능':'혼재 금지',p.ok?'good':'bad')+'</li>').join('')+'</ul>':'')+
  (R.off.length?'<dl><div><dt>적용 제외</dt><dd>'+esc(R.off.map(x=>x.name+' '+prettyNumber(fmt(x.v,3))+'배').join(', '))+': 지정수량 10분의 1 이하여서 다른 유별과 함께 실을 수 있음</dd></div></dl>':'')+
- '<h5 class="mix-tt">유별 혼재 기준표</h5><table class="mix-table"><thead><tr><td aria-hidden="true"></td>'+N.map(g=>'<th scope="col" class="'+(has(g)?'on':'')+'">'+g+'류</th>').join('')+'</tr></thead><tbody>'+N.map(a=>'<tr><th scope="row" class="'+(has(a)?'on':'')+'">'+a+'류</th>'+N.map(b=>{const ok=moveOk(a,b);return '<td class="'+(a===b?'self':ok?'ok':'no')+(a!==b&&has(a)&&has(b)?' on':'')+'">'+(a===b?'<span aria-label="같은 유별">·</span>':'<span aria-label="'+(ok?'혼재 가능':'혼재 금지')+'">'+(ok?'○':'×')+'</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table>'+
+ '<h5 class="mix-tt">유별 혼재 기준표</h5>'+mixTable(has,(a,b)=>moveOk(a,b)?['ok','○','혼재 가능']:['no','×','혼재 금지'])+
  '<dl><div><dt>고압가스</dt><dd>위험물과 함께 적재 금지(소방청장이 고시한 것은 제외)</dd></div></dl><div class="refs">'+refs('R:별표 19')+'</div></section>';
 }
 // 계산기 탭: 같은 품목으로 보관과 운반을 바꿔 가며 본다.
 const mixMode=()=>state.view==='tools'&&state.tools==='mix'&&state.toolValues.mixMode==='move'?'move':'keep';
-const mixPanel=c=>mixMode()==='move'?moveHTML(c):mixHTML(c);
+const mixPanel=c=>mixMode()==='move'?moveHTML(c):mixHTML(c)+(state.view==='tools'&&state.tools==='mix'?keepTable(c):'');
 function mixTool(c){
  const move=mixMode()==='move',tabs='<div class="mix-mode" role="group" aria-label="확인할 기준">'+[['keep','보관할 때'],['move','차량으로 운반할 때']].map(([k,t])=>button(t,'mix-mode',(k==='move')===move?'on':'','data-mode="'+k+'" aria-pressed="'+((k==='move')===move)+'"')).join('')+'</div>';
  if(!move)return tabs+(new Set(mixItems(c).list.map(x=>x.no)).size<2?note('보관할 시설을 고르고 품목을 2개 이상 추가하면 이격거리가 나옵니다.'):'')+calcBody(c,false,true,select('facility','보관 시설',c.facility,facilityOptions(c)))+'<div class="row">'+button('시설 의무까지 이어서 판단','go-calc')+'</div>';
