@@ -327,3 +327,11 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .mix .refs{margin-top:10px}
 @media(max-width:720px){.tool-modes .btn:last-child:nth-child(odd){grid-column:1/-1}}
 .mix-pairs{margin-top:10px;border-top:1px solid var(--line)}.mix-pairs summary{display:list-item;cursor:pointer;padding:13px 2px;min-height:48px;font-weight:700;font-size:15px;color:var(--blue)}.mix-pairs .mix-rows{margin-top:0}
+.mix-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px}
+.mix-mode .btn{min-height:48px}.mix-mode .btn.on{border-color:var(--blue);background:var(--soft);color:var(--blue);font-weight:700}
+.mix-tt{margin:18px 0 8px;font-size:15px;color:var(--ink)}
+.mix-table{width:100%;max-width:440px;border-collapse:collapse;table-layout:fixed;font-size:15px;text-align:center}
+.mix-table th,.mix-table td{padding:8px 0;border:1px solid var(--line);color:var(--ink)}
+.mix-table th{font-weight:600;font-size:14px}.mix-table th.on{color:var(--blue);font-weight:800}
+.mix-table .self{color:var(--muted)}.mix-table td.ok{color:var(--good);font-weight:700}.mix-table td.no{color:var(--muted)}
+.mix-table td.on{outline:2px solid var(--blue);outline-offset:-2px;font-weight:800}.mix-table td.no.on{color:var(--bad)}

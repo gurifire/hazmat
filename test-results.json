@@ -190,6 +190,10 @@
       "pass": true
     },
     {
+      "name": "운반 혼재: 유별 조합, 차량 수, 10분의 1 이하 제외",
+      "pass": true
+    },
+    {
       "name": "혼합 보관: 체크리스트에는 해당할 때만, 업무별로, 답 저장·복원",
       "pass": true
     },
@@ -666,7 +670,7 @@
       "pass": true
     }
   ],
-  "passed": 166,
-  "total": 166,
+  "passed": 167,
+  "total": 167,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

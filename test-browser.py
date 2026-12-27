@@ -96,7 +96,7 @@ with sync_playwright() as p:
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
     test('TXT·CSV·보완사항 파일 저장',lambda:'용도폐지' in dl('main [data-action=report-txt]') and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.4' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.5' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -180,7 +180,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.4.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.5.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -257,7 +257,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.4.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.4.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.5.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.5.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -276,10 +276,11 @@ with sync_playwright() as p:
             a='1m 이상 떼어 함께 저장 가능' in q.inner_text('#mixResult')
             q.click('main [data-action=add-material]');q.select_option('main [data-mat=mid][data-i="2"]','4');q.click('main [data-action=add-material]');q.select_option('main [data-mat=mid][data-i="3"]','40');b1='성상을 선택하세요' in q.inner_text('#mixResult')
             q.select_option('[data-mix="2"]','yes');t=q.inner_text('#mixResult');b2='2곳으로 나눠 저장' in t and '1번 장소' in t;q.select_option('main [data-field=facility]','3');t=q.inner_text('#mixResult');b3='예외가 없음' in t
-            x=q.evaluate('document.documentElement.scrollWidth<=innerWidth');q.reload();q.wait_for_timeout(300);d=q.evaluate("state.standalone.materials[2].mix");c5.close()
+            q.click('main [data-mode=move]');t=q.inner_text('#mixResult');b4='차량 3대로 나눠 운반' not in t and '차량 2대로 나눠 운반' in t and q.locator('.mix-table tbody td').count()==36;q.fill('main [data-mat=q][data-i="0"]','2000');b4=b4 and q.evaluate('document.documentElement.scrollWidth<=innerWidth');q.click('main [data-mode=keep]');b4=b4 and '예외가 없음' in q.inner_text('#mixResult')
+            x=b4 and q.evaluate('document.documentElement.scrollWidth<=innerWidth');q.reload();q.wait_for_timeout(300);d=q.evaluate("state.standalone.materials[2].mix");c5.close()
             if not (a and b1 and b2 and b3 and x and d=='yes'):return print(w,a,b1,b2,b3,x,d)
         return True
-    test('혼합 보관 이격거리: 휴대폰·PC에서 입력하면 바로 판정',mixt)
+    test('혼재·이격거리: 휴대폰·PC에서 보관·운반 바로 판정',mixt)
     # 뒤로가기
     c,g=page(360,780);J=g.evaluate;V=lambda:J("state.view+(state.view==='case'?state.step:'')")
     def back(n=1):

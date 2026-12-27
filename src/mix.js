@@ -20,7 +20,7 @@ function mixAskKey(x,all){
 function mixItems(c){
  const list=(c.materials||[]).map((r,i)=>({i,r,m:material(r.mid)})).filter(x=>x.m).map(x=>({...x,no:Number(x.m.id),g:Number(x.m.group.match(/\d/)[0]),k:x.r.mix||'',name:mixName(x.m)}));
  const r=ratio({...c,samePlace:'yes'});
- for(const x of list){x.ask=mixAskKey(x,list);if(x.ask==='fourth'&&!x.k)x.k='n';x.v=r.ok&&list.length===r.items.length?r.items[x.i]?.v:null}
+ for(const x of list){x.ask=mixAskKey(x,list);if(x.ask==='fourth'&&!x.k)x.k='n';const one=ratio({...c,samePlace:'yes',materials:[x.r]});x.v=one.ok?one.total:null}
  return {list,total:r.ok?r.total:null};
 }
 const isPhos=x=>x.no===23||x.no===29&&x.k==='p',isAlkyl=x=>[21,22].includes(x.no)||x.no===29&&x.k==='al',isWaterBan=x=>x.g===3&&!isPhos(x);
@@ -43,8 +43,8 @@ function mixPair(a,b,fac){
  return no;
 }
 // 함께 둘 수 없는 품목이 갈라지도록 가장 적은 수의 장소로 나눈다. 성상이 같은 품목은 한 묶음으로 본다.
-function mixRooms(list,fac){
- const sig=x=>x.no+'|'+x.k,keys=[...new Set(list.map(sig))],rep=keys.map(k=>list.find(x=>sig(x)===k)),n=rep.length,bad=(i,j)=>mixPair(rep[i],rep[j],fac).s==='no';
+function mixRooms(list,fac,rel=(a,b)=>mixPair(a,b,fac).s,sig=x=>x.no+'|'+x.k){
+ const keys=[...new Set(list.map(sig))],rep=keys.map(k=>list.find(x=>sig(x)===k)),n=rep.length,bad=(i,j)=>rel(rep[i],rep[j])==='no';
  // 관계가 똑같은 품목은 같은 곳에 둔다.
  const row=i=>rep.map((_,j)=>i===j?'':bad(i,j)?1:0),cls=[];
  for(let i=0;i<n;i++){const t=cls.find(a=>rep[a[0]].g===rep[i].g&&!bad(a[0],i)&&row(a[0]).every((v,j)=>j===i||j===a[0]||v===row(i)[j]));t?t.push(i):cls.push([i])}
@@ -113,6 +113,34 @@ function mixHTML(c){
  (R.rooms.length>1?'<ol class="mix-rooms">'+R.rooms.map((l,i)=>'<li><b>'+(i+1)+'번 장소</b><span>'+esc(mixGroups(l))+(new Set(l.map(x=>x.g)).size>1?' <em>유별 사이 1m 이상</em>':'')+'</span></li>').join('')+'</ol>':'')+
  (R.rows.length?'<details class="mix-pairs"'+(R.rows.length<=4?' open':'')+'><summary>조합별 판정 '+R.rows.length+'건</summary><ul class="mix-rows">'+R.rows.map(p=>'<li><div><span>'+esc(p.a)+'</span><i>↔</i><span>'+esc(p.b)+'</span></div>'+badge(...MIX_TAG[p.s])+(p.why?'<p>'+esc(p.why)+' (별표 18 Ⅲ '+p.n+')</p>':'')+'</li>').join('')+'</ul></details>':'')+
  (R.extra.length?'<dl>'+R.extra.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+'<div class="refs">'+refs(R.ref)+'</div></section>';
+}
+// ----- 차량 운반 혼재: 규칙 별표 19 부표 2. 지정수량 10분의 1 이하인 위험물에는 적용하지 않는다. -----
+const MOVE_OK=['1-6','2-4','2-5','3-4','4-5'];
+const moveOk=(a,b)=>a===b||MOVE_OK.includes(Math.min(a,b)+'-'+Math.max(a,b));
+function moveResult(c){
+ const {list}=mixItems(c),small=x=>!!x.v&&x.v.n>0n&&cmp(x.v,frac(1n,10n))<=0,on=list.filter(x=>!small(x)),off=list.filter(small);
+ const gs=[...new Set(on.map(x=>x.g))].sort(),pairs=[];gs.forEach((a,i)=>gs.slice(i+1).forEach(b=>pairs.push({a,b,ok:moveOk(a,b)})));
+ const cars=on.length?mixRooms(on,'',(a,b)=>moveOk(a.g,b.g)?'ok':'no',x=>String(x.g)):[];
+ return {list,on,off,pairs,cars,head:list.length<2?'':cars.length>1?'차량 '+cars.length+'대로 나눠 운반':'함께 실을 수 있음',tone:cars.length>1?'bad':'good'};
+}
+function moveHTML(c){
+ const R=moveResult(c),has=g=>R.on.some(x=>x.g===g),N=[1,2,3,4,5,6],names=g=>'제'+g+'류 '+[...new Set(R.on.filter(x=>x.g===g).map(x=>x.name))].join(', ');
+ return '<section class="needs mix" aria-label="차량으로 운반할 때 혼재 여부"><h4>차량으로 운반할 때 혼재 여부</h4>'+
+ (R.head?'<p class="mix-head '+R.tone+'">'+esc(R.head)+'</p><p class="mix-sub">'+esc(R.cars.length>1?'한 차량에 함께 실을 수 없는 유별이 있습니다.':R.pairs.length?'유별이 달라도 혼재가 허용되는 조합입니다.':R.on.length>1?'같은 유별이어서 혼재 금지 대상이 아닙니다.':'지정수량 10분의 1 이하인 위험물에는 혼재 금지가 적용되지 않습니다.')+'</p>':'')+
+ (hintStale('R:별표 19',lawDate(c))?note('개정된 조문이 있어 원문을 먼저 확인하세요. 아래는 개정 전 기준입니다.','bad'):'')+
+ (R.cars.length>1?'<ol class="mix-rooms">'+R.cars.map((l,i)=>'<li><b>차량 '+(i+1)+'</b><span>'+esc(mixGroups(l))+'</span></li>').join('')+'</ol>':'')+
+ (R.pairs.length?'<ul class="mix-rows topgap">'+R.pairs.map(p=>'<li><div><span>'+esc(names(p.a))+'</span><i>↔</i><span>'+esc(names(p.b))+'</span></div>'+badge(p.ok?'혼재 가능':'혼재 금지',p.ok?'good':'bad')+'</li>').join('')+'</ul>':'')+
+ (R.off.length?'<dl><div><dt>적용 제외</dt><dd>'+esc(R.off.map(x=>x.name+' '+prettyNumber(fmt(x.v,3))+'배').join(', '))+': 지정수량 10분의 1 이하여서 다른 유별과 함께 실을 수 있음</dd></div></dl>':'')+
+ '<h5 class="mix-tt">유별 혼재 기준표</h5><table class="mix-table"><thead><tr><td aria-hidden="true"></td>'+N.map(g=>'<th scope="col" class="'+(has(g)?'on':'')+'">'+g+'류</th>').join('')+'</tr></thead><tbody>'+N.map(a=>'<tr><th scope="row" class="'+(has(a)?'on':'')+'">'+a+'류</th>'+N.map(b=>{const ok=moveOk(a,b);return '<td class="'+(a===b?'self':ok?'ok':'no')+(a!==b&&has(a)&&has(b)?' on':'')+'">'+(a===b?'<span aria-label="같은 유별">·</span>':'<span aria-label="'+(ok?'혼재 가능':'혼재 금지')+'">'+(ok?'○':'×')+'</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table>'+
+ '<dl><div><dt>고압가스</dt><dd>위험물과 함께 적재 금지(소방청장이 고시한 것은 제외)</dd></div></dl><div class="refs">'+refs('R:별표 19')+'</div></section>';
+}
+// 계산기 탭: 같은 품목으로 보관과 운반을 바꿔 가며 본다.
+const mixMode=()=>state.view==='tools'&&state.tools==='mix'&&state.toolValues.mixMode==='move'?'move':'keep';
+const mixPanel=c=>mixMode()==='move'?moveHTML(c):mixHTML(c);
+function mixTool(c){
+ const move=mixMode()==='move',tabs='<div class="mix-mode" role="group" aria-label="확인할 기준">'+[['keep','보관할 때'],['move','차량으로 운반할 때']].map(([k,t])=>button(t,'mix-mode',(k==='move')===move?'on':'','data-mode="'+k+'" aria-pressed="'+((k==='move')===move)+'"')).join('')+'</div>';
+ if(!move)return tabs+(new Set(mixItems(c).list.map(x=>x.no)).size<2?note('보관할 시설을 고르고 품목을 2개 이상 추가하면 이격거리가 나옵니다.'):'')+calcBody(c,false,true,select('facility','보관 시설',c.facility,facilityOptions(c)))+'<div class="row">'+button('시설 의무까지 이어서 판단','go-calc')+'</div>';
+ return tabs+'<section class="card"><h2>운반 혼재 여부</h2><p class="muted">한 차량에 실을 품목을 넣으세요. 수량은 지정수량 10분의 1 이하인지 가릴 때만 쓰며, 비워도 판정합니다.</p><div id="materialRows">'+materialRows(c)+'</div><div class="row topgap">'+button('＋ 품목 추가','add-material')+button('품목 초기화','clear-material','small danger')+'</div><div id="mixResult" aria-live="polite">'+moveHTML(c)+'</div></section>';
 }
 // 체크리스트: 입력한 품목과 시설에 맞는 이격거리를 답으로 적는다. 제목·근거를 고정해 품목이 바뀌어도 메모가 이어진다.
 const MIX_TASKS=['install','change','complete','quantity','inspection','temporary'];
