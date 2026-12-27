@@ -194,6 +194,10 @@
       "pass": true
     },
     {
+      "name": "혼재 항목: 맨 위에 결론부터, 판정하지 못하면 이유 표시, 기존 기록 유지",
+      "pass": true
+    },
+    {
       "name": "보관 기준표: 전체 품목 판정과 같은 결과",
       "pass": true
     },
@@ -678,7 +682,7 @@
       "pass": true
     }
   ],
-  "passed": 169,
-  "total": 169,
+  "passed": 170,
+  "total": 170,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

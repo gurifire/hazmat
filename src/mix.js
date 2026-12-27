@@ -104,9 +104,9 @@ function mixResult(c){
 }
 const MIX_TAG={gap:['1m 이상','good'],no:['함께 저장 금지','bad'],ask:['성상 선택','warn']};
 function mixHTML(c){
- const R=mixResult(c);if(!R)return '';
+ const R=mixResult(c);if(!R)return c.samePlace==='no'&&new Set(mixItems(c).list.map(x=>x.g)).size>1?note('다른 장소에 따로 보관하면 혼재·이격거리를 판정하지 않습니다. 한 저장소에 함께 둔다면 같은 장소에 보관을 선택하세요.'):'';
  const asks=!R.F||R.handle?[]:R.list.filter(x=>x.ask&&(['2','8'].includes(R.fac)||x.ask==='third'&&R.list.some(y=>y.g===3&&y.no!==29)));
- return '<section class="needs mix" aria-label="함께 보관할 때 이격거리"><h4>함께 보관할 때 이격거리</h4>'+(R.F?'<p class="needs-cond">'+esc(R.F.name)+'</p>':'')+
+ return '<section class="needs mix" aria-label="보관할 때 혼재 여부와 이격거리"><h4>보관할 때 혼재 여부와 이격거리</h4>'+(R.F?'<p class="needs-cond">'+esc(R.F.name)+'</p>':'')+
  (R.head?'<p class="mix-head '+R.tone+'">'+esc(R.head)+'</p><p class="mix-sub">'+esc(R.sub)+'</p>':'')+
  (hintStale(R.ref,lawDate(c))?note('개정된 조문이 있어 원문을 먼저 확인하세요. 아래는 개정 전 기준입니다.','bad'):'')+
  asks.map(x=>{const [q,o]=MIX_ASK[x.ask];return '<label class="field mix-ask">'+esc(x.name+': '+q)+'<select data-mix="'+x.i+'">'+(x.ask==='fourth'?'':'<option value="">선택하세요</option>')+o.map(([v,t])=>'<option value="'+v+'" '+(x.k===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'}).join('')+
@@ -161,8 +161,14 @@ function mixTool(c){
 const MIX_TASKS=['install','change','complete','quantity','inspection','temporary'];
 function mixCheck(c){
  if(!MIX_TASKS.includes(c.task))return [];
+ const put=(h,ref)=>[{...I('함께 보관하는 위험물의 이격거리','R:별표 18','I'),h:{t:'위험물 혼재 가능 여부와 이격거리',h},rx:ref}];
+ // 유별이 다른데 판정하지 못하면 항목을 숨기지 않고 이유를 적는다.
+ if(new Set(mixItems(c).list.map(x=>x.g)).size>1){
+  if(c.samePlace==='no')return put('다른 장소에 따로 보관하는 것으로 선택해 판정하지 않음. 한 저장소에 함께 둔다면 시설·위험물 단계에서 같은 장소에 보관을 선택','R:별표 18');
+  if(!f(c.facility))return put('시설 유형을 선택하면 함께 저장할 수 있는지 표시됩니다.','R:별표 18');
+ }
  const R=mixResult(c);if(!R||!R.F||!R.head&&!R.extra.length)return [];
- const h=[R.head&&R.head+(R.handle?'('+R.F.name+'는 저장소가 아님)':''),...(R.rooms.length>1?R.rooms.map((l,i)=>(i+1)+'번 장소: '+mixGroups(l)+(new Set(l.map(x=>x.g)).size>1?', 유별 사이 1m 이상':'')):[]),...(R.rooms.length===1&&R.rows.length?[mixGroups(R.list)+': 유별로 모아 정리']:[]),...R.rows.filter(p=>p.s==='ask').map(p=>p.a+' ↔ '+p.b+': 시설·위험물 단계의 질문에 답하면 정해짐'),...(no=>no.length<=3?no.map(p=>p.a+' ↔ '+p.b+': '+p.why):['함께 저장할 수 없는 조합 '+no.length+'건은 시설·위험물 단계의 조합별 판정에 표시'])(R.rows.filter(p=>p.s==='no')),...R.extra.map(([k,v])=>k+': '+v)].filter(Boolean).join('\n');
- return [{...I('함께 보관하는 위험물의 이격거리','R:별표 18','I'),h,rx:R.ref}];
+ const h=[R.rooms.length>1&&(R.rows.every(p=>p.s==='no')?'함께 저장 금지':'함께 저장할 수 없는 조합 있음'),R.head&&R.head+(R.handle?'('+R.F.name+'는 저장소가 아님)':''),...(R.rooms.length>1?R.rooms.map((l,i)=>(i+1)+'번 장소: '+mixGroups(l)+(new Set(l.map(x=>x.g)).size>1?', 유별 사이 1m 이상':'')):[]),...(R.rooms.length===1&&R.rows.length?[mixGroups(R.list)+': 유별로 모아 정리']:[]),...R.rows.filter(p=>p.s==='ask').map(p=>p.a+' ↔ '+p.b+': 시설·위험물 단계의 질문에 답하면 정해짐'),...(no=>no.length<=3?no.map(p=>p.a+' ↔ '+p.b+': '+p.why):['함께 저장할 수 없는 조합 '+no.length+'건은 시설·위험물 단계의 조합별 판정에 표시'])(R.rows.filter(p=>p.s==='no')),...R.extra.map(([k,v])=>k+': '+v)].filter(Boolean).join('\n');
+ return put(h,R.ref);
 }
 document.addEventListener('change',e=>{const el=e.target.closest?.('[data-mix]');if(!el)return;const c=calcContext(),r=c.materials[Number(el.dataset.mix)];if(!r)return;r.mix=el.value;resetChecks(c);render()});
