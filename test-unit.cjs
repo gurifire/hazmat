@@ -279,6 +279,15 @@ test('현황 상태 분류: 진행·보완·7일 경계·완료 및 만료 제�
  run("var today=TODAY(),mk=(label,offset,status='진행 중')=>({...makeCase('temporary'),label,start:dayAdd(today,offset),period:'1',facility:'2',status}),a0=mk('진행',9),a1=mk('보완',8),a2=mk('오늘',0),a3=mk('7일',7),a4=mk('지난날',-1),a5=mk('완료',1,'검토 기록 완료');a1.checks[checklist(a1)[0].id]={status:'fix',note:''};state.cases=[a0,a1,a2,a3,a4,a5]");
  equalExpr("['all','open','fix','soon','done'].map(caseCount)",[6,5,1,2,1]);
 });
+test('기한 지남: 처리기한은 시각까지, 완료 건 제외, 홈·검토함 표시',()=>{
+ equalExpr("caseCount('late')",1);equalExpr("[isLate('2026-12-28 09:00','2026-12-28 09:01'),isLate('2026-12-28 09:00','2026-12-28 08:59'),isLate('2026-12-28','2026-12-28 23:00'),isLate('2026-12-27','2026-12-28 00:00')]",[true,false,false,true]);
+ assert.match(run('lateAlert()'),/기한이 지난 건 1개/);run("state.caseFilter='all';go('cases')");const h=node('#main').innerHTML;assert.match(h,/기한 지남 1/);assert.ok(h.indexOf('지난날 ·')<h.indexOf('7일 ·'));assert.match(h,/승인기간 종료 [^<]*지남/);
+ run("var a4s=a4.status;a4.status='검토 기록 완료'");equalExpr("caseCount('late')",0);assert.equal(run('lateAlert()'),'');run("a4.status=a4s")});
+test('파일의 근거는 법령 이름으로, 다음 할 일은 끝난 뒤에만',()=>{
+ equalExpr("refText('R:별표 13;O:제11조제3항제2호;L:제5조')",'규칙 별표 13, 종전 조례 제11조제3항제2호, 법 제5조');
+ for(const t of JSON.parse(run('JSON.stringify(TASKS.map(t=>t.id))'))){run("var fx={...makeCase('"+t+"'),facility:'"+(t==='temporary'?'8':'3')+"',samePlace:'yes',start:'2026-12-28',period:'30',materials:[{mid:'34',d:'1000',q:'20000',confirm:true}]}");
+  for(const x of ['txtReport(fx)','csvReport(fx)'])assert.doesNotMatch(run(x),/(^|[^A-Za-z])(L|E|R|O|N|P|M|ME|B|A|C):(제|별표|부칙)/m,t);
+  equalExpr('nextSteps(fx).length',0);run("checklist(fx).forEach(a=>fx.checks[a.id]={status:'ok',note:''})");if(!['education','brigade','enforce'].includes(t))assert.ok(run('nextSteps(fx).length')>0,t);if(t!=='enforce')assert.doesNotMatch(run('keyText(fx)'),/undefined|null|입력/,t)}});
 test('홈 현황 4개 실제 버튼과 클릭 → 필터 → 해당 기록',()=>{
  run("go('home')");assert.equal((node('#main').innerHTML.match(/data-action="case-filter"/g)||[]).length,4);
  for(const [key,label,no] of [['fix','보완','완료'],['soon','오늘','지난날'],['done','완료','보완']]){

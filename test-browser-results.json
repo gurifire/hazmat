@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 177,
-  "total": 177,
+  "passed": 180,
+  "total": 180,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -153,6 +153,18 @@
     },
     {
       "name": "전 항목 확인 후 완료 처리",
+      "pass": true
+    },
+    {
+      "name": "소방검사 위반 → 행정처분 검토로 이어가기",
+      "pass": true
+    },
+    {
+      "name": "체크리스트: 상태·메모는 필요할 때 펼침",
+      "pass": true
+    },
+    {
+      "name": "접수일시는 기본 정보에서 입력, 유형을 바꿔도 유지",
       "pass": true
     },
     {

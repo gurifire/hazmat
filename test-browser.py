@@ -77,7 +77,7 @@ with sync_playwright() as p:
         g.click('main .step[data-step="0"]');g.fill('[data-field=facts]','발생 사실 요약');return n==5 and J("progress(active()).done")==5
     test('위반사실 입력해도 확인 5건 유지',chk)
     def none():
-        s=g.locator('.checkstatus').first;n=s.locator('[data-state=none]');bg=lambda:n.evaluate("e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderColor");s.locator('[data-state=fix]').click();g.mouse.move(0,0);g.wait_for_timeout(300);a=bg();n.click();g.mouse.move(0,0);g.wait_for_timeout(300);return n.get_attribute('aria-pressed')=='true' and a!=bg()
+        s=g.locator('.checkstatus').first;s.locator('.check-toggle').click();n=s.locator('[data-state=none]');bg=lambda:n.evaluate("e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderColor");s.locator('[data-state=fix]').click();g.mouse.move(0,0);g.wait_for_timeout(300);a=bg();n.click();g.mouse.move(0,0);g.wait_for_timeout(300);return n.get_attribute('aria-pressed')=='true' and a!=bg()
     J("window._e=state.active;newCase('closure')");g.click('main .step[data-step="2"]');test('미확인 단추: 누르면 선택 모양으로 바뀜',none);J("state.cases.pop();selectCase(_e)")
     test('기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지',lambda:(g.fill('[data-field=basis]','2027-03-01'),J("progress(active()).done==0&&progress(active()).unknown>0&&Object.values(active().checks).some(x=>x.note=='현장사진 3매')"))[-1])
     n=J("state.cases.length")
@@ -100,10 +100,26 @@ with sync_playwright() as p:
         t=g.inner_text('main');a='보완 1건 · 추가 확인 1건' in t and '보완 메모' in t and '3m 이상' in t and '1m 이상 떼어 함께 저장 가능' in t and '검토 현황' not in t and g.locator('main [data-action=finish]').is_disabled()
         g.locator('main [data-action=check-go]').first.click();g.wait_for_timeout(250);q=g.locator('.check.spot');y=q.bounding_box()['y'];a2=J('state.step')==2 and q.count()==1 and 0<y<400
         g.go_back();g.wait_for_timeout(250);return (a and a2 and J('state.step')==3) or print(a,a2,y)
+    def cont():
+        J("newCase('inspection');(c=>{c.label='검사A';c.facility='10';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'50000',confirm:true}];const L=checklist(c);c.checks[L[9].id]={status:'fix',note:'배수구 막힘'}})(active());state.step=3;render()");n=J('state.cases.length')
+        g.click('main [data-action=go-enforce]');g.wait_for_timeout(150);a=J("active().task+active().facility+active().label")=='enforce10검사A 처분' and '배수구 막힘' in g.input_value('[data-field=facts]') and J('state.cases.length')==n+1
+        g.go_back();g.wait_for_timeout(200);b=J("state.step")==3 and J("active().task")=='inspection';J("state.cases.splice(-2);state.active=state.cases.at(-1).id");return (a and b) or print(a,b)
+    test('소방검사 위반 → 행정처분 검토로 이어가기',cont)
+    def fold():
+        J("newCase('closure');state.step=2;render()");s=g.locator('.checkstatus').first;m=s.locator('.check-more');h=s.bounding_box()['height'];a=not m.is_visible() and h<60
+        s.locator('.check-toggle').click();b1=m.is_visible();s.locator('[data-state=na]').click();s.locator('textarea').fill('사유');J("render()");c1=g.locator('.checkstatus').first.locator('.check-more').is_visible() and g.locator('.check-more:visible').count()==1
+        J("state.cases.pop();state.active=state.cases.at(-1).id");return (a and b1 and c1) or print(a,b1,c1,h)
+    test('체크리스트: 상태·메모는 필요할 때 펼침',fold)
+    def first():
+        J("newCase('temporary')");g.fill('[data-field=receipt]','2026-12-28T09:03');g.locator('[data-field=receipt]').dispatch_event('input');a='2027-01-05' in g.inner_text('#processingCase') or '2027. 1. 5' in g.inner_text('#processingCase')
+        J("setField(active(),'facility','8');state.step=1;render()");b1=g.locator('[data-field=receipt]').count()==0 and J("caseProcessDate(active())")=='2027-01-05 09:03'
+        J("newCase('install')");g.fill('[data-field=receipt]','2026-12-28T09:03');g.select_option('[data-field=procId]',index=1);c1=J("active().receipt")=='2026-12-28T09:03' and bool(J("caseProcessDate(active())"))
+        J("state.cases.splice(-2);state.active=state.cases.at(-1).id");return (a and b1 and c1) or print(a,b1,c1)
+    test('접수일시는 기본 정보에서 입력, 유형을 바꿔도 유지',first)
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
-    test('TXT·CSV·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and dl('main [data-action=report-csv]').startswith('\ufeff') and '보완사항' in dl('main [data-action=fix-txt]'))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.11' in g.inner_text('main'))[-1])
+    test('TXT·CSV·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and dl('main [data-action=report-csv]').startswith('\ufeff') and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.12' in g.inner_text('main'))[-1])
     def rt():
         t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -187,7 +203,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.11.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.12.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -264,7 +280,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.11.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.11.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.12.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.12.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

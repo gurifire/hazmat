@@ -666,6 +666,14 @@
       "pass": true
     },
     {
+      "name": "기한 지남: 처리기한은 시각까지, 완료 건 제외, 홈·검토함 표시",
+      "pass": true
+    },
+    {
+      "name": "파일의 근거는 법령 이름으로, 다음 할 일은 끝난 뒤에만",
+      "pass": true
+    },
+    {
       "name": "홈 현황 4개 실제 버튼과 클릭 → 필터 → 해당 기록",
       "pass": true
     },
@@ -690,7 +698,7 @@
       "pass": true
     }
   ],
-  "passed": 172,
-  "total": 172,
+  "passed": 174,
+  "total": 174,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
