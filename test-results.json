@@ -190,6 +190,10 @@
       "pass": true
     },
     {
+      "name": "체크리스트: 모든 업무·시설·품목 조합에서 설명이 빠진 항목이 없음",
+      "pass": true
+    },
+    {
       "name": "보관 기준표: 전체 품목 판정과 같은 결과",
       "pass": true
     },
@@ -674,7 +678,7 @@
       "pass": true
     }
   ],
-  "passed": 168,
-  "total": 168,
+  "passed": 169,
+  "total": 169,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

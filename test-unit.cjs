@@ -79,6 +79,9 @@ test('혼합 보관: 나누는 장소 수와 탱크 간격',()=>{const R=(...a)=
  assert.match(R('3',[[31,200,500000],[34,1000,100000]]).e[0],/4m 이상/);assert.match(R('3',[[51,300,1000000],[53,300,3000]]).e[0],/1\.67m 이상/);
  assert.match(R('8',[[6,300,3000],[51,300,3000]]).e[0],/질산염류.*IMDG/);assert.equal(R('1',[[6,300,3000],[31,200,3000]]).h,'1m 기준 적용 대상 아님');assert.equal(run("mixResult("+MIX('2',[[6,300,3000]])+")"),null);
  assert.equal(run("mixResult({..."+MIX('2',[[6,300,3000],[51,300,3000]])+",samePlace:'no'})"),null)});
+test('체크리스트: 모든 업무·시설·품목 조합에서 설명이 빠진 항목이 없음',()=>{
+ const bad=JSON.parse(run(`(()=>{const s=new Set;for(const basis of ['2026-12-24','2027-01-20','2027-03-01'])for(const t of TASKS)for(const fa of ['',...FACILITIES.map(x=>x.id)])for(const [extension,start] of [['',''],['yes','2027-01-10'],['no','2027-03-05']])for(const m of [[],...MATERIALS.filter((x,i)=>!start||i%9===0).map(x=>[x])])for(const k of m.length?[3,3e6]:[1]){const c={...makeCase(t.id),basis,facility:fa,extension,start,period:start?'90':'',samePlace:'yes',materials:m.map(x=>({mid:x.id,d:String(x.options[0]),q:String(x.options[0]*k),confirm:true}))};checklist(c).forEach(a=>{if(!a.hint||/undefined|null|NaN|\\.\\./.test(a.hint))s.add(t.id+'|'+fa+'|'+a.title+'|'+a.hint)})}return JSON.stringify([...s])})()`));
+ assert.deepEqual(bad,[])});
 test('보관 기준표: 전체 품목 판정과 같은 결과',()=>{
  const got=JSON.parse(run("JSON.stringify(['2','8','3'].map(fa=>{const o={};for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++){const l=g=>MATERIALS.filter(m=>m.group==='제'+g+'류').flatMap(m=>{const n=Number(m.id);return ([4,10].includes(n)||n===50?['yes','no']:n===29?['p','al','n']:g===4?['n','al','o']:['']).map(k=>({no:n,g,k}))}),s=new Set(l(a).flatMap(x=>l(b).map(y=>mixPair(x,y,fa).s)));o[a+'-'+b]=s.has('gap')?s.has('no')?'if':'ok':'no'}return o}))"));
  ['2','8','3'].forEach((fa,i)=>{const h=run("keepTable("+MIX(fa,[])+")"),rows=[...h.matchAll(/<th scope="row"[^>]*>(\d)류<\/th>(.*?)<\/tr>/g)];assert.equal(rows.length,6);
