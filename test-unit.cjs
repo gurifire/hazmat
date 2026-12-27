@@ -36,7 +36,7 @@ test('해당 없음 사유 없으면 완료 미집계',()=>{run("c.checks[checkl
 test('해당 없음 사유 입력 후 완료 집계',()=>{run("c.checks[checklist(c)[0].id].note='사유 확인'");equalExpr('progress(c).done',1)});
 test('모든 항목 확인 후 기록 완료 가능',()=>{run("for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");equalExpr('blockers(c)',[])});
 test('조건 변경 시 확인 완료를 추가 확인으로 되돌리고 메모 유지',()=>{run("c.status='검토 기록 완료';setField(c,'facility','8')");equalExpr("[Object.values(c.checks).some(x=>['ok','na'].includes(x.status)),Object.keys(c.checks).length>0,c.status]",[false,true,'진행 중'])});
-test('개정일 경계 및 검토의견 요구',()=>{run("c.period='90';for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");assert.ok(run("blockers(c).some(x=>x.includes('경계'))"));run("c.notes='부칙 적용관계 확인'");equalExpr('blockers(c)',[])});
+test('개정일 경계: 경과조치 항목은 확인해야 하고 종합 의견은 선택',()=>{run("c.period='90'");assert.ok(run("blockers(c).length")>0);assert.ok(run("checklist(c).some(a=>a.title.includes('경과조치'))"));run("for(const a of checklist(c))c.checks[a.id]={status:'ok',note:''}");assert.equal(run('c.notes'),'');equalExpr('blockers(c)',[]);assert.match(run('resultBody(c)'),/종합 검토 의견·보완사항 \(선택\)/)});
 const PEN=(d,v,g,x='')=>"({...makeCase('enforce'),disposition:'"+d+"',violation:'"+v+"',degree:'"+g+"'"+(x?','+x:'')+"})";
 test('처분: 종류·위반·차수를 고르면 금액·강도가 나옴',()=>{for(const [d,v,g,t] of [['행정처분','a1','1','경고 또는 사용정지 15일'],['행정처분','a4','2','사용정지 90일'],['행정처분','a9','3','허가취소'],['과태료','f2','2','과태료 400만원'],['과태료','f3','3','과태료 500만원'],['벌칙','c34-3-1','','3년 이하 징역 또는 3천만원 이하 벌금']])assert.equal(run("penaltyResult("+PEN(d,v,g)+").text"),t);
  assert.equal(run("penaltyResult("+PEN('과태료','a1','1')+")"),null);assert.match(run("penaltyBox("+PEN('행정처분','a5','3')+")"),/허가취소/)});
