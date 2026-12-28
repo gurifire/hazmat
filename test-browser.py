@@ -127,6 +127,15 @@ with sync_playwright() as p:
         J("saveNow()");g.reload();g.wait_for_timeout(300);f1=J("(()=>{const c=state.cases.at(-1)?.task==='inspection'?state.cases.at(-1):state.cases.find(x=>x.task==='inspection'&&x.facility==='1');return Object.values(c.checks).some(x=>x.value==='4')})()")
         return (a and b1 and c1 and d and e and f1) or print(a,b1,c1,d,e,f1)
     test('현장점검: 단계 전환, 실측 판정, 부적합 모아보기, 별표 위치 열기, 완료·새로고침 유지',site)
+    def target():
+        J("newCase('inspection')");s=g.locator('main [data-field=permitMode]');s.select_option('none');g.click('main [data-action=step][data-step="1"].primary');g.wait_for_timeout(100)
+        a=g.locator('main [data-field=facility]').count()==0 and '연계 업무' not in g.inner_text('main');A('add-material');g.locator('[data-mat=mid]').select_option('34');g.locator('[data-mat=q]').fill('60000');a=a and '허가 대상 수량' in g.inner_text('#dutyResult')
+        g.locator('[data-mat=q]').fill('500');b=g.locator('#dutyResult [data-action=to-minor]').is_visible();g.click('main .case-next button');b=b and '1. 서류단계' in g.inner_text('#siteTabs') and '위반' in g.locator('.site-btns').first.inner_text()
+        J("state.step=1;render()");n=J('state.cases.length');g.click('#dutyResult [data-action=to-minor]');c1=J("active().task+active().materials[0].q+state.cases.length")==f'minor500{n}' and g.locator('[data-field=minorPlace]').is_visible()
+        J("newCase('inspection')");g.select_option('main [data-field=permitMode]','minor');d=J("active().task")=='minor'
+        J("newCase('inspection');active().facility='1';state.step=2;state.stage=1;render()");k=g.inner_text('#siteTabs');dt=g.locator('.site-deep');e=not dt.evaluate('x=>x.open');dt.locator('summary').click();dt.locator('.s-fix').first.click();e=e and g.inner_text('#siteTabs')!=k and '(1)' in g.inner_text('#siteBad')
+        J("state.cases.splice(-3);state.active=state.cases.at(-1)?.id||null");return (a and b and c1 and d and e) or print(a,b,c1,d,e)
+    test('현장점검 대상 선택: 무허가 판정, 소량위험물로 전환, 접힌 구조 항목',target)
     def fold():
         J("newCase('closure');state.step=2;render()");s=g.locator('.checkstatus').first;m=s.locator('.check-more');h=s.bounding_box()['height'];a=not m.is_visible() and h<60
         s.locator('.check-toggle').click();b1=m.is_visible();s.locator('[data-state=na]').click();s.locator('textarea').fill('사유');J("render()");c1=g.locator('.checkstatus').first.locator('.check-more').is_visible() and g.locator('.check-more:visible').count()==1
@@ -141,7 +150,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.21' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.22' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -152,7 +161,7 @@ with sync_playwright() as p:
     test('사용자 입력 코드 실행 차단(XSS)',lambda:(J("active()||selectCase(state.cases[0].id);active().label='<img src=x onerror=window.X=1>';go('cases')"),g.wait_for_timeout(150),J("window.X===undefined&&!main.querySelector('img')"))[-1])
     # 법령 링크
     refs=J("""()=>{const s=new Set(),add=r=>String(r||'').split(';').filter(Boolean).forEach(v=>{const[k,...x]=v.split(':');if(!LAW[k]){s.add('BAD '+v);return}refParts(x.join(':')).forEach(p=>s.add(k+'|'+p+'|'+lawLink(k,p)))});
-      for(const t of TASKS){add(t.ref);for(const basis of ['2026-12-23','2027-03-01'])for(const fa of [{id:''},...FACILITIES])for(const q of ['10','500000']){const c={...makeCase(t.id),basis,facility:fa.id,samePlace:'yes',materials:[{mid:'31',d:'200',q}]};checklist(c).forEach(a=>add(a.ref));legalDuties(c).forEach(d=>add(d.ref));add(legalRefs(c,t))}}
+      for(const t of TASKS){add(t.ref);for(const basis of ['2026-12-23','2027-03-01'])for(const fa of [{id:''},...FACILITIES])for(const q of ['10','500000']){const c={...makeCase(t.id),basis,facility:fa.id,samePlace:'yes',materials:[{mid:'31',d:'200',q}]};allItems(c).forEach(a=>add(a.ref));legalDuties(c).forEach(d=>add(d.ref));add(legalRefs(c,t))}}
       DEADLINES.forEach(d=>add(d[2]));PROCESS.filter(p=>p.url).forEach(p=>s.add('R|'+p.source+'|'+p.url));return [...s]}""")
     ok=re.compile(r'^https://www\.law\.go\.kr/(법령/[가-힣]+(/(제\d+조(의\d+)?|부칙))?|법령별표서식/\([가-힣]+,(별표|서식)\d+(의\d+)?\)|자치법규/경기도위험물안전관리조례|행정규칙/위험물예방행정처리규정)$')
     bad=[r for r in refs if not r.startswith('O|') and not ok.match(unquote(r.split('|')[-1]))]
@@ -225,7 +234,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.21.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.22.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -302,7 +311,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.21.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.21.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.22.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.22.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

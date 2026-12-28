@@ -3,6 +3,14 @@
    근거의 별표 위치(Ⅱ제1호 등)는 lawtext-annex.js 원문과 test_refs.py가 대조한다. 실측 {n 이름, u 단위, min, max, under(미만), note}. */
 const STAGES=['서류단계','현장확인단계'];
 const isSite=c=>c?.task==='inspection'&&c.inspectV===2&&c.permitMode!=='temp';
+// 허가 없이 저장·취급하는 장소. 시설 기준이 아니라 위반 사실을 확인한다.
+const isIllegal=c=>c?.task==='inspection'&&c.permitMode==='none';
+const SITE_MODES=[['permitted','허가받은 제조소등'],['none','허가 없이 저장·취급하는 곳 (무허가)'],['minor','소량위험물 (지정수량 미만)'],['temp','임시저장 승인 장소'],['exempt','허가가 필요 없는 시설 (주택 난방 등)']];
+// 허가 때 도면으로 정해져 평소에 바뀌지 않는 항목. 접어 두고, 표시한 것만 점검 개수에 넣는다(처리규정 제12조제3항제4호다목 발췌 확인).
+const DEEP_TITLES=new Set(['안전거리','지하층','벽·기둥·바닥·보','지붕','지붕과 천장','창·출입구 유리','환기구 높이','환기 급기구','특례 유형 해당 여부','특례 기준','독립된 전용 창고','처마높이','바닥면적','방유제 용량','방유제 높이','방유제와 탱크 사이 거리','탱크 본체','기초·지반','밑판 부식방지','펌프설비','성질에 따른 추가 기준','탱크전용실 위치','탱크 간격','탱크 용량','매설 방식','매설 깊이와 간격','맨홀','탱크 재질','설치 장소','탱크 본체와 도장','칸막이와 방파판','장소와 배수','내벽 낙반 방지','고정주유설비와 도로경계선','고정주유설비와 부지경계선·건축물','전용탱크','건축물 구조와 방화문','캐노피 안 배관','설치 층','벽과 격벽','배합실 면적','지하매설 배관','지상설치 배관']);
+// 접어 둔 항목까지 모두
+const allItems=c=>isSite(c)?siteItems(c):checklist(c);
+const siteMarked=k=>k&&(k.status&&k.status!=='none'||k.note?.trim()||k.value);
 // 별표 위치 여러 곳: 'Ⅳ제6호|Ⅶ' → 'R:별표 4 Ⅳ제6호;R:별표 4 Ⅶ'
 const anx=(n,s='')=>s.split('|').map(x=>'R:별표 '+n+(x?' '+x:'')).join(';');
 const Z={out:'건물 바깥',bld:'건축물',tank:'탱크',eq:'설비',sign:'표지',fire:'소화·경보',use:'저장·취급'};
@@ -124,12 +132,29 @@ const DUTY_DOC={prevention:['예방규정 제출','L:제17조;E:제15조;R:제63
 // 이 건에서 확인할 항목. checklist()가 만드는 것과 같은 모양(id, title, hint, ref, group)에 단계(stage)와 실측(ms)을 더한다.
 function siteItems(c){
  const X=hintContext(c),out=[],D=X.D,put=(stage,group,title,ref,h,ms)=>{const hint=hintOf(h,X);if(hint===null)return;const v={title,ref:'',kind:'I'};
-  const r={...v,id:criterionKey('site'+stage+'·'+group,v),stage,group,gid:'site',ref:hintAnnex(hintOf(ref,X),hint),hint:hint||'',ms:hintOf(ms,X)||null};if(r.hint&&hintStale(r.ref,D)){r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;r.ms=null}out.push(r)};
- const duties=legalDuties(c),find=(k,t)=>TASK_HINTS.inspection.find(r=>r[0]===k)[1];
- put(0,'허가·신고','검사 전 이력 확인','P:제10·12조',find('검사계획'));
- put(0,'허가·신고','허가 도면과 변경허가 이력','L:제6조제1항;R:별표 1의2','완공검사합격확인증과 도면을 보고, 허가 없이 바꾼 위치·구조·설비가 있는지 현장에서 대조');
- put(0,'허가·신고','품명·수량·배수 변경신고','L:제6조제2항','바꾸려면 변경하려는 날의 1일 전까지 신고. 허가·신고 내용을 적어 두고 현장에서 비교');
- put(0,'허가·신고','지위승계 신고','L:제10조제3항','관계인이 바뀌었으면 승계한 날부터 30일 이내 신고했는지 확인');
+  const r={...v,id:criterionKey('site'+stage+'·'+group,v),stage,group,gid:'site',ref:hintAnnex(hintOf(ref,X),hint),hint:hint||'',ms:hintOf(ms,X)||null};if(stage&&DEEP_TITLES.has(title))r.deep=true;if(r.hint&&hintStale(r.ref,D)){r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;r.ms=null}out.push(r)};
+ const duties=legalDuties(c),find=k=>TASK_HINTS.inspection.find(r=>r[0]===k)[1];
+ if(isIllegal(c)){
+  const low=X.N&&cmp(X.N,integer(1))<0;
+  put(0,'허가 확인','허가·승인 이력','L:제6조제1항;L:제5조제2항','허가대장에서 이 장소의 제조소등 허가와 임시저장 승인(90일 이내)이 있는지 확인');
+  put(0,'허가 확인','허가가 필요 없는 시설인지','L:제6조제3항','주택 난방용 저장소·취급소(공동주택 중앙난방 제외), 농예·축산·수산용 난방·건조시설용 20배 이하 저장소는 허가 대상이 아님');
+  put(0,'허가 확인','거래 자료의 품명과 수량','P:제12조제3항제4호바목','원료·제품의 주문서, 납품 전표 등을 요구해 확인');
+  put(1,'현장 확인','실제 품명과 수량','L:제5조제1·5항',(X.N?'입력한 배수 '+X.N2+'. ':'')+(low?'지정수량 미만이라 무허가 위반이 아님. 소량위험물로 점검':'지정수량 1배 이상이면 위반. 같은 장소에 둘 이상이면 배수를 합산'));
+  put(1,'현장 확인','품명을 알 수 없는 물품','L:제22조제1항','시험에 필요한 최소한의 양만 수거해 확인');
+  put(1,'현장 확인','저장·취급 장소와 시설','L:제5조제1항;L:제6조제1항','장소, 용기·탱크·배관 상태를 사진으로 기록. 제조소등을 설치했으면 설치허가 위반도 확인');
+  put(1,'현장 확인','저장·취급한 사람과 기간','L:제22조제1항','누가 언제부터 저장·취급했는지 관계인에게 질문하고 기록');
+  put(1,'조치','위험물과 시설 제거 명령','L:제24조','위험물과 시설의 제거 등 필요한 조치를 명할 수 있음');
+  put(1,'조치','적용할 벌칙','L:제34조의2;L:제34조의3','저장소·제조소등이 아닌 곳에서 저장·취급: 3년 이하 징역 또는 3천만원 이하 벌금\n설치허가 없이 제조소등 설치: 5년 이하 징역 또는 1억원 이하 벌금');
+  return out;
+ }
+ if(c.permitMode==='exempt')put(0,'허가·신고','허가 제외 요건','L:제6조제3항','주택 난방용 저장소·취급소(공동주택 중앙난방 제외) 또는 농예·축산·수산용 난방·건조시설용 20배 이하 저장소인지 확인');
+ else {
+  put(0,'허가·신고','허가 도면과 변경허가 이력','L:제6조제1항;R:별표 1의2','완공검사합격확인증과 허가 도면을 챙기고 마지막 변경허가 내용 확인');
+  put(0,'허가·신고','품명·수량·배수 변경신고','L:제6조제2항','허가·신고된 품명과 최대수량을 적어 두고 현장에서 비교. 바꾸려면 1일 전까지 신고');
+  put(0,'허가·신고','지위승계 신고','L:제10조제3항','관계인이 바뀌었으면 승계한 날부터 30일 이내 신고했는지 확인');
+  put(1,'도면 대조','허가 없이 바꾼 곳','L:제6조제1항;R:별표 1의2','벽·출입구·탱크·배관·설비를 도면과 다르게 늘리거나 옮긴 곳이 있는지 확인');
+ }
+ put(0,'점검·예방','지난 위반과 사고','P:제12조제3항제1호','지난 검사에서 지적한 것이 고쳐졌는지, 사고가 있었는지 확인');
  for(const d of duties.filter(d=>d.status==='yes')){
   if(d.id==='manager'){put(0,'선임·교육','안전관리자 선임 신고','L:제15조','해임·퇴직 후 30일 이내 재선임, 선임 후 14일 이내 신고');put(0,'선임·교육','안전관리자 자격','E:제13조·별표 6','선임된 사람의 자격이 이 시설의 종류와 배수에 맞는지 확인')}
   const r=DUTY_DOC[d.id];if(r)put(0,r[2],r[0],r[1],d.id==='structure'?find('특정·준특정'):d.why)}
@@ -144,7 +169,7 @@ function siteItems(c){
  put(1,Z.use,'증기가 찰 우려가 있는 곳의 불꽃','R:별표 18 Ⅰ제14호','전선과 전기기구를 완전히 접속하고, 불꽃을 내는 기계·공구·신발 사용 금지');
  for(const m of mixCheck(c))put(1,Z.use,m.h.t,m.rx||m.ref,m.h.h);
  // 같은 구역끼리 모아 도는 순서대로 놓는다.
- const order=['허가·신고','선임·교육','점검·예방',...Object.values(Z)];
+ const order=['허가·신고','선임·교육','점검·예방','도면 대조',...Object.values(Z)];
  return out.map((r,i)=>[r,i]).sort((a,b)=>a[0].stage-b[0].stage||order.indexOf(a[0].group)-order.indexOf(b[0].group)||a[1]-b[1]).map(x=>x[0]);
 }
 // 실측값 판정: {ok, text}

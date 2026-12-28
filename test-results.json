@@ -490,6 +490,10 @@
       "pass": true
     },
     {
+      "name": "현장점검 대상: 무허가는 위반 확인 항목만, 허가 불필요 시설은 허가 서류 제외, 정해진 구조는 표시할 때만 집계",
+      "pass": true
+    },
+    {
       "name": "현장점검: 실측 판정(경계값·범위·미만·잘못된 입력)",
       "pass": true
     },
@@ -746,7 +750,7 @@
       "pass": true
     }
   ],
-  "passed": 186,
-  "total": 186,
+  "passed": 187,
+  "total": 187,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
