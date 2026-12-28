@@ -67,7 +67,7 @@ function mixResult(c){
  if(temp)out.ref+=era(c)==='개정'?';N:제10조제6항':';O:제11조제6항';
  if(['1','10','11','12','13'].includes(fac)){
   if(!diff)return null;
-  return {...out,handle:true,ref:'R:별표 18',head:'1m 기준 적용 대상 아님',sub:F.name+'는 저장소가 아니어서 유별이 다른 위험물 사이의 1m 기준이 적용되지 않습니다. 대신 유별로 아래를 지켜야 합니다.',extra:[...new Set(list.map(x=>x.g))].sort().map(g=>['제'+g+'류',HANDLE[g]])};
+  return {...out,handle:true,ref:'R:별표 18 Ⅱ',head:'1m 기준 적용 대상 아님',sub:F.name+'는 저장소가 아니어서 유별이 다른 위험물 사이의 1m 기준이 적용되지 않습니다. 대신 유별로 아래를 지켜야 합니다.',extra:[...new Set(list.map(x=>x.g))].sort().map(g=>['제'+g+'류',HANDLE[g]])};
  }
  // 유별(성상) 조합별로 한 줄
  const M=new Map();
@@ -136,7 +136,7 @@ function keepTable(c){
  return '<section class="needs mix" aria-label="유별 보관 기준표"><h5 class="mix-tt">유별 보관 기준표 ('+(tank?'탱크저장소':'옥내·옥외저장소')+')</h5>'+mixTable(has,cell)+
  '<p class="mix-key">'+(tank?'× 함께 저장 금지. 탱크저장소는 유별이 다르면 예외가 없습니다.':'○ 1m 이상 떼어 함께 저장 가능 · △ 아래 조건에 맞으면 1m 이상 떼어 가능 · × 함께 저장 금지')+'</p>'+
  (tank?'':'<dl>'+Object.entries(KEEP_IF).map(([k,v])=>'<div'+(k.split('-').every(g=>has(Number(g)))?' class="on"':'')+'><dt>△ '+k.replace('-','류 + ')+'류</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>')+
- '<dl><div><dt>같은 제3류</dt><dd>황린과 금수성물질은 함께 저장 금지</dd></div></dl><div class="refs">'+refs('R:별표 18')+'</div></section>';
+ '<dl><div><dt>같은 제3류</dt><dd>황린과 금수성물질은 함께 저장 금지</dd></div></dl><div class="refs">'+refs('R:별표 18 Ⅲ제3호')+'</div></section>';
 }
 function moveHTML(c){
  const R=moveResult(c),has=g=>R.on.some(x=>x.g===g),names=g=>'제'+g+'류 '+[...new Set(R.on.filter(x=>x.g===g).map(x=>x.name))].join(', ');
@@ -164,8 +164,8 @@ function mixCheck(c){
  const put=(h,ref)=>[{...I('함께 보관하는 위험물의 이격거리','R:별표 18','I'),h:{t:'위험물 혼재 가능 여부와 이격거리',h},rx:ref}];
  // 유별이 다른데 판정하지 못하면 항목을 숨기지 않고 이유를 적는다.
  if(new Set(mixItems(c).list.map(x=>x.g)).size>1){
-  if(c.samePlace==='no')return put('다른 장소에 따로 보관하는 것으로 선택해 판정하지 않음. 한 저장소에 함께 둔다면 시설·위험물 단계에서 같은 장소에 보관을 선택','R:별표 18');
-  if(!f(c.facility))return put('시설 유형을 선택하면 함께 저장할 수 있는지 표시됩니다.','R:별표 18');
+  if(c.samePlace==='no')return put('다른 장소에 따로 보관하는 것으로 선택해 판정하지 않음. 한 저장소에 함께 둔다면 시설·위험물 단계에서 같은 장소에 보관을 선택','R:별표 18 Ⅲ제2호');
+  if(!f(c.facility))return put('시설 유형을 선택하면 함께 저장할 수 있는지 표시됩니다.','R:별표 18 Ⅲ제2호');
  }
  const R=mixResult(c);if(!R||!R.F||!R.head&&!R.extra.length)return [];
  const h=[R.rooms.length>1&&(R.rows.every(p=>p.s==='no')?'함께 저장 금지':'함께 저장할 수 없는 조합 있음'),R.head&&R.head+(R.handle?'('+R.F.name+'는 저장소가 아님)':''),...(R.rooms.length>1?R.rooms.map((l,i)=>(i+1)+'번 장소: '+mixGroups(l)+(new Set(l.map(x=>x.g)).size>1?', 유별 사이 1m 이상':'')):[]),...(R.rooms.length===1&&R.rows.length?[mixGroups(R.list)+': 유별로 모아 정리']:[]),...R.rows.filter(p=>p.s==='ask').map(p=>p.a+' ↔ '+p.b+': 시설·위험물 단계의 질문에 답하면 정해짐'),...(no=>no.length<=3?no.map(p=>p.a+' ↔ '+p.b+': '+p.why):['함께 저장할 수 없는 조합 '+no.length+'건은 시설·위험물 단계의 조합별 판정에 표시'])(R.rows.filter(p=>p.s==='no')),...R.extra.map(([k,v])=>k+': '+v)].filter(Boolean).join('\n');

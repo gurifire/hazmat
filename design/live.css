@@ -366,7 +366,7 @@ body[data-theme^=d] .btn.late:not(.on){color:var(--bad);border-color:var(--bad)}
 .site .check{gap:8px;padding:14px 0}.site .check-hint{margin:0}.site-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}.site-foot .refs{margin:0;flex:1}body[data-theme^=d] .site-foot .check-toggle{flex:none;min-height:40px;padding:0 6px;border-color:transparent;background:none;color:var(--blue);font-size:14px;font-weight:600}
 .site-tabs small{font-size:14px;font-weight:500}
 .site-zone{margin:22px 0 0;padding:0 0 8px;border-bottom:1px solid var(--line);font-size:16px;color:var(--blue)}
-.site .check b{font-size:17px}.site-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.site .check b{font-size:17px}.site-btns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
 .site-btns button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
 body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;border-color:#1f7a45;color:#fff}body[data-theme^=d] .checkstatus .site-btns button.s-fix.on{background:#b3322a;border-color:#b3322a;color:#fff}body[data-theme^=d] .checkstatus .site-btns button.s-na.on{background:#5b6472;border-color:#5b6472;color:#fff}
 .site-btns button::before{content:none}.site-btns .on::before{content:'✓ '}
@@ -385,3 +385,4 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 @media(min-width:721px){.cmp-pair{grid-template-columns:1fr 1fr}}
 .cmp-head .tag{white-space:nowrap;flex:none}
 .site-deep{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}.site-deep>summary{min-height:48px;display:list-item;padding:12px 0;font-weight:700;cursor:pointer}
+.sanction{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.sanction>b{display:block;margin:8px 0 4px;font-size:16px;line-height:1.45}.sanction ul{margin:0 0 6px;padding-left:18px;line-height:1.7;font-weight:600}.sanction p{margin:6px 0;font-size:15px;line-height:1.6}.sanction .btn{margin-top:8px}

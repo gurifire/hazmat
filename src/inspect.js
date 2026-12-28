@@ -137,8 +137,8 @@ const DUTY_DOC={prevention:['예방규정 제출','L:제17조;E:제15조;R:제63
  evaluation:['예방규정 이행실태 평가','L:제17조제4항;E:제15조제2항','점검·예방'],brigade:['자체소방대 편성과 장비','E:제18조·별표 8;R:제73~75조','선임·교육'],education:['안전교육 이수','L:제28조;R:별표 24','선임·교육'],transport:['위험물운송자 자격','L:제20조제2항·제21조;E:제19조;R:별표 21','선임·교육']};
 // 이 건에서 확인할 항목. checklist()가 만드는 것과 같은 모양(id, title, hint, ref, group)에 단계(stage)와 실측(ms)을 더한다.
 function siteItems(c){
- const X=hintContext(c),out=[],D=X.D,put=(stage,group,title,ref,h,ms)=>{const hint=hintOf(h,X);if(hint===null)return;const v={title,ref:'',kind:'I'};
-  const r={...v,id:criterionKey('site'+stage+'·'+group,v),stage,group,gid:'site',ref:hintAnnex(hintOf(ref,X),hint),hint:hint||'',ms:hintOf(ms,X)||null};if(stage&&DEEP_TITLES.has(title))r.deep=true;if(r.hint&&hintStale(r.ref,D)){r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;r.ms=null}out.push(r)};
+ const X=hintContext(c),out=[],D=X.D,put=(stage,group,title,ref,h,ms,fact)=>{const hint=hintOf(h,X);if(hint===null)return;const v={title,ref:'',kind:'I'};
+  const r={...v,id:criterionKey('site'+stage+'·'+group,v),stage,group,gid:'site',ref:hintAnnex(hintOf(ref,X),hint),hint:hint||'',ms:hintOf(ms,X)||null};if(fact)r.fact=true;if(stage&&DEEP_TITLES.has(title))r.deep=true;if(r.hint&&hintStale(r.ref,D)){r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;r.ms=null}out.push(r)};
  const duties=legalDuties(c),find=k=>TASK_HINTS.inspection.find(r=>r[0]===k)[1];
  if(isSmall(c)){
   const lv=minorLevel(c);
@@ -152,15 +152,14 @@ function siteItems(c){
  }
  if(isIllegal(c)){
   const low=X.N&&cmp(X.N,integer(1))<0;
-  put(0,'허가 확인','허가·승인 이력','L:제6조제1항;L:제5조제2항','허가대장에서 이 장소의 제조소등 허가와 임시저장 승인(90일 이내)이 있는지 확인');
-  put(0,'허가 확인','허가가 필요 없는 시설인지','L:제6조제3항','주택 난방용 저장소·취급소(공동주택 중앙난방 제외), 농예·축산·수산용 난방·건조시설용 20배 이하 저장소는 허가 대상이 아님');
-  put(0,'허가 확인','거래 자료의 품명과 수량','P:제12조제3항제4호바목','원료·제품의 주문서, 납품 전표 등을 요구해 확인');
+  put(0,'허가 확인','허가·승인 이력','L:제6조제1항;L:제5조제2항','허가대장에서 이 장소의 제조소등 허가와 임시저장 승인(90일 이내)이 있는지 확인. 둘 다 없으면 위반');
+  put(0,'허가 확인','허가가 필요 없는 시설인지','L:제6조제3항','주택 난방용 저장소·취급소(공동주택 중앙난방 제외), 농예·축산·수산용 난방·건조시설용 20배 이하 저장소는 허가 대상이 아님',null,true);
+  put(0,'허가 확인','거래 자료의 품명과 수량','P:제12조제3항제4호바목','원료·제품의 주문서, 납품 전표 등을 요구해 확인',null,true);
   put(1,'현장 확인','실제 품명과 수량','L:제5조제1·5항',(X.N?'입력한 배수 '+X.N2+'. ':'')+(low?'지정수량 미만이라 무허가 위반이 아님. 소량위험물로 점검':'지정수량 1배 이상이면 위반. 같은 장소에 둘 이상이면 배수를 합산'));
-  put(1,'현장 확인','품명을 알 수 없는 물품','L:제22조제1항','시험에 필요한 최소한의 양만 수거해 확인');
-  put(1,'현장 확인','저장·취급 장소와 시설','L:제5조제1항;L:제6조제1항','장소, 용기·탱크·배관 상태를 사진으로 기록. 제조소등을 설치했으면 설치허가 위반도 확인');
-  put(1,'현장 확인','저장·취급한 사람과 기간','L:제22조제1항','누가 언제부터 저장·취급했는지 관계인에게 질문하고 기록');
-  put(1,'조치','위험물과 시설 제거 명령','L:제24조','위험물과 시설의 제거 등 필요한 조치를 명할 수 있음');
-  put(1,'조치','적용할 벌칙','L:제34조의2;L:제34조의3','저장소·제조소등이 아닌 곳에서 저장·취급: 3년 이하 징역 또는 3천만원 이하 벌금\n설치허가 없이 제조소등 설치: 5년 이하 징역 또는 1억원 이하 벌금');
+  put(1,'현장 확인','품명을 알 수 없는 물품','L:제22조제1항','시험에 필요한 최소한의 양만 수거해 확인',null,true);
+  put(1,'현장 확인','저장·취급 장소','L:제5조제1항','저장소·제조소등이 아닌 장소에서 저장·취급하고 있으면 위반. 장소와 용기 상태를 사진으로 기록');
+  put(1,'현장 확인','허가 없이 설치한 시설','L:제6조제1항','탱크, 건축물, 취급설비 등 제조소등에 해당하는 시설을 허가 없이 설치했으면 위반');
+  put(1,'현장 확인','저장·취급한 사람과 기간','L:제22조제1항','누가 언제부터 저장·취급했는지 관계인에게 질문하고 기록',null,true);
   return out;
  }
  if(c.permitMode==='exempt')put(0,'허가·신고','허가 제외 요건','L:제6조제3항','주택 난방용 저장소·취급소(공동주택 중앙난방 제외) 또는 농예·축산·수산용 난방·건조시설용 20배 이하 저장소인지 확인');
@@ -193,4 +192,34 @@ function measure(ms,raw){
  const s=String(raw??'').trim().replace(/,/g,'');if(!ms||!s)return null;if(!/^\d{1,7}(\.\d{1,4})?$/.test(s))return {ok:null,text:'숫자로 넣으세요.'};
  const v=Number(s),n=x=>String(Math.round(x*1e4)/1e4),low=ms.min!==undefined&&v<ms.min,high=ms.max!==undefined&&(ms.under?v>=ms.max:v>ms.max);
  return {ok:!low&&!high,text:(low?'기준보다 '+n(ms.min-v)+ms.u+' 부족합니다.':high?(v===ms.max?'기준은 '+ms.max+ms.u+' 미만입니다.':'기준보다 '+n(v-ms.max)+ms.u+' 많습니다.'):'기준에 맞습니다.')+((low||high)&&ms.note?' '+ms.note:'')};
+}
+
+// ----- 표시한 위반에 적용할 처분. 금액·일수·형량은 penalty.js의 기준표를 그대로 쓴다. -----
+const SANCTION={'허가 도면과 변경허가 이력':'a1','허가 없이 바꾼 곳':'a1','품명·수량·배수 변경신고':'f3','지위승계 신고':'f4','안전관리자 선임 신고':'a5 f7','예방규정 제출':'c36-10','정기점검 기록과 결과 제출':'a7 f10 f11','정기검사(정밀·중간) 이력':'a8','자체소방대 편성과 장비':'c35-6','위험물운송자 자격':'c37-5','금연구역 표지':'m6'};
+const SANCTION_ILLEGAL={'허가·승인 이력':'m7 c34-3-1','실제 품명과 수량':'m7 c34-3-1','저장·취급 장소':'m7 c34-3-1','허가 없이 설치한 시설':'m7 c34-2-1'};
+// 별표 18에서 어긴 기준이 중요기준이면 벌금, 세부기준이면 과태료다. 두 가지가 섞인 항목은 both.
+const USE_MAJOR=/^(실제 품명과 수량|유별 저장·취급 기준|저장 온도|위험물 혼재|이송 전 확인)/,USE_BOTH=/^(셀프 주유 특례|직접 주유와 원동기 정지)/;
+function sanctionKeys(c,a){
+ if(isIllegal(c))return SANCTION_ILLEGAL[a.title]||'';if(SANCTION[a.title])return SANCTION[a.title];if(a.stage!==1)return '';
+ if(!/별표 18/.test(a.ref))return /R:/.test(a.ref)?'m1':'';
+ return [c.facility==='7'?'m3':'m2',a.title==='실제 품명과 수량'&&'f3',USE_BOTH.test(a.title)?'f2 c36-1':USE_MAJOR.test(a.title)?'c36-1':'f2',/별표 (?!18)\d/.test(a.ref)&&!/혼재/.test(a.title)&&'m1'].filter(Boolean).join(' ');
+}
+function sanctions(c){
+ const by=new Map(),free=[];if(!isSite(c)||isSmall(c))return {list:[],free};
+ const N=dutyRatio(c).total,low=isIllegal(c)&&N&&cmp(N,integer(1))<0;
+ for(const a of checklist(c)){if(c.checks[a.id]?.status!=='fix')continue;
+  let ks=low?[]:sanctionKeys(c,a).split(' ').filter(Boolean);
+  ks=ks.flatMap(k=>{const V=violation(k);return V.kind==='행정처분'?[k,...V.also]:[k]}).filter(k=>c.permitMode!=='exempt'||violation(k).kind!=='행정처분');
+  if(!ks.length)free.push(a.title);for(const k of ks)by.set(k,[...(by.get(k)||[]),a.title])}
+ const order=['시정명령','행정처분','과태료','벌칙'];
+ return {low,free,list:[...by].map(([k,from])=>({V:violation(k),from})).sort((a,b)=>order.indexOf(a.V.kind)-order.indexOf(b.V.kind))};
+}
+const sanctionSteps=V=>V.deg?V.deg.map((d,i)=>d+': '+(V.kind==='과태료'?manwon(V.step[i]):V.step[i])):[V.step[0]];
+const sanctionLines=c=>sanctions(c).list.map(({V,from})=>V.kind+' · '+V.name+' → '+sanctionSteps(V).join(' / ')+(failText(V)?' (따르지 않으면 '+failText(V).replace(/\n/g,', ')+')':'')+' ['+refText(V.ref)+'] 위반 항목: '+from.join(', '));
+function sanctionHTML(c){
+ const S=sanctions(c);if(!S.list.length&&!S.free.length)return '';const D=lawDate(c);
+ return '<h3 class="result-h">적용할 처분</h3>'+(S.low?note('입력한 수량이 지정수량 미만이라 무허가 처분 대상이 아닙니다. 수량을 다시 확인하세요.','warn'):S.list.length?'<p class="muted">위반으로 표시한 항목에 연결된 처분입니다. 실제 위반 내용에 해당하는 것을 모두 진행하세요.</p>':'')+
+ S.list.map(({V,from})=>'<div class="sanction">'+badge(V.kind,V.kind==='벌칙'?'bad':'warn')+'<b>'+esc(V.name)+'</b><ul>'+sanctionSteps(V).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(failText(V)?'<p>따르지 않으면<br>'+esc(failText(V)).replace(/\n/g,'<br>')+'</p>':'')+'<p class="muted">위반 항목: '+esc(from.join(', '))+'</p>'+(hintStale(V.ref,D)?note('개정된 조문이 있습니다. 원문을 먼저 확인하세요.','warn'):'')+'<div class="refs">'+refs(V.ref)+'</div>'+button('처분 절차 보기','go-enforce','small','data-k="'+V.k+'"')+'</div>').join('')+
+ (S.list.some(x=>x.V.kind==='벌칙')?'<p class="muted">법인의 직원 등이 업무와 관련해 위반했으면 그 법인·개인에게도 벌금형을 과함. '+refs('L:제38조')+'</p>':'')+
+ (S.free.length&&!S.low?'<p class="muted">처분을 직접 골라야 하는 항목: '+esc(S.free.join(', '))+'</p>':'');
 }
