@@ -62,7 +62,7 @@ function tankGap(x){
 }
 function mixResult(c){
  const {list,total}=mixItems(c),fac=c.facility,F=f(fac);if(!list.length||c.samePlace==='no')return null;
- const temp=isTemp(c)||c.permitMode==='temp',diff=new Set(list.map(x=>x.g)).size>1,out={list,fac,F,diff,rows:[],rooms:[],extra:[],ref:'R:별표 18',head:'',sub:'',tone:''};
+ const temp=isTemp(c)||c.permitMode==='temp',diff=new Set(list.map(x=>x.g)).size>1,out={list,fac,F,diff,rows:[],rooms:[],extra:[],ref:'R:별표 18 Ⅲ제2호',head:'',sub:'',tone:''};
  if(!F){if(list.length<2)return null;return {...out,head:'시설 유형을 선택하세요',sub:'이격거리는 저장하는 시설에 따라 달라집니다.'}}
  if(temp)out.ref+=era(c)==='개정'?';N:제10조제6항':';O:제11조제6항';
  if(['1','10','11','12','13'].includes(fac)){

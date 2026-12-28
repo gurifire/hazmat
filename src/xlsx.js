@@ -47,11 +47,11 @@ function xlsxFile(sheets){
 // 검토 한 건을 체크리스트·검토 요약·위험물 품목 시트로 정리한다.
 function caseXlsx(c){
  const {r,p}=resultSummary(c),enf=c.task==='enforce',rows=reportRows(c),title=T(c.task).name+' 검토 · '+c.label;
- const sub=[caseBrief(c),'기준일 '+(c.basis?kday(c.basis):'미정'),'확인 '+p.done+' / '+p.total,p.fix&&'보완 '+p.fix+'건'].filter(Boolean).join('  |  '),groups=new Set(rows.map(x=>x.a.group)).size>1;
- const facts=[['업무',T(c.task).name],...caseKeys(c).map(([k,v])=>[k,v]),['검토 상태',c.status],['접수일시',c.receipt?kday(c.receipt.slice(0,10))+' '+c.receipt.slice(11):''],['상세 조건',c.facts],['보완 사항',rows.filter(x=>x.st==='fix').map(x=>'· '+x.a.title+(x.memo?': '+x.memo:'')).join('\n')],['의견',c.notes],['참고','실무 참고용 검토 기록입니다. 공식 허가·처분 결과가 아닙니다. (위험물어봐 V'+APP_VERSION+')']].filter(x=>x[1]);
+ const sub=[caseBrief(c),'기준일 '+(c.basis?kday(c.basis):'미정'),'확인 '+p.done+' / '+p.total,p.fix&&(isSite(c)?'부적합 ':'보완 ')+p.fix+'건'].filter(Boolean).join('  |  '),groups=new Set(rows.map(x=>x.a.group)).size>1;
+ const facts=[['업무',T(c.task).name],...caseKeys(c).map(([k,v])=>[k,v]),['검토 상태',c.status],['접수일시',c.receipt?kday(c.receipt.slice(0,10))+' '+c.receipt.slice(11):''],['상세 조건',c.facts],[isSite(c)?'부적합 사항':'보완 사항',rows.filter(x=>x.st==='fix').map(x=>'· '+x.a.title+(x.memo?': '+x.memo:'')).join('\n')],['의견',c.notes],['참고','실무 참고용 검토 기록입니다. 공식 허가·처분 결과가 아닙니다. (위험물어봐 V'+APP_VERSION+')']].filter(x=>x[1]);
  return xlsxFile([
   {name:enf?'업무 진행 순서':'체크리스트',title,sub,filter:true,cols:[['번호',6,'mid'],...(groups?[['구분',18,'mid']]:[]),[enf?'할 일':'검토 항목',36,'bold'],['기준 요약',62],['근거',32],['상태',12,'mid'],['메모',28]],
-   rows:rows.map((x,i)=>[[String(i+1),'mid'],...(groups?[x.a.group]:[]),x.a.title,x.a.hint||'',String(x.a.ref||'').split(';').map(refText).join('\n'),[statusName[x.st],x.st==='na'?'none':x.st],x.memo])},
+   rows:rows.map((x,i)=>[[String(i+1),'mid'],...(groups?[x.a.group]:[]),x.a.title,x.a.hint||'',String(x.a.ref||'').split(';').map(refText).join('\n'),[stName(c,x.st),x.st==='na'?'none':x.st],x.memo])},
   {name:'검토 요약',title,sub,cols:[['항목',22,'key'],['내용',100]],rows:facts},
   ...(r.ok&&r.items.length?[{name:'위험물 품목',title,sub:'합산 배수 '+ratioLabel(r)+'배',cols:[['유별',12,'mid'],['품명',44,'bold'],['수량',14],['단위',8,'mid'],['지정수량',14],['배수',12]],rows:r.items.map(x=>{const q=Number(String(x.q).replace(/,/g,''));return [x.m.group,x.m.name,q,x.m.units,Number(x.d),Math.round(q/Number(x.d)*1e4)/1e4]})}]:[])]);
 }

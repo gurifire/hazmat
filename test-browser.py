@@ -116,6 +116,17 @@ with sync_playwright() as p:
         g.click('main [data-action=go-enforce]');g.wait_for_timeout(150);a=J("active().task+active().facility+active().label")=='enforce10검사A 처분' and '배수구 막힘' in g.input_value('[data-field=facts]') and J('state.cases.length')==n+1
         g.go_back();g.wait_for_timeout(200);b=J("state.step")==3 and J("active().task")=='inspection';J("state.cases.splice(-2);state.active=state.cases.at(-1).id");return (a and b) or print(a,b)
     test('소방검사 위반 → 행정처분 검토로 이어가기',cont)
+    def site():
+        J("newCase('inspection');(c=>{c.facility='1';c.samePlace='yes';c.materials=[{mid:'34',d:'1000',q:'20000',confirm:true}]})(active());state.step=2;render()")
+        a=g.locator('#siteTabs [aria-pressed=true]').inner_text().startswith('1. 서류단계');g.locator('.site-item .s-ok').first.click();a=a and '1/' in g.inner_text('#siteTabs')
+        g.click('#siteTabs button:nth-child(2)');g.wait_for_timeout(100);it=g.locator('.site-item',has_text='보유공지').first;it.locator('[data-measure]').fill('4')
+        b1=it.locator('.s-fix').get_attribute('aria-pressed')=='true' and '1m 부족' in it.locator('.site-verdict').inner_text() and '실측 4m' in g.inner_text('#siteBad');it.locator('textarea').fill('문 앞 <b>');g.wait_for_timeout(100);b1=b1 and '문 앞 <b>' in g.inner_text('#siteBad')
+        it.locator('[data-measure]').fill('5');c1=it.locator('.s-ok').get_attribute('aria-pressed')=='true' and '(0)' in g.inner_text('#siteBad');it.locator('[data-measure]').fill('4')
+        it.locator('.ref-in').click();d=g.locator('#lawDialog .lawspot').inner_text().startswith('Ⅱ. 보유공지') and '5m 이상' in g.inner_text('#lawDialog .hit');g.click('[data-action=law-text-close]')
+        J("checklist(active()).forEach(a=>{const k=active().checks[a.id]||={status:'none',note:''};if(k.status==='none')k.status='ok'});state.step=3;render()");e='부적합 1건' in g.inner_text('main') and '실측 4m' in g.inner_text('main');g.click('main [data-action=finish]');e=e and J("active().status")=='검토 기록 완료'
+        J("saveNow()");g.reload();g.wait_for_timeout(300);f1=J("(()=>{const c=state.cases.at(-1)?.task==='inspection'?state.cases.at(-1):state.cases.find(x=>x.task==='inspection'&&x.facility==='1');return Object.values(c.checks).some(x=>x.value==='4')})()")
+        return (a and b1 and c1 and d and e and f1) or print(a,b1,c1,d,e,f1)
+    test('현장점검: 단계 전환, 실측 판정, 부적합 모아보기, 별표 위치 열기, 완료·새로고침 유지',site)
     def fold():
         J("newCase('closure');state.step=2;render()");s=g.locator('.checkstatus').first;m=s.locator('.check-more');h=s.bounding_box()['height'];a=not m.is_visible() and h<60
         s.locator('.check-toggle').click();b1=m.is_visible();s.locator('[data-state=na]').click();s.locator('textarea').fill('사유');J("render()");c1=g.locator('.checkstatus').first.locator('.check-more').is_visible() and g.locator('.check-more:visible').count()==1
@@ -130,7 +141,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.17' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.18' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -214,7 +225,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.17.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.18.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -291,7 +302,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.17.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.17.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.18.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.18.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

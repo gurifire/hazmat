@@ -335,8 +335,18 @@ const fixRef=(c,v,title,hint,id)=>{
  if(id==='4'&&/3\.2mm|옥외탱크저장소 기준/.test(hint)||id==='9'&&/옥외탱크 기준/.test(hint))add.push('R:별표 6');
  if(id==='5'&&/통기관 지상/.test(hint))add.push('R:별표 7');
  if(id==='8'&&/인화점 0℃/.test(hint))add.push('E:별표 2');
- return [v.ref,...add.filter(x=>!v.ref.includes(x))].join(';');
+ return spotRef([v.ref,...add.filter(x=>!v.ref.includes(x))].join(';'),v.title,hint,id);
 };
+// 기준에 '(별표 6 Ⅶ)'처럼 다른 위치를 적었으면 그 위치도 근거로 단다.
+const hintAnnex=(ref,hint)=>{const add=[...String(hint||'').matchAll(/별표 (\d+) ([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+)/g)].map(m=>'R:별표 '+m[1]+' '+m[2]).filter(x=>!ref.split(';').includes(x));return [ref,...new Set(add)].join(';')};
+// 별표 근거에 별표 안의 위치를 붙인다. 'R:별표 4' → 'R:별표 4 Ⅱ'
+function spotRef(ref,title,hint,id){
+ const n=f(id)?.annex,i=(TECH_ITEMS[id]||[]).indexOf(title);
+ const at=k=>k===n?i<0?'':FAC_SPOT[id][i]:k===4?id==='13'?SPOT13[i]||'':[/주거 10m/.test(hint)&&'Ⅰ',/피뢰침/.test(hint)&&'Ⅷ제7호'].filter(Boolean).join('|'):k===6?id==='9'?'Ⅵ제9호':'Ⅵ':k===7?'Ⅰ제1호사목':k===18&&title.startsWith('해당 시설의 실제')?'Ⅰ제1호'+(USE_SPOT[id]?'|'+USE_SPOT[id]:''):'';
+ const out=ref.split(';').map(s=>{const m=s.match(/^R:별표 (\d+)$/);return m?anx(m[1],at(Number(m[1]))):s});
+ if(id==='2'&&/겹쳐 쌓는 높이/.test(hint)||id==='8'&&/겹쳐 쌓는 높이/.test(hint))out.push('R:별표 18 Ⅲ제6호');
+ return hintAnnex(out.join(';'),hint);
+}
 function applyHints(c,list){
  const X=hintContext(c),find=(a,t)=>a?.find(r=>t.startsWith(r[0])||t.includes(r[0]))?.[1],out=[];
  for(const v of list){

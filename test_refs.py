@@ -28,8 +28,18 @@ D=json.loads(subprocess.check_output(['node','-e',JS,str(root)],text=True))
 for k in ('Q','QE','J'):S[k]={a:{'x':re.sub(r'\s','',t)} for a,t in D['text'][k].items()}   # 자동 점검 대상이 아니어서 앱에 넣은 원문으로 대조
 S['N']['부칙']={'x':re.sub(r'[\s"“”]','',D['text']['N']['부칙'])}   # 부칙은 law_snapshots에 없어 ordinance-kr 원문을 그대로 쓴다
 flat=lambda s:re.sub(r'[\s"\'“”‘’]','',s).replace('ㆍ','·')
+# 별표: 글자가 원문과 같은지 대조한다. 원문 자료에서 '?'로 깨진 기호(가운뎃점·Ⅺ·Ⅻ)와 표에서 밀린 '이하'의 자리만 다르다.
+from collections import Counter
+canon=lambda s:re.sub(r'\s|[?·]|ⅩⅠ(?![ⅠⅤ])|ⅩⅡ(?!Ⅰ)|Ⅺ|Ⅻ','',s)
+def annex(k,a,t):
+    src=S[k][a]['x'];src=src[:min([i for i in (src.find('■',3),src.find('[부표')) if i>0] or [len(src)])];src=canon(re.sub(r'^■.*?\[별표\d+\]','',src));L=[l for l in t.split('\n') if not l.startswith('(표) 부표는')];L[0]=re.sub(r'^별표 \d+ ','',L[0]);at=0
+    need(Counter(src)==Counter(canon(''.join(re.sub(r'^\(표\) ','',l) for l in L))),f'별표 글자 {k} {a}')
+    for l in L:
+        if l.startswith('(표)'):continue
+        i=src.find(canon(l),at);need(i>=0,f'별표 줄 {k} {a} {l[:40]}');at=max(at,i)
 for k,arts in D['text'].items():
     for a,t in arts.items():
+        if a.startswith('별표'):annex(k,a,t);continue
         body=''.join(l for l in t.split('\n') if not l.startswith('(표)'));need(flat(body)==flat(S[k][a]['x']),f'앱 안 조문 {k} {a}')
         tb=''.join(l[3:] for l in t.split('\n') if l.startswith('(표)'))
         if tb:need(re.sub(r'\s','',tb)==S[k][a+' 표']['x'],f'앱 안 표 {k} {a}')

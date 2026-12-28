@@ -23,6 +23,13 @@ with sync_playwright() as p:
             g.evaluate("([k,p])=>{const m=document.querySelector('#main');m.innerHTML=refs(k+':'+p);window._w=[...m.querySelectorAll('.ref')].find(e=>e.dataset.part===p)||m.querySelector('.ref')}",[k,part])
             el=g.locator('#main .ref').first;el.tap() if name=='휴대폰' else el.click()
             r=g.evaluate("""()=>{const d=$('#lawDialog'),h=d.querySelector('h2').getBoundingClientRect(),s=$('#lawScroll'),b=s.getBoundingClientRect(),t=[...d.querySelectorAll('.hit')],a=t[0]?.getBoundingClientRect(),f=d.querySelector('.lawfoot a').getBoundingClientRect();return {open:d.open,title:d.querySelector('h2').textContent,h:h.top>=0&&h.bottom<=innerHeight&&h.right<=innerWidth,f:f.bottom<=innerHeight,first:t[0]?.textContent||'',blocks:t.length,top:a?a.top-b.top:null,vis:a?a.top>=b.top&&a.top<b.bottom-20:null,end:s.scrollTop+s.clientHeight>=s.scrollHeight-2,wide:s.scrollWidth<=s.clientWidth+1,y:s.scrollTop}}""")
+            if part.startswith('별표'):
+                n+=1;q=g.evaluate("""()=>{const d=$('#lawDialog'),b=$('#lawScroll').getBoundingClientRect(),h=[...d.querySelectorAll('.hit')],a=h[0]?.getBoundingClientRect();return {head:d.querySelector('h2').textContent,top:a?Math.round(a.top-b.top):null,blocks:h.length,first:h[0]?.textContent.trim().slice(0,12)||'',spot:d.querySelector('.lawspot')?.textContent||'',end:$('#lawScroll').scrollTop+$('#lawScroll').clientHeight>=$('#lawScroll').scrollHeight-2,wide:$('#lawScroll').scrollWidth<=$('#lawScroll').clientWidth+1}}""")
+                m=re.match(r'별표 (\d+)\s*([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+(?:의\d)?)?(?:제(\d+)[\d·~]*호)?(?:([가-하])(?:·[가-하])*목)?$',part);ok=bool(m) and r['open'] and q['head'].startswith('별표 '+m.group(1)+' ') and q['wide']
+                if ok and (m.group(2) or m.group(3)):
+                    want=(m.group(4) or m.group(3) or m.group(2))+'.';ok=q['blocks']>=1 and q['first'].startswith(want) and q['spot']!='' and (0<=q['top']<=40 or q['end'])
+                if not ok:bad.append((name,k,part,q))
+                g.click('#lawDialog [data-action=law-text-close]');continue
             if part.startswith('부칙'):
                 n+=1;want=re.search(r'제\d+조',part);ok=r['open'] and r['title'].startswith('부칙') and r['y']==0 and r['h'] and r['f'] and r['wide'] and (r['first'].startswith(want.group(0)) and r['blocks']==1 if want else not r['first'])
                 if not ok:bad.append((name,k,part,r))
