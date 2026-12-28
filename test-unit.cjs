@@ -3,12 +3,12 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
 function equalExpr(s,expected){assert.deepEqual(JSON.parse(JSON.stringify(run(s))),expected)}
-test('18개 업무, 13개 시설, 지정수량 품목 DB',()=>{equalExpr('[TASKS.length,FACILITIES.length]',[18,13]);assert.ok(run('MATERIALS.length')>=50);assert.equal(run('new Set(MATERIALS.map(x=>x.id)).size'),run('MATERIALS.length'))});
+test('19개 업무, 13개 시설, 지정수량 품목 DB',()=>{equalExpr('[TASKS.length,FACILITIES.length]',[19,13]);assert.ok(run('MATERIALS.length')>=50);assert.equal(run('new Set(MATERIALS.map(x=>x.id)).size'),run('MATERIALS.length'))});
 test('법정 시설 13개와 시행규칙 별표 4~16 일대일',()=>equalExpr('FACILITIES.map(x=>x.annex)',[4,5,6,7,8,9,10,11,12,13,14,15,16]));
 test('제5류 전체 복수 지정수량 후보만 허용(종전 계산기 오류 방지)',()=>assert.ok(run("MATERIALS.filter(x=>x.group==='제5류').every(x=>JSON.stringify(x.options)==='[10,100]')")));
 run("var m1=MATERIALS.find(x=>x.name==='인화성고체'),m2=MATERIALS.find(x=>x.name==='제1석유류 비수용성액체'),m5=MATERIALS.find(x=>x.group==='제5류');var calc=(q,d=m1.options[0],place='yes')=>ratio({samePlace:place,materials:[{mid:m1.id,q,d}]});");
@@ -96,6 +96,9 @@ test('임시저장 준용 기준: 조례가 정한 공지·경계표시·소화�
 test('결과 화면: 모든 업무에서 핵심이 올바르고 남은 항목을 빠짐없이 표시',()=>{
  const bad=JSON.parse(run(`(()=>{const s=[];for(const basis of ['2026-12-27','2027-03-01'])for(const t of TASKS)for(const fa of ['',...FACILITIES.map(x=>x.id)])for(const m of [[],[['31','200','4000']],[['13','100','1000'],['31','200','400000']],[['4','50','100'],['40','10','50']]])for(const st of ['none','ok','fix']){const c={...makeCase(t.id),basis,facility:fa,samePlace:'yes',start:'2027-01-05',period:'90',materials:m.map(([mid,d,q])=>({mid,d,q,confirm:true}))},L=checklist(c);if(st!=='none')L.forEach((a,i)=>c.checks[a.id]={status:i%3?'ok':st,note:''});const h=resultBody(c),k=caseKeys(c),n=(h.match(/data-action="check-go"/g)||[]).length,p=progress(c),w=t.id+'|'+fa+'|'+m.length+'|'+st;
   if(n!==p.total-p.done)s.push(w+' 남은 항목 '+n+'/'+(p.total-p.done));if(/undefined|\\bnull\\b|NaN|\\[object/.test(h))s.push(w+' 값 오류');if(k.some(([,v])=>!v.trim()||/선택하면/.test(v)))s.push(w+' '+JSON.stringify(k));if(/finish"[^>]*disabled/.test(h)!==blockers(c).length>0)s.push(w+' 완료 버튼')}return JSON.stringify(s.slice(0,12))})()`));assert.deepEqual(bad,[])});
+test('개정 조례 부칙: 시행 전 승인·신청은 종전 조례, 앱 안에서 해당 조 강조',()=>{
+ assert.match(run("lawTextHTML('N','부칙 제3조')"),/<div class="hit"><p class="[^"]*">제3조\(임시 저장·취급 승인에 관한 경과조치\)/);assert.match(run("refs('N:부칙')"),/data-action="law-text"/);
+ assert.match(run("checklist({...makeCase('temporary'),basis:'2026-12-27',facility:'8',start:'2026-12-28',period:'90'}).find(a=>a.title.includes('경과조치')).hint"),/승인기간이 끝날 때까지 종전 조례 적용/)});
 test('보관 기준표: 전체 품목 판정과 같은 결과',()=>{
  const got=JSON.parse(run("JSON.stringify(['2','8','3'].map(fa=>{const o={};for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++){const l=g=>MATERIALS.filter(m=>m.group==='제'+g+'류').flatMap(m=>{const n=Number(m.id);return ([4,10].includes(n)||n===50?['yes','no']:n===29?['p','al','n']:g===4?['n','al','o']:['']).map(k=>({no:n,g,k}))}),s=new Set(l(a).flatMap(x=>l(b).map(y=>mixPair(x,y,fa).s)));o[a+'-'+b]=s.has('gap')?s.has('no')?'if':'ok':'no'}return o}))"));
  ['2','8','3'].forEach((fa,i)=>{const h=run("keepTable("+MIX(fa,[])+")"),rows=[...h.matchAll(/<th scope="row"[^>]*>(\d)류<\/th>(.*?)<\/tr>/g)];assert.equal(rows.length,6);
@@ -211,6 +214,20 @@ test('연계 업무: 설치허가·변경허가 둘 다, 임시저장·지정수
  equalExpr("['install','change'].map(id=>routeTasks(oc(3000000)).find(x=>x.id===id).reasons.some(r=>r.includes('기술검토')))",[true,true]);
  equalExpr("routeTasks({...oc(3000000),task:'install'}).map(x=>x.id).filter(x=>['install','change'].includes(x))",['change']);
  equalExpr("[routeTasks({...oc(3000000),permitMode:'temp'}),routeTasks(oc(100))].map(a=>a.some(x=>['install','change'].includes(x.id)))",[false,false])});
+test('소량위험물: 배수 경계, 저장 방식별 항목, 종전·개정 조례와 부칙',()=>{
+ const mk=(q,x={},m=[['34','1000']])=>JSON.stringify({basis:'2026-12-28',samePlace:'yes',minorPlace:'out',minorBuilt:'new',materials:m.map(([mid,d])=>({mid,d,q:String(q),confirm:true})),...x}),C=(...a)=>"({...makeCase('minor'),..."+mk(...a)+"})",L=(...a)=>JSON.parse(run("JSON.stringify(checklist("+C(...a)+").map(a=>[a.title,a.hint,a.ref]))")),h=(l,t)=>l.find(x=>x[0].includes(t))?.[1];
+ equalExpr("["+[199,200,999,1000].map(q=>"minorLevel("+C(q)+")").join()+"]",['under','small','small','over']);
+ const O={basis:'2026-12-28'},N={basis:'2027-03-01'},all='sell,equip,pipe,heat,spray,quench,wash,burner';
+ assert.match(h(L(500,O),'공지'),/울타리 기능이 있는 경계표시와 폭 2m/);assert.doesNotMatch(h(L(500,N),'공지'),/울타리/);assert.match(h(L(5000,O,[['39','10000']]),'공지'),/^동식물유류: 폭 1m/);
+ assert.equal(L(100,O).some(x=>/공지|표지|소화기구/.test(x[0])),false);assert.equal(L(1000,O).length,1);assert.equal(L(500,{...N,minorWork:all},[['39','10000']]).length,1);
+ for(const [v,mm] of [[40,'1.0'],[41,'1.2'],[800,'2.3'],[2000,'2.6'],[2001,'3.2']])assert.match(h(L(500,{...N,minorPlace:'otank',minorTank:String(v)}),'두께'),new RegExp('두께 '+mm.replace('.','\\.')+'mm'));
+ const o=L(500,{...N,minorPlace:'otank',minorBuilt:'old'});assert.ok(o.some(x=>x[2]==='N:부칙 제2조'));assert.match(o.find(x=>x[0]==='탱크 주위 공지')[2],/^O:제6조/);assert.match(o.find(x=>x[0]==='소화기구')[2],/^N:제3조/);
+ assert.ok(L(1,{...N,minorPlace:'in'},[['19','10']]).some(x=>/마른모래/.test(x[1])));assert.equal(L(1,{...O,minorPlace:'in'},[['19','10']]).some(x=>/마른모래/.test(x[1])),false);
+ for(const e of [O,N])for(const p of ['in','out','otank','itank','utank','mtank'])for(const b of ['old','new']){const l=L(500,{...e,minorPlace:p,minorBuilt:b,minorWork:all});assert.equal(new Set(l.map(x=>x[0])).size,l.length,p);for(const x of l)assert.ok(x[1]&&!/undefined|NaN/.test(x[1]),x[0]);if(e===O)assert.ok(l.every(x=>!/N:/.test(x[2])));else if(b==='new')assert.ok(l.every(x=>!/O:/.test(x[2])))}
+ assert.deepEqual(JSON.parse(run("JSON.stringify(blockers("+C(500,{minorPlace:'',samePlace:''})+").slice(0,2))")),['저장 방식을 선택하세요.','품목·수량과 보관 장소를 입력하세요.']);
+ run("var ms="+C(500,{minorPlace:'otank',minorTank:'800',minorWork:'pipe,burner'})+",mr=parseBackup({format:'hazmat-workspace',version:VERSION,cases:[ms]}).cases[0]");equalExpr("[mr.minorPlace,mr.minorTank,mr.minorWork,mr.minorBuilt]",['otank','800','pipe,burner','new']);
+ run("var mf="+C(500)+";checklist(mf).forEach(a=>mf.checks[a.id]={status:'ok',note:''})");equalExpr("[blockers(mf).length,nextSteps(mf).length]",[0,1]);run("mf.checks[checklist(mf)[1].id].status='fix'");assert.match(run("resultBody(mf)"),/시정보완 명령/);assert.match(run("resultBody(mf)"),/1차 50만원/);
+ assert.ok(run("routeTasks({...oc(100),facility:''}).some(x=>x.id==='minor')"));assert.ok(!run("routeTasks(oc(3000000)).some(x=>x.id==='minor')"))});
 test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치',()=>{
  for(let i=0;i<14;i++)for(const v of ['dutyGuideView(i?String(i):"")','standardGuideView(String(i||1))']){const h=run('((i)=>'+v+')('+i+')');assert.ok(h.length>800);assert.doesNotMatch(h,/undefined|NaN|null/)}
  for(const [id,duty] of [['prevention','예방규정 작성·제출'],['technology','한국소방산업기술원 기술검토'],['evaluation','예방규정 이행실태 평가']])for(let i=1;i<14;i++){
@@ -287,7 +304,7 @@ test('파일의 근거는 법령 이름으로, 다음 할 일은 끝난 뒤에�
  equalExpr("refText('R:별표 13;O:제11조제3항제2호;L:제5조')",'규칙 별표 13, 종전 조례 제11조제3항제2호, 법 제5조');
  for(const t of JSON.parse(run('JSON.stringify(TASKS.map(t=>t.id))'))){run("var fx={...makeCase('"+t+"'),facility:'"+(t==='temporary'?'8':'3')+"',samePlace:'yes',start:'2026-12-28',period:'30',materials:[{mid:'34',d:'1000',q:'20000',confirm:true}]}");
   for(const x of ['txtReport(fx)','csvReport(fx)'])assert.doesNotMatch(run(x),/(^|[^A-Za-z])(L|E|R|O|N|P|M|ME|B|A|C):(제|별표|부칙)/m,t);
-  equalExpr('nextSteps(fx).length',0);run("checklist(fx).forEach(a=>fx.checks[a.id]={status:'ok',note:''})");if(!['education','brigade','enforce'].includes(t))assert.ok(run('nextSteps(fx).length')>0,t);if(t!=='enforce')assert.doesNotMatch(run('keyText(fx)'),/undefined|null|입력/,t)}});
+  equalExpr('nextSteps(fx).length',0);run("checklist(fx).forEach(a=>fx.checks[a.id]={status:'ok',note:''})");if(!['education','brigade','enforce','minor'].includes(t))assert.ok(run('nextSteps(fx).length')>0,t);if(!['enforce','minor'].includes(t))assert.doesNotMatch(run('keyText(fx)'),/undefined|null|입력/,t)}});
 test('홈 현황 4개 실제 버튼과 클릭 → 필터 → 해당 기록',()=>{
  run("go('home')");assert.equal((node('#main').innerHTML.match(/data-action="case-filter"/g)||[]).length,4);
  for(const [key,label,no] of [['fix','보완','완료'],['soon','오늘','지난날'],['done','완료','보완']]){

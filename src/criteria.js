@@ -84,6 +84,7 @@ function tempItems(c){
 // 공통적인 내부 경고를 의무적 확인 항목으로 반복 생성하지 않으며, 조건별 불필요 항목을 줄인다.
 function taskItems(c,t){
  let a=t.items.slice();
+ if(isMinor(c))return minorItems(c);
  if(isTemp(c)&&era(c)==='미정')return [I('법령 적용 기준일을 먼저 선택하세요','L:제4·5조','I')];
  if(isTemp(c))return tempItems(c);
  if(c.task==='enforce')return penaltyItems(c,a);
@@ -133,7 +134,7 @@ function taskItems(c,t){
 function checklist(c){
  const t=T(c.task);if(!t)return [];
  let groups=[];
- groups.push(['task',isTemp(c)?'임시승인 · 조례 기준':c.task==='enforce'&&violation(c.violation)?violation(c.violation).name:'업무별 검토',(isTemp(c)&&era(c)==='미정'?[]:mixCheck(c)).concat(taskItems(c,t))]);
+ groups.push(['task',isTemp(c)?'임시승인 · 조례 기준':c.task==='enforce'&&violation(c.violation)?violation(c.violation).name:isMinor(c)?'지정수량 미만 · 조례 기준':'업무별 검토',(isTemp(c)&&era(c)==='미정'?[]:mixCheck(c)).concat(taskItems(c,t))]);
  if(t.facility&&c.facility&&(!isTemp(c)||era(c)!=='미정')&&['install','change','complete','inspection','temporary','tanktest','usepart','quantity'].includes(c.task)){
    const x=f(c.facility),title=(isTemp(c)?'준용 저장소 기준 · ':c.task==='change'?'변경 범위의 시설기준 · ':'시설 기준 · ')+(x?.name||'');
    groups.push(['facility',title,facilityItems(c)]);

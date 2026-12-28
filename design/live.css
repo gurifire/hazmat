@@ -358,3 +358,4 @@ body[data-theme^=d] .btn.late:not(.on){color:var(--bad);border-color:var(--bad)}
 .result-next{margin:0;padding-left:22px}.result-next li{padding:8px 0;font-size:15px;line-height:1.6;word-break:keep-all}.result-next .refs{margin-top:4px}.copy-text{margin:8px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font:inherit;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;user-select:all}
 .proc-box+#basicDateMessage{margin-top:18px}.checktitle .tag{margin:0 8px 0 0;vertical-align:1px}
 @media(max-width:720px){.check{gap:2px;padding:14px 0 8px}.check .refs{margin-top:0}.check-hint{margin-top:3px}}
+.field>span:has(+.minor-works){font-weight:700}.minor-works{margin-top:8px}body[data-theme^=d] .minor-works .btn.on{color:var(--good);border-color:var(--good);background:var(--soft)}.minor-works .btn.on::before{content:'✓ '}
