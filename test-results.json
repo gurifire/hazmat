@@ -494,6 +494,10 @@
       "pass": true
     },
     {
+      "name": "소량위험물 현장점검: 소량위험물 검토와 같은 조례 기준을 쓰고, 단계·구역이 정해지며 지정수량 이상이면 멈춤",
+      "pass": true
+    },
+    {
       "name": "현장점검: 실측 판정(경계값·범위·미만·잘못된 입력)",
       "pass": true
     },
@@ -750,7 +754,7 @@
       "pass": true
     }
   ],
-  "passed": 187,
-  "total": 187,
+  "passed": 188,
+  "total": 188,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

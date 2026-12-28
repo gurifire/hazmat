@@ -11,7 +11,7 @@ function minorLevel(c){const r=ratio(c);if(!r.ok||cmp(r.total,integer(0))<=0)ret
 const MINOR_LEVEL={over:['지정수량 이상','소량위험물이 아니라 제조소등 허가 대상입니다.','bad'],small:['소량위험물','지정수량의 5분의 1 이상 1배 미만이라 조례의 소량위험물 기준을 모두 적용합니다.','good'],under:['소량위험물 아님','지정수량의 5분의 1 미만이라 조례의 기본 기준만 적용합니다.','good']};
 // 품목 하나만 있을 때 소량위험물이 되는 범위
 const minorRange=c=>c.materials.map(m=>[material(m.mid),Number(m.d)]).filter(([m,d])=>m&&d).map(([m,d])=>m.name+': '+num(d/5)+m.units+' 이상 '+num(d)+m.units+' 미만이면 소량위험물').filter((x,i,a)=>a.indexOf(x)===i).join('\n');
-const minorVerdict=c=>{const l=minorLevel(c);if(!l)return note('품목과 수량을 입력하면 소량위험물인지 표시됩니다.');const [a,b,k]=MINOR_LEVEL[l];return '<div class="result-head '+k+'"><strong>'+a+'</strong><span>'+esc(b)+'</span></div>'+(c.materials.length===1&&minorRange(c)?'<p class="muted topgap">'+esc(minorRange(c))+'</p>':'')};
+const minorVerdict=c=>{const l=minorLevel(c);if(!l)return note('품목과 수량을 입력하면 소량위험물인지 표시됩니다.');const [a,b,k]=MINOR_LEVEL[l];return '<div class="result-head '+k+'"><strong>'+a+'</strong><span>'+esc(b)+'</span></div>'+(c.materials.length===1&&minorRange(c)?'<p class="muted topgap">'+esc(minorRange(c))+'</p>':'')+(l==='over'&&isSmall(c)?modeButton('none'):'')};
 const TANK_T=[[40,'1.0'],[100,'1.2'],[250,'1.6'],[500,'2.0'],[1000,'2.3'],[2000,'2.6'],[Infinity,'3.2']];
 function minorItems(c){
  const ask=t=>[I(t,'L:제4조','C')].map(v=>({...v,h:'기본 정보에서 입력하면 해당하는 기준이 표시됩니다.'}));

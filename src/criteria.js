@@ -219,7 +219,7 @@ function preventionDuty(c,id,dr){
 // 개정으로 조문 구조가 바뀐 의무는 시행일부터 자동 판정하지 않는다.
 function legalDuties(c,facId=c.facility){const D=lawDate(c);return legalDutiesRaw(c,facId).map(d=>{const h=holdsFor(d.ref,D);return h.length&&['yes','no'].includes(d.status)&&d.id!=='maintenance'?{...d,status:'unknown',why:'개정으로 판정 보류: '+holdText(h)+'. 원문을 확인하세요. (개정 전 기준으로는 '+DUTY_TEXT[d.status]+')'}:d})}
 function legalDutiesRaw(c,facId=c.facility){
- const x=f(facId);if(!x||isIllegal(c))return [];
+ const x=f(facId);if(!x||isIllegal(c)||isSmall(c))return [];
  const D=lawDate(c),V=k=>val(k,D),temp=isTemp(c)||c.permitMode==='temp',dr=dutyRatio(c);
  if(temp)return [resultDuty('tempManager','임시저장 안전관리책임자','yes','조례에 따른 감독자 직위 책임자 지정·대리자 및 취급일지 관리',era({...c,basis:c.basis||TODAY()})==='개정'?'N:제10조':'O:제11조제4·5항','temporary'),resultDuty('tempPeriod','임시저장 승인기간','yes',V('temp')+'일 이내, 반복승인 및 경과조치 확인','L:제5조제2항','temporary'),resultDuty('tempStorage','선택 저장소 준용기준','yes',x.name+' 기준 및 적용 조례 확인','R:별표 '+x.annex,'temporary')];
  const out=[],p=preventionDuty(c,facId,dr),l=liquidVolume(c,dr);

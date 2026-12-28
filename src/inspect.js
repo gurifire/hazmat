@@ -5,6 +5,12 @@ const STAGES=['서류단계','현장확인단계'];
 const isSite=c=>c?.task==='inspection'&&c.inspectV===2&&c.permitMode!=='temp';
 // 허가 없이 저장·취급하는 장소. 시설 기준이 아니라 위반 사실을 확인한다.
 const isIllegal=c=>c?.task==='inspection'&&c.permitMode==='none';
+// 소량위험물 현장점검. 기준은 소량위험물 검토(minor.js)와 같은 것을 쓰고, 단계·구역·실측만 여기서 정한다.
+const isSmall=c=>c?.task==='inspection'&&c.permitMode==='minor';
+const SMALL_DOC=new Set(['종전 기준에 맞게 설치된 시설인지 확인','탱크 두께와 누설시험','지하탱크 재질과 누설시험','지하탱크 설치 방법']);
+const SMALL_ZONE=[[/공지|^상치장소/,'out'],[/^옥내 저장 장소의 구조|^탱크실|^제3류: 장소/,'bld'],[/표지/,'sign'],[/소화/,'fire'],[/^탱크에 넣는 양|옮겨 담기|탱크 비우기|^보호액/,'use'],[/탱크|통기관|누설검사관|계량/,'tank'],[/설비|^배관/,'eq'],[/./,'use']];
+const SMALL_MS={'용기 쌓는 높이':()=>({n:'쌓은 높이',u:'m',max:4}),'용기 저장 높이':()=>({n:'선반에 저장한 높이',u:'m',max:6}),'옥외 저장 장소의 공지':h=>({n:'공지 너비',u:'m',min:/폭 1m/.test(h)?1:2,note:'방화상 유효한 담이 있으면 예외입니다.'}),'탱크 주위 공지':()=>({n:'공지 너비',u:'m',min:1,note:'방화상 유효한 담이 있으면 예외입니다.'}),
+ '탱크와 벽 사이 간격':()=>({n:'가장 좁은 간격',u:'m',min:.5,note:'점검에 지장이 없으면 예외입니다.'}),'상치장소':()=>({n:'옥외: 건축물까지 거리',u:'m',min:3,note:'1층 건축물은 1.5m 이상이고, 불연재료 담·벽에 접하면 예외입니다.'}),'배관 연결과 누설검사관':()=>({n:'누설검사관 수',u:'개소',min:2,note:'누설검지설비가 있는 이중 구조는 예외입니다.'}),'소화기구':h=>/^능력단위 3단위/.test(h)&&{n:'소화기 능력단위',u:'단위',min:3}};
 const SITE_MODES=[['permitted','허가받은 제조소등'],['none','허가 없이 저장·취급하는 곳 (무허가)'],['minor','소량위험물 (지정수량 미만)'],['temp','임시저장 승인 장소'],['exempt','허가가 필요 없는 시설 (주택 난방 등)']];
 // 허가 때 도면으로 정해져 평소에 바뀌지 않는 항목. 접어 두고, 표시한 것만 점검 개수에 넣는다(처리규정 제12조제3항제4호다목 발췌 확인).
 const DEEP_TITLES=new Set(['안전거리','지하층','벽·기둥·바닥·보','지붕','지붕과 천장','창·출입구 유리','환기구 높이','환기 급기구','특례 유형 해당 여부','특례 기준','독립된 전용 창고','처마높이','바닥면적','방유제 용량','방유제 높이','방유제와 탱크 사이 거리','탱크 본체','기초·지반','밑판 부식방지','펌프설비','성질에 따른 추가 기준','탱크전용실 위치','탱크 간격','탱크 용량','매설 방식','매설 깊이와 간격','맨홀','탱크 재질','설치 장소','탱크 본체와 도장','칸막이와 방파판','장소와 배수','내벽 낙반 방지','고정주유설비와 도로경계선','고정주유설비와 부지경계선·건축물','전용탱크','건축물 구조와 방화문','캐노피 안 배관','설치 층','벽과 격벽','배합실 면적','지하매설 배관','지상설치 배관']);
@@ -134,6 +140,16 @@ function siteItems(c){
  const X=hintContext(c),out=[],D=X.D,put=(stage,group,title,ref,h,ms)=>{const hint=hintOf(h,X);if(hint===null)return;const v={title,ref:'',kind:'I'};
   const r={...v,id:criterionKey('site'+stage+'·'+group,v),stage,group,gid:'site',ref:hintAnnex(hintOf(ref,X),hint),hint:hint||'',ms:hintOf(ms,X)||null};if(stage&&DEEP_TITLES.has(title))r.deep=true;if(r.hint&&hintStale(r.ref,D)){r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;r.ms=null}out.push(r)};
  const duties=legalDuties(c),find=k=>TASK_HINTS.inspection.find(r=>r[0]===k)[1];
+ if(isSmall(c)){
+  const lv=minorLevel(c);
+  put(0,'서류 확인','거래 자료의 품명과 수량','P:제12조제3항제4호바목','원료·제품의 주문서, 납품 전표 등을 요구해 확인');
+  put(0,'서류 확인','지난 위반과 사고','P:제12조제3항제1호','지난 검사에서 지적한 것이 고쳐졌는지, 사고가 있었는지 확인');
+  put(1,'현장 확인','실제 품명과 수량','L:제4조;L:제5조제1·5항',(X.N?'입력한 배수 '+X.N2+'. ':'')+'지정수량 1배 이상이면 소량위험물이 아니라 무허가로 점검. 같은 장소에 둘 이상이면 배수를 합산');
+  if(lv&&lv!=='over')for(const a of checklist({...c,task:'minor'})){if(a.title.startsWith('소량위험물 해당'))continue;const stage=SMALL_DOC.has(a.title)?0:1;
+   out.push({...a,stage,group:stage?Z[SMALL_ZONE.find(z=>z[0].test(a.title))[1]]:'서류 확인',ms:stage&&SMALL_MS[a.title]?.(a.hint||'')||null})}
+  const order=['서류 확인','현장 확인',...Object.values(Z)];
+  return out.map((r,i)=>[r,i]).sort((a,b)=>a[0].stage-b[0].stage||order.indexOf(a[0].group)-order.indexOf(b[0].group)||a[1]-b[1]).map(x=>x[0]);
+ }
  if(isIllegal(c)){
   const low=X.N&&cmp(X.N,integer(1))<0;
   put(0,'허가 확인','허가·승인 이력','L:제6조제1항;L:제5조제2항','허가대장에서 이 장소의 제조소등 허가와 임시저장 승인(90일 이내)이 있는지 확인');
