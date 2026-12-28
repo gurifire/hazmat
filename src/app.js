@@ -94,10 +94,12 @@ function lawTextHTML(key,part){
   const edge=!!hit===on?'':hit?'<div class="hit">':'</div>';on=!!hit;
   return edge+'<p class="'+cls+'">'+esc(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('')+(on?'</div>':'');
  const url=lawLink(key,p);
- return '<header class="lawhead"><div><p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(title)+'</h2></div><button type="button" class="btn small" data-action="law-text-close">닫기</button></header><div class="lawtext" id="lawScroll" tabindex="0">'+(old.length?note('이 조문은 '+kday(old[0].ef)+'에 개정되었습니다. 아래는 개정 전 내용이니 국가법령정보센터에서 확인하세요.','warn'):'')+body+'<p class="muted">'+esc((law.fixed?'2024. 3. 20. 시행본':kday(law.date)+' 시행본')+' 기준')+'</p></div><footer class="lawfoot"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">국가법령정보센터 '+(url===law.url?'전문':'원문')+' ↗</a></footer>';
+ return '<header class="lawhead"><div><p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(title)+'</h2>'+(part!==p?'<p class="lawspot">'+esc(part.replace(p,'').trim())+'</p>':'')+'</div><button type="button" class="btn small" data-action="law-text-close">닫기</button></header><div class="lawtext" id="lawScroll" tabindex="0">'+(old.length?note('이 조문은 '+kday(old[0].ef)+'에 개정되었습니다. 아래는 개정 전 내용이니 국가법령정보센터에서 확인하세요.','warn'):'')+body+'<p class="muted">'+esc((law.fixed?'2024. 3. 20. 시행본':kday(law.date)+' 시행본')+' 기준')+'</p></div><footer class="lawfoot"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">국가법령정보센터 '+(url===law.url?'전문':'원문')+' ↗</a></footer>';
 }
 // 항·호로 건너뛰지 않고 항상 조문의 처음부터 연다. 해당 항·호는 색으로만 표시한다.
-function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=lawTextHTML(key,part);if(!d.open)d.showModal();const box=$('#lawScroll'),hit=part.startsWith('별표')&&box.querySelector('.hit');box.scrollTop=hit?hit.offsetTop-8:0;box.focus({preventScroll:true})}
+function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=lawTextHTML(key,part);if(!d.open)d.showModal();const box=$('#lawScroll'),hit=box.querySelector('.hit');
+ // 해당 항·호가 첫 화면에 다 보이면 조문 처음부터, 아니면 그 위치로 연다. 별표는 길어서 항상 그 위치로 연다.
+ box.scrollTop=hit&&(part.startsWith('별표')||hit.offsetTop+hit.offsetHeight>box.clientHeight)?hit.offsetTop-8:0;box.focus({preventScroll:true})}
 
 function field(key,label,value='',type='text',attrs=''){return '<label class="field">'+esc(label)+'<input type="'+type+'" data-field="'+esc(key)+'" value="'+esc(value)+'" '+attrs+'></label>'}
 function select(key,label,value,options){return '<label class="field">'+esc(label)+'<select data-field="'+esc(key)+'"><option value="">선택하세요</option>'+options.map(o=>{const a=Array.isArray(o)?o:[o,o];return '<option value="'+esc(a[0])+'" '+(a[0]===value?'selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select></label>'}
