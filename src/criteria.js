@@ -54,6 +54,8 @@ function facilityItems(c){
  if(!temp)a.push(criterion('해당 시설의 실제 저장·취급 기준 및 준용·특례','R:별표 18;R:제49조'));
  return a;
 }
+// 개정 조례 제10조의 항·호. 기록 id가 바뀌지 않도록 화면에 보이는 근거에만 붙인다.
+const TEMP_N=[['승인 신청서 및 관할','제1항'],['위치도','제1항'],['임시적 장소','제3항제1호'],['공공 안전','제2항제2호'],['배수별 공지','제3항제3호'],['경계표시','제3항제3호'],['적응성 있는 소화기','제3항제5호'],['대형소화기','제3항제6호'],['지시·감독','제4항'],['재난 발생','제4항'],['대리자 지정','제5항'],['실제 위험물','제6항'],['승인 표시','제2항']];
 function tempItems(c){
  const revised=era(c)==='개정',k=revised?'N':'O',ar=revised?'제10조':'제11조',ref=k+':'+ar, r=ratio(c);
  const o=(n)=>revised?ref:ref+n;
@@ -79,6 +81,7 @@ function tempItems(c){
   if(c.extension==='yes'||c.basis>=REV&&c.start&&c.start<REV)a.push(I('기존 승인·진행 중 신청의 경과조치 적용 확인','N:부칙','C'));
  }else if(c.extension==='yes')a.push(I('기존 승인기간·조건과 다시 신청하는 범위 확인',ref+'제2항','C'));
  if(c.start&&periodEnd(c)&&c.start<REV&&periodEnd(c)>=REV)a.push(I('조례 시행일을 가로지르는 기존 승인·신청의 경과조치','N:부칙','C'));
+ if(revised)a=a.map(v=>{const p=TEMP_N.find(x=>v.title.includes(x[0]))?.[1];return p?{...v,nx:p}:v});
  return a;
 }
 // 공통적인 내부 경고를 의무적 확인 항목으로 반복 생성하지 않으며, 조건별 불필요 항목을 줄인다.

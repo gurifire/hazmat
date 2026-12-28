@@ -262,7 +262,7 @@ const KEY_RATIO=['minor','install','change','tanktest','complete','usepart','qua
 function caseKeys(c){
  const out=[],put=(k,v)=>{if(v)out.push([k,v])},x=f(c.facility),L=checklist(c);
  if(c.task==='enforce'){put('처분',penaltySummary(c));if(validDate(c.due))put('이행기한',kday(c.due));return out}
- if(isMinor(c)){put('저장 방식',placeName(c));put('구분',MINOR_LEVEL[minorLevel(c)]?.[0])}
+ if(isMinor(c)){put('저장·취급 방식',placeName(c));put('구분',MINOR_LEVEL[minorLevel(c)]?.[0])}
  if(x)put('시설',x.name+(isTemp(c)&&x.id==='7'?' (컨테이너식)':''));
  if(KEY_RATIO.includes(c.task)){const N=dutyRatio(c).total;if(N)put('배수',prettyNumber(fmt(N,2))+'배')}
  if(x&&new Set(mixItems(c).list.map(m=>m.g)).size>1){const h=c.samePlace==='no'?MIX_TASKS.includes(c.task)&&['다른 장소에 따로 보관']:mixCheck(c)[0]?.h.h.split('\n');if(h)put('혼재',h[0]+(/^함께 저장(할 수 없는| 금지)/.test(h[0])&&h[1]?'. '+h[1]:''))}

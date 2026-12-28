@@ -1,7 +1,7 @@
 /* 소량위험물(지정수량 미만) 검토. 기준은 경기도 조례에만 있다.
    종전 조례 제2~10조, 2027. 2. 17.부터 개정 조례 제2~9조. 저장 방식·작업·배수에 해당하는 항목만 만든다. */
-const MINOR_PLACES=[['in','옥내 (용기)'],['out','옥외 (용기)'],['otank','옥외 탱크'],['itank','옥내 탱크'],['utank','지하 탱크'],['mtank','이동탱크 (차량)']];
-const MINOR_WORKS=[['sell','판매'],['equip','기계·설비로 취급'],['pipe','배관'],['heat','가열·건조·가압'],['spray','분무도장'],['quench','열처리'],['wash','염색·세정'],['burner','버너']];
+const MINOR_PLACES=[['in','옥내 (용기·설비)'],['out','옥외 (용기·설비)'],['otank','옥외 탱크'],['itank','옥내 탱크'],['utank','지하 탱크'],['mtank','이동탱크 (차량)']];
+const MINOR_WORKS=[['sell','판매'],['equip','기계·설비로 취급'],['pipe','배관'],['heat','가열·건조·냉각·가압'],['oil','인화성 열매체 설비'],['spray','분무도장'],['quench','열처리'],['wash','염색·세정'],['burner','버너']];
 const isMinor=c=>c.task==='minor';
 const placeName=c=>MINOR_PLACES.find(x=>x[0]===c.minorPlace)?.[1]||'';
 const worksOf=c=>String(c.minorWork||'').split(',').filter(k=>MINOR_WORKS.some(w=>w[0]===k));
@@ -34,7 +34,7 @@ function minorItems(c){
  }
  if(small){
   put('표지와 게시판',S?'N:제3조제2항제1호':'O:제3조제1항제1호','보기 쉬운 곳에 표지와 게시판 설치. 게시판: 유별·품명·최대수량·주의사항'+(!S&&p==='mtank'?'·적재중량':''));
-  put('소화기구',(N?'N:제3조제4항':'O:제3조제1항제19호')+(g4?';R:별표 17':''),'능력단위 3단위 이상이고 위험물에 맞는 소화기구'+(g4?'. 제4류: 포, 분말, 이산화탄소, 할로젠화합물, 무상강화액 소화기':''));
+  put('소화기구',(N?'N:제3조제4항':'O:제3조제1항제19호')+';R:별표 17',extinguisher(c.materials,1,true));
   put('차광·환기와 온도·습도 유지',N?'N:제3조제3항제1·2호':'O:제3조제1항제2·3호','위험물 성질에 맞게 차광 또는 환기하고 온도·습도를 유지. 변질되거나 이물질이 섞이지 않게 조치');
   put('전기설비·불티·정전기',S?'N:제3조제2항제10·11호;N:제3조제3항제8호':N?'N:제3조제3항제8호;O:제3조제1항제16·17호':'O:제3조제1항제6·16·17호','가연성 증기가 머물 우려가 있는 곳: 전선과 전기기구를 완전히 접속하고 불티 나는 기구·공구·신발 사용 금지. 정전기가 생길 우려가 있는 설비는 제거 조치');
   put('점검·수리할 때의 안전조치',N?'N:제3조제3항제3호':'O:제3조제1항제4호','시설·용기를 검사하거나 수리할 때 위험물을 완전히 제거하는 등 조치');
@@ -79,7 +79,8 @@ function minorItems(c){
   }
   if(has('equip'))put('기계·설비의 누설 방지',S?'N:제3조제2항제4·12호':'O:제3조제1항제12·15호','누설·넘침·비산을 막는 구조. 액체 설비: 바닥 주위에 턱을 두고, 스며들지 않는 바닥에 경사와 저유설비나 유분리장치 설치');
   if(has('pipe'))put('배관',S?'N:제3조제2항제9호':'O:제3조제2항',(S?'내압시험: 불연성 액체는 최대상용압력의 1.5배 이상, 불연성 기체는 1.1배 이상':'수압시험: 최대상용압력의 1.5배 이상')+'\n부식과 열 변형 방지. 지하 배관은 접합부를 점검할 수 있는 콘크리트 상자 안에 두고 위쪽 중량에서 보호');
-  if(has('heat'))put('가열·건조·가압 설비',S?'N:제3조제2항제5·6·7호;N:제3조제3항제10호':'O:제3조제1항제13호','직화 사용 금지(안전한 장소에 두거나 화재 방지 설비가 있으면 예외). 국부적으로 과열되지 않게 함\n온도를 재는 장치 설치. 압력이 오를 우려가 있으면 압력계와 안전장치 설치');
+  if(has('heat'))put('가열·건조·냉각·가압 설비',S?'N:제3조제2항제5·6·7호;N:제3조제3항제4·10호':N?'N:제3조제3항제4·10호;O:제3조제1항제13호':'O:제3조제1항제13호','직화 사용 금지(안전한 장소에 두거나 화재 방지 설비가 있으면 예외). 국부적으로 과열되지 않게 함\n온도를 재는 장치 설치. 압력이 오를 우려가 있으면 압력계와 안전장치 설치'+(N?'. 계기를 살피며 알맞은 온도·압력 유지':''));
+  if(has('oil'))put('인화성 열매체 설비',S?'N:제3조제2항제8호':'O:제3조제1항제14호','열매체나 그 증기가 새지 않는 구조. 안전장치에서 나온 열매체나 증기는 화재 예방에 안전한 곳으로 유도');
   if(has('spray'))put('분무도장 작업',N?'N:제3조제3항제11호':'O:제3조제1항제8호','방화상 유효한 격벽으로 구획된 장소 등 안전한 곳에서 작업');
   if(has('quench'))put('열처리 작업',N?'N:제3조제3항제12호':'O:제3조제1항제9호','위험물이 위험한 온도에 이르지 않게 함');
   if(has('wash'))put('염색·세정 작업',N?'N:제3조제3항제13호':'O:제3조제1항제10호','가연성 증기를 잘 환기하고 폐위험물을 안전하게 처리');
@@ -96,7 +97,7 @@ function minorItems(c){
 }
 function minorFields(c){
  const N=era(c)==='개정',tank=['otank','itank'].includes(c.minorPlace)&&N&&c.minorBuilt!=='old',w=worksOf(c);
- return select('minorPlace','저장 방식',c.minorPlace,MINOR_PLACES)+(N?select('minorBuilt','시설을 설치한 때',c.minorBuilt,[['old','2027. 2. 17. 전 (종전 조례에 맞게 설치)'],['new','2027. 2. 17. 이후']]):'')+(tank?field('minorTank','탱크 용량 (L)',c.minorTank,'text','inputmode="numeric" maxlength="10"'):'')+
- '<div class="field wide"><span>해당하는 작업·설비 (모두 선택)</span><div class="checkbar minor-works" role="group" aria-label="해당하는 작업·설비">'+MINOR_WORKS.map(([k,t])=>button(t,'minor-work','small '+(w.includes(k)?'on':''),'data-work="'+k+'" aria-pressed="'+w.includes(k)+'"')).join('')+'</div></div>';
+ return select('minorPlace','저장·취급 방식',c.minorPlace,MINOR_PLACES)+(N?select('minorBuilt','시설을 설치한 때',c.minorBuilt,[['old','2027. 2. 17. 전 (종전 조례에 맞게 설치)'],['new','2027. 2. 17. 이후']]):'')+(tank?field('minorTank','탱크 용량 (L)',c.minorTank,'text','inputmode="numeric" maxlength="10"'):'')+
+ '<div class="field wide"><span>해당하는 작업·설비 (선택, 없으면 비워 두세요)</span><small>고른 것의 기준만 체크리스트에 추가됩니다.</small><div class="checkbar minor-works" role="group" aria-label="해당하는 작업·설비">'+MINOR_WORKS.map(([k,t])=>button(t,'minor-work','small '+(w.includes(k)?'on':''),'data-work="'+k+'" aria-pressed="'+w.includes(k)+'"')).join('')+'</div></div>';
 }
-function minorBlockers(c){const l=minorLevel(c);return [...(!MINOR_PLACES.some(x=>x[0]===c.minorPlace)?['저장 방식을 선택하세요.']:[]),...(!l?['품목·수량과 보관 장소를 입력하세요.']:l==='over'?['지정수량 이상이라 소량위험물 검토 대상이 아닙니다. 허가 여부를 확인하세요.']:[]),...(era(c)==='개정'&&!['old','new'].includes(c.minorBuilt)?['시설을 설치한 때를 선택하세요.']:[])]}
+function minorBlockers(c){const l=minorLevel(c);return [...(!MINOR_PLACES.some(x=>x[0]===c.minorPlace)?['저장·취급 방식을 선택하세요.']:[]),...(!l?['품목·수량과 보관 장소를 입력하세요.']:l==='over'?['지정수량 이상이라 소량위험물 검토 대상이 아닙니다. 허가 여부를 확인하세요.']:[]),...(era(c)==='개정'&&!['old','new'].includes(c.minorBuilt)?['시설을 설치한 때를 선택하세요.']:[])]}

@@ -206,6 +206,14 @@
       "pass": true
     },
     {
+      "name": "소량위험물: 조례 기준의 모든 호가 체크리스트에 있음(준용 조항 제외)",
+      "pass": true
+    },
+    {
+      "name": "소화기: 별표 17 적응성 표와 칸 수 일치, 품목별 종류·개수",
+      "pass": true
+    },
+    {
       "name": "개정 조례 부칙: 시행 전 승인·신청은 종전 조례, 앱 안에서 해당 조 강조",
       "pass": true
     },
@@ -706,7 +714,7 @@
       "pass": true
     }
   ],
-  "passed": 176,
-  "total": 176,
+  "passed": 178,
+  "total": 178,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

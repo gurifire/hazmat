@@ -56,6 +56,20 @@ function techReview(X){
 const permitForm=(X,a,b)=>X.id==='12'?b:a;
 const dutyWhy=(X,i)=>{const d=X.duty(i);return d?DUTY_TEXT[d.status]+' · '+d.why:''};
 const due=X=>{const r=caseFiling(X.c);return r.date?' 입력한 날짜 기준 기한은 '+kday(r.date)+'입니다.':''};
+// 품목에 맞는 소화기(규칙 별표 17 '소화설비의 적응성' 표). 마른모래·팽창질석은 모든 유별에 맞는다.
+const EXT_NAME={abc:'분말(ABC)',bc:'분말(탄산수소염류)',foam:'포',co2:'이산화탄소',halo:'할로젠화합물',load:'강화액(안개 분사형)',water:'물'};
+const EXT_FIT={'1a':['bc'],'1b':['abc','foam','load','water'],'2a':['bc'],'2b':['abc','bc','foam','co2','halo','load','water'],'2c':['abc','foam','load','water'],'3a':['bc'],'3b':['foam','load','water'],'4':['abc','bc','foam','co2','halo','load'],'5':['foam','load','water'],'6':['abc','foam','load','water']};
+const EXT_KIND={'1a':'제1류 중 알칼리금속의 과산화물','1b':'그 밖의 제1류','2a':'제2류 중 철분·금속분·마그네슘','2b':'인화성고체','2c':'그 밖의 제2류','3a':'제3류 금수성물질','3b':'황린','4':'제4류','5':'제5류','6':'제6류'};
+const extKinds=ids=>[...new Set(ids.flatMap(n=>n===4||n===10?['1b','1a']:n<=10?['1b']:n===17?['2c','2a']:n<=13?['2c']:n<=16?['2a']:n===18?['2b']:n===23?['3b']:n<=29?['3a']:n<=39?['4']:n<=50?['5']:['6']))].sort();
+function extinguisher(materials,count,sand){
+ const k=extKinds(materials.map(m=>Number(m.mid||m.id)).filter(Boolean)),names=a=>a.map(x=>EXT_NAME[x]).join(', '),head='능력단위 3단위 이상인 소화기 '+count+'개 이상';if(!k.length)return head+'. 품목을 입력하면 맞는 소화기가 표시됩니다.';
+ const both=Object.keys(EXT_NAME).filter(x=>k.every(y=>EXT_FIT[y].includes(x))),dry=k.some(x=>x[1]==='a'),oil=k.every(x=>x==='4'||x==='2b');
+ const many=k.length>1&&new Set(materials.map(m=>m.mid||m.id)).size>1,no=k.filter(x=>x[1]==='a').map(x=>EXT_KIND[x]).join(', ');
+ // 품목이 여럿이고 모두에 맞는 소화기가 있으면 그것만 보여 준다.
+ return [head,...(many&&both.length?['입력한 품목 모두에 맞는 소화기: '+names(both),...(dry?['물·포·ABC분말은 맞지 않음: '+no]:[])]:[...k.map(x=>EXT_KIND[x]+': '+names(EXT_FIT[x])+(x[1]==='a'?' (물·포·ABC분말은 맞지 않음)':'')),...(many?['모두에 맞는 소화기가 없으므로 위험물별로 각각 설치']:[])]),
+  ...(dry&&sand?['소화기 대신: 마른모래 300L 이상이나 팽창질석·팽창진주암 480L 이상 (삽 포함)']:[]),
+  '확인 방법: 소화기 겉면의 '+(oil?'유류(B) 능력단위가 3 이상인지. B5로 적힌 분말(ABC) 소화기면 충족':'능력단위가 3 이상인지')].join('\n');
+}
 // 날짜를 넣기 전에도 기준을 보여 주고, 넣으면 기한까지 보여 준다.
 const dueLine=(X,s,i)=>s+(X.c.eventType===i&&due(X)?'.'+due(X):'.');
 const PICK_FAC='시설 유형을 선택하면 표시됩니다.',PICK_MAT='품목을 입력하면 해당하는 기준이 표시됩니다.';
@@ -149,7 +163,7 @@ temporary:[
  ['허가시설 외',X=>X.N===null?'지정수량 이상을 임시로 저장·취급할 때 승인 대상. 품목을 입력하면 배수가 표시됩니다.':'합산 '+X.N2+': '+(X.ge(1)?'지정수량 이상이라 승인 대상':'지정수량 미만이라 임시저장 승인 대상 아님')],
  ['공공 안전',()=>'임시저장·취급이 공공의 안전 유지나 재해 발생 방지에 지장을 줄 우려가 없어야 승인'],
  ['높이 1.5m',()=>'방화벽·철책·울타리 중 하나로 표시. 공지 폭은 따로 확보'],
- ['적응성 있는 능력단위',X=>'저장하는 위험물에 맞는 소화기로 비치'+(X.oil?'. 제4류: 포, 분말, 이산화탄소, 할로젠화합물, 무상강화액 소화기':'')],
+ ['적응성 있는 능력단위',X=>extinguisher(X.c.materials,2,false)],
  ['재난 발생',()=>'안전관리책임자가 맡는 일: 화재 등 재난 때 응급조치와 소방관서 연락, 위험물 취급 일지 작성·기록'],
  ['실제 위험물',X=>[groupRules(X)||'품목을 입력하면 유별 저장·취급 기준이 표시됩니다.','공통: 용기는 파손·부식·균열이 없는 것, 위험물 성질에 맞게 차광·환기',{'2':'옥내저장소: 용기에 담아 저장, 온도 55℃ 이하','3':'옥외탱크저장소: 방유제 배수구는 평상시 폐쇄, 주입구·밸브는 쓸 때만 개방','4':'옥내탱크저장소: 주입구·밸브는 쓸 때만 개방','7':'이동탱크저장소: 배출밸브는 쓸 때만 개방, 인화점 40℃ 미만을 주입할 때 원동기 정지','8':'옥외저장소: 용기에 담아 저장(덩어리 황 예외)'}[X.id]].filter(Boolean).join('\n')],
  ['기존 승인기간·조건',()=>'기존 승인의 기간·장소·품명·수량과 이번 신청을 비교. 다시 신청한 건도 시설기준에 맞는지 새로 검토'],
@@ -159,7 +173,7 @@ temporary:[
  ['임시적 장소',X=>{const e=periodEnd(X.c);return '공사장, 수출입화물 하역장소, 보관창고업소 등 임시적인 곳'+(e?'. '+kday(X.c.start)+'부터 '+X.c.period+'일, '+kday(e)+'까지':'')}],
  ['임시 저장·취급 장소',X=>X.N===null?'50배 이하 3m, 200배 이하 4m, 200배 초과 5m 이상':X.N2+': 폭 '+(!X.over(50)?3:!X.over(200)?4:5)+'m 이상'],
  ['임시 장소의 경계',()=>'높이 1.5m 이상 방화벽·철책·울타리'],
- ['임시 장소의 적응성',()=>'능력단위 3단위 이상 소화기 2개 이상'],
+ ['임시 장소의 적응성',X=>extinguisher(X.c.materials,2,false)],
  ['대형소화기',X=>X.N!==null&&!X.ge(100)?null:'100배 이상: 모든 부분이 방사범위에 들어가는 개수'],
  ['반복승인 제한',X=>X.id==='7'?'컨테이너식 이동탱크는 반복승인 제한 예외':X.c.extension==='no'?null:'반복 승인으로 '+X.V('temp')+'일을 넘길 수 없음'],
  ['안전관리책임자 부재',()=>'대리자를 지정하고 대행은 30일 이내'],
@@ -334,6 +348,7 @@ function applyHints(c,list){
   if(h===null)continue;
   const r=typeof h==='object'?{...v,title:h.t,hint:h.h}:{...v,hint:h||''};
   if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);else if(v.rx)r.ref=v.rx;
+  if(v.nx)r.ref=r.ref.replace(/N:제10조(?!제)/,'N:제10조'+v.nx);
   if(r.hint&&hintStale(r.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
   out.push(r);
  }
