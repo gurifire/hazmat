@@ -171,7 +171,7 @@ function liquidVolume(c,dr){
   const sum=dr.r.items.reduce((a,i)=>add(a,dec(i.q)),integer(0));
   return dr.r.items.length===1?{value:sum,upper:sum,source:'품목 1개를 탱크 1기로 본 용량'}:{value:null,upper:sum,source:'품목 '+dr.r.items.length+'개 합계 '+prettyNumber(fmt(sum))+' L · 탱크 1기 용량 확인 필요'};
  }
- return {value:null,upper:null,source:'탱크 1기 저장용량(L) 미확인'};
+ return {value:null,upper:null,source:'탱크 1기 용량을 넣으면 자동 판정'};
 }
 function volumeAt(l,n){return l.value?yesAt(l.value,n):l.upper&&cmp(l.upper,integer(n))<0?'no':'unknown'}
 function facilityIVRatio(dr){return dr.r?dr.r.items.filter(i=>i.m.group==='제4류').reduce((a,i)=>add(a,i.v),integer(0)):null}
@@ -182,7 +182,7 @@ function preventionDuty(c,id,dr){
  const n=['1','2','3','8','13'].includes(id)?v(id):0;
  if(!n)return ['no','시행령 제15조제1항에 열거된 시설 유형이 아닙니다.'];
  let st=yesAt(dr.total,n);
- if(st==='unknown')return [st,'허가대장 최대수량 배수 확인 필요 · '+n+'배 이상 기준'];
+ if(st==='unknown')return [st,'지정수량 '+n+'배 이상이면 대상. 허가대장의 최대수량을 넣으면 자동 판정'];
  if(st==='no')return [st,n+'배 미만 (확인한 최대수량 기준)'];
  if(id!=='13')return ['yes',n+'배 이상 기준 충족'];
  // 일반취급소 예외는 품명·수량 요건과 공정 요건을 각각 확인.
@@ -213,11 +213,11 @@ function legalDutiesRaw(c,facId=c.facility){
  else if(['1','10','13'].includes(facId)){
   if(c.buried==='yes'){period='yes';reason='지하 매설 취급탱크가 있는 제조소·주유취급소·일반취급소';}
   else if(p[0]==='yes'){period='yes';reason='예방규정 대상 제조소등에 해당';}
-  else if(c.buried!=='no'){period='unknown';reason=(p[0]==='unknown'?'예방규정 대상 및 ':'')+'지하 매설 취급탱크 유무 확인 필요';}
+  else if(c.buried!=='no'){period='unknown';reason='지하에 묻힌 취급탱크가 있'+(p[0]==='unknown'?'거나 예방규정 대상이면':'으면')+' 대상. 시설 조건을 넣으면 자동 판정';}
  }else if(p[0]==='yes')reason='예방규정 대상 제조소등에 해당';
  out.push(resultDuty('periodic','정기점검 및 결과 제출',period,reason+(period==='yes'?' · 연 1회 이상 점검, 점검일부터 '+V('dl.6')+'일 이내 결과 제출(일반 기록 3년 보존)':''),'E:제15조·제16조;L:제18조제1·2항;R:제64·68·69조','periodic'));
  const reg=facId==='3'?volumeAt(l,V('regular')):'no';
- const regWhy=facId!=='3'?num(V('regular'))+'L 이상 액체위험물 옥외탱크저장소에 해당하지 않음':reg==='unknown'?l.source+' · '+num(V('regular'))+'L 이상 여부 확인':l.source+(l.value?' '+prettyNumber(fmt(l.value))+'L':'')+' · '+num(V('regular'))+'L '+(reg==='yes'?'이상':'미만');
+ const regWhy=facId!=='3'?num(V('regular'))+'L 이상 액체위험물 옥외탱크저장소에 해당하지 않음':reg==='unknown'?l.source+' · '+num(V('regular'))+'L 이상이면 대상':l.source+(l.value?' '+prettyNumber(fmt(l.value))+'L':'')+' · '+num(V('regular'))+'L '+(reg==='yes'?'이상':'미만');
  out.push(resultDuty('regular','정기검사',reg,regWhy+(reg==='yes'?' · 중간 4년, 정밀 최초 12년·최근 정밀검사 후 11년 이내(지정 시기·특례 확인)':''),'E:제17조;L:제18조제3항;R:제70조','periodic'));
  if(facId==='3')out.push(resultDuty('structure','특정·준특정 옥외탱크 구조안전점검',reg,regWhy+(reg==='yes'?' · 최초 12년, 최근 정밀검사 후 11년, 인정된 안전조치 13년 등 적용 시기 및 기록 보존 25년/30년 확인':''),'R:제65조·제68조','periodic'));
  const evaluation=p[0]==='no'||(dr.total!==null&&cmp(dr.total,integer(V('evaluation')))<0)?'no':p[0]==='yes'&&dr.total!==null?yesAt(dr.total,V('evaluation')):'unknown';
@@ -225,7 +225,7 @@ function legalDutiesRaw(c,facId=c.facility){
  if(['1','3','13'].includes(facId)){
   const local=facilityIVRatio(dr);
   const site=dec(c.siteIV||''),limit=facId==='3'?V('brigadeTank'):V('brigade'),excluded=facId==='13'&&['burner','fill','hydraulic','mine'].includes(c.gen);
-  let b='unknown',why='동일 사업소 내 해당 시설군의 제4류 합산 배수 '+limit.toLocaleString('ko-KR')+'배 이상 여부 확인';
+  let b='unknown',why='같은 사업소의 해당 시설 제4류 합계가 지정수량 '+limit.toLocaleString('ko-KR')+'배 이상이면 대상';
   if(facId==='13'&&(!c.gen||c.gen==='unknown')&&(site||local&&cmp(local,integer(limit))>=0))why+=' · 일반취급소 제외 유형 확인';
   else if(site!==null&&local&&cmp(site,local)<0&&!excluded){why+=' · 사업소 합계가 현재 시설 제4류 배수보다 작아 재확인';}
   else if(site!==null){b=yesAt(site,limit);why='입력한 적격 시설군 사업소 합계 '+fmt(site)+'배 · 기준 '+limit.toLocaleString('ko-KR')+'배';}
@@ -234,7 +234,7 @@ function legalDutiesRaw(c,facId=c.facility){
   out.push(resultDuty('brigade','자체소방대 (사업소 단위)',b,why,'L:제19조;E:제18조·별표 8;R:제73조','brigade'));
  }
  out.push(resultDuty('education','안전교육',facId==='7'?'yes':manager==='yes'?'yes':'conditional',facId==='7'?'위험물운송자 교육대상·자격 확인':manager==='yes'?'선임된 안전관리자 실무교육: 선임 후 6개월 이내, 이후 2년마다 1회(교육이력·특례 확인)':'실제 안전관리자·운반자·운송자 등 교육 대상 직무 확인','L:제28조;E:제20조;R:별표 24','education'));
- if(facId==='7')out.push(resultDuty('transport','위험물운송자 자격·운송기준','yes','이동탱크저장소의 운송자 자격 및 운송기준, 운송책임자 적용 물질 여부 확인','L:제21조;E:제19조;R:별표 21','education'));
+ if(facId==='7')out.push(resultDuty('transport','위험물운송자 자격·운송기준','yes','위험물 국가기술자격이나 운송자 교육수료증이 있는 사람이 운송. 알킬알루미늄·알킬리튬(함유 포함)은 운송책임자의 감독·지원도 필요','L:제20조제2항·제21조;E:제19조;R:별표 21','education'));
  // Installation-related duties, shown separately from ongoing duties.
  const technology=facId==='9'?'yes':facId==='3'?volumeAt(l,V('techTank')):['1','13'].includes(facId)?yesAt(dr.total,V('techRatio')):'no';
  out.push(resultDuty('technology','설치·변경허가 기술원 기술검토',technology,(facId==='9'?'암반탱크저장소':facId==='3'?'옥외탱크저장소 저장용량 '+num(V('techTank'))+'L 이상 기준(허가도면 용량 확인)':['1','13'].includes(facId)?'제조소·일반취급소 '+num(V('techRatio'))+'배 이상 기준':'시행령 제6조제2항제3호 열거 시설 아님')+' · 보수 등 부분변경 고시 특례 확인','E:제6조제2항제3호','install'));
