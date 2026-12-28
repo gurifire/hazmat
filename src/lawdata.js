@@ -52,7 +52,7 @@ function lawSchedule(t=TODAY()){
  return '<div class="card" id="lawSchedule"><h2>'+title+'</h2>'+(law&&ord?'<h3>법령</h3>'+grid(law)+'<h3 class="topgap">조례</h3>'+grid(ord):law||ord?grid(law||ord):'<p>예정된 변경이 없습니다.</p>')+(law||ord?note('기존 시설, 처분·신청, 시행일 경계는 부칙을 개별 확인하세요. 기준일에 따른 체크리스트 분기는 법률상 경과조치 판단을 대체하지 않습니다.','warn'):'')+'</div>'}
 // 내려받은 파일을 쓰는 PC에 새 앱이 나왔음을 알린다(웹·설치 앱은 항상 최신).
 const verNum=v=>String(v).split('.').reduce((a,x)=>a*1000+Number(x),0);
-function appNews(){return !location.protocol.startsWith('http')&&LAW_DATA.app&&verNum(LAW_DATA.app)>verNum(APP_VERSION)?'<section class="notice warn appnews"><strong>새 버전 V'+esc(LAW_DATA.app)+'이 있습니다</strong> (지금 V'+APP_VERSION+'). 백업한 뒤 새 파일을 받아 쓰세요. <a class="btn small" target="_blank" rel="noopener noreferrer" href="'+LAW_REMOTE.replace('hazmat-law.json','')+'">새 파일 받으러 가기 ↗</a></section>':''}
+function appNews(){return !location.protocol.startsWith('http')&&LAW_DATA.app&&verNum(LAW_DATA.app)>verNum(APP_VERSION)?'<section class="notice warn appnews"><strong>새 버전 V'+esc(LAW_DATA.app)+'이 있습니다</strong> (지금 V'+APP_VERSION+'). 새 파일을 받아 쓰세요. <a class="btn small" target="_blank" rel="noopener noreferrer" href="'+LAW_REMOTE.replace('hazmat-law.json','')+'">새 파일 받으러 가기 ↗</a></section>':''}
 function lawAlert(){
  const a=newChanges(),old=lawStale();
  return appNews()+(a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+button('확인했음','law-seen','small primary')+'</div></section>':'')+(old?note(old,'warn'):'');

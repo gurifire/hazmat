@@ -14,7 +14,7 @@ renderNav=function(){
 home=function(){
  const d=TANKFIELD_BASE;
  const tiles=[['calc','∑','위험물 업무판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','실무 계산기','신고·처리기한, 지정수량 배수, 임시저장 종료일'],['guide','▦','실무 편람','시설별 업무, 시설별 기준, 별표·서식 받기'],['sources','§','법령·개정 내역','법령 원문, 개정 및 검증 자료']];
- main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section><div class="desk-notice">'+note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요. 검토 기록은 이 기기에만 자동 저장되니 중요한 건은 백업하세요.','warn')+'</div></div>';
+ main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section><div class="desk-notice">'+note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요. 검토 기록은 이 기기에만 자동 저장되니 필요한 결과는 인쇄하거나 엑셀로 받으세요.','warn')+'</div></div>';
 }
 const baseRender=render;
 let lastPage='',lastTab='',animations=[];
@@ -42,7 +42,7 @@ render=function(){
 };
 const reduction=window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionPaused=reduction.matches,frameId=0,motionTime=0,lastFrame=0,canvases=[];
-function refreshFrames(){canvases=[...document.querySelectorAll('canvas[data-motion-art]')].filter(c=>!c.closest('[hidden]'));$('#motionToggle').hidden=!canvases.length;if(!canvases.length){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;return}drawFrames(0,true);if(!motionPaused)ensureFrame()}
+function refreshFrames(){canvases=[...document.querySelectorAll('canvas[data-motion-art]')].filter(c=>!c.closest('[hidden]'));if(!canvases.length){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;return}drawFrames(0,true);if(!motionPaused)ensureFrame()}
 function drawFrames(now,force=false){
  if(!force&&document.hidden)return;
  if(!force&&lastFrame&&now-lastFrame<32)return;
@@ -59,8 +59,7 @@ function drawFrames(now,force=false){
 }
 function loop(now){frameId=0;if(motionPaused||document.hidden)return;drawFrames(now);ensureFrame()}
 function ensureFrame(){if(canvases.length&&!frameId&&!motionPaused&&!document.hidden)frameId=requestAnimationFrame(loop)}
-function setPaused(value){motionPaused=!!value;if(frameId){cancelAnimationFrame(frameId);frameId=0}lastFrame=0;if(motionPaused)drawFrames(0,true);else ensureFrame();syncMotionButton()}
-function syncMotionButton(){const b=document.getElementById('motionToggle');if(b){b.textContent=motionPaused?'▶ 재생':'Ⅱ 멈춤';b.setAttribute('aria-pressed',String(motionPaused));b.setAttribute('aria-label',motionPaused?'홈 그래픽 재생':'홈 그래픽 일시정지')}}
+function setPaused(value){motionPaused=!!value;if(frameId){cancelAnimationFrame(frameId);frameId=0}lastFrame=0;if(motionPaused)drawFrames(0,true);else ensureFrame()}
 function syncAppearance(){
  const b=document.getElementById('appearanceToggle');if(!b)return;
  b.textContent=colorMode==='dark'?'☀ 밝게':'☾ 어둡게';b.setAttribute('aria-pressed',String(colorMode==='light'));
@@ -72,7 +71,6 @@ function setAppearance(mode){
 }
 
 $('#appearanceToggle').onclick=()=>setAppearance(colorMode==='dark'?'light':'dark');
-$('#motionToggle').onclick=()=>setPaused(!motionPaused);
 document.addEventListener('visibilitychange',()=>{lastFrame=0;if(document.hidden){if(frameId)cancelAnimationFrame(frameId);frameId=0}else{refreshFrames()}});
 window.addEventListener('resize',()=>{if(motionPaused)drawFrames(0,true);else ensureFrame()});
 window.addEventListener('scroll',()=>{if(motionPaused)drawFrames(0,true)},{passive:true});
@@ -84,5 +82,5 @@ $('#closeMenu').onclick=()=>{$('#sidebar').classList.remove('open');$('#menu').s
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').classList.contains?.('open'))$('#closeMenu').onclick()});
 // No demo data on launch. Records are restored from this browser only.
 document.body.dataset.theme='d01';document.body.dataset.layout='topbar';document.body.dataset.font='sans';document.body.dataset.appearance=colorMode;
-syncAppearance();syncMotionButton();render();
+syncAppearance();render();
 updateLaw();

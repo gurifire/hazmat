@@ -95,6 +95,11 @@ with sync_playwright() as p:
     def dl(sel):
         with g.expect_download() as d:g.click(sel)
         return Path(d.value.path()).read_text()
+    def xl():
+        import openpyxl,io
+        with g.expect_download() as d:g.click('main [data-action=report-xlsx]')
+        w=openpyxl.load_workbook(io.BytesIO(Path(d.value.path()).read_bytes()));s=w.worksheets[0];n=J("checklist(active()).length");v=[r for r in s.iter_rows(min_row=4,values_only=True)]
+        return d.value.suggested_filename.endswith('.xlsx') and w.sheetnames==['체크리스트','검토 요약','위험물 품목'] and len(v)==n and all(any(x) and 'None' not in str(x[2]) for x in v) and '보완 메모' in str(v) and s.freeze_panes=='A4'
     def left():
         J("newCase('temporary');(c=>{c.facility='8';c.start='2026-12-28';c.period='90';c.samePlace='yes';c.materials=[{mid:'34',d:'1000',q:'20000',confirm:true},{mid:'18',d:'1000',q:'10000',confirm:true}];const L=checklist(c);L.forEach(a=>c.checks[a.id]={status:'ok',note:''});c.checks[L.at(-3).id]={status:'fix',note:'보완 메모'};c.checks[L[1].id]={status:'unknown',note:''}})(active());state.step=3;render()")
         t=g.inner_text('main');a='보완 1건 · 추가 확인 1건' in t and '보완 메모' in t and '3m 이상' in t and '1m 이상 떼어 함께 저장 가능' in t and '검토 현황' not in t and g.locator('main [data-action=finish]').is_disabled()
@@ -124,15 +129,15 @@ with sync_playwright() as p:
     test('접수일시는 기본 정보에서 입력, 유형을 바꿔도 유지',first)
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
-    test('TXT·CSV·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and dl('main [data-action=report-csv]').startswith('\ufeff') and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.16' in g.inner_text('main'))[-1])
+    test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.17' in g.inner_text('main'))[-1])
     def rt():
-        t=dl('#backup');before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
+        t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
-        g.set_input_files('#import',{'name':'b.json','mimeType':'application/json','buffer':t.encode()});g.wait_for_timeout(300)
+        J("go('sources')");g.set_input_files('#import',{'name':'b.json','mimeType':'application/json','buffer':t.encode()});g.wait_for_timeout(300)
         return J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))")==before
-    test('백업→전체 삭제→복원 시 내용 동일',rt)
-    test('잘못된 백업 파일 거부, 기존 기록 유지',lambda:(g.set_input_files('#import',{'name':'x.json','mimeType':'application/json','buffer':b'{"a":1}'}),g.wait_for_timeout(200),J("state.cases.length>0") and '실패' in g.inner_text('#toast'))[-1])
+    test('종전 백업 파일을 열면 내용 동일',rt)
+    test('잘못된 파일 거부, 기존 기록 유지, 위쪽 백업 버튼 없음',lambda:(J("go('sources')"),g.set_input_files('#import',{'name':'x.json','mimeType':'application/json','buffer':b'{"a":1}'}),g.wait_for_timeout(200),J("state.cases.length>0") and g.locator('#backup,#motionToggle,.top input').count()==0 and '실패' in g.inner_text('#toast'))[-1])
     test('사용자 입력 코드 실행 차단(XSS)',lambda:(J("active()||selectCase(state.cases[0].id);active().label='<img src=x onerror=window.X=1>';go('cases')"),g.wait_for_timeout(150),J("window.X===undefined&&!main.querySelector('img')"))[-1])
     # 법령 링크
     refs=J("""()=>{const s=new Set(),add=r=>String(r||'').split(';').filter(Boolean).forEach(v=>{const[k,...x]=v.split(':');if(!LAW[k]){s.add('BAD '+v);return}refParts(x.join(':')).forEach(p=>s.add(k+'|'+p+'|'+lawLink(k,p)))});
@@ -209,7 +214,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.16.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.17.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -286,7 +291,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.16.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.16.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.17.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.17.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -295,7 +300,7 @@ with sync_playwright() as p:
     test('PC 파일: 새 앱 버전 안내',lambda:'새 버전 V9.1' in g.inner_text('main'))
     test('PC 파일: 설치 배너·매니페스트 없음',lambda:g.locator('.installbar').count()==0 and g.locator('link[rel=manifest]').count()==0);c.close()
     c=b.new_context();g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());g.route('https://gurifire.github.io/**',lambda r:r.abort());g.goto(url);g.wait_for_timeout(300);g.evaluate("newCase('closure')")
-    test('인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지',lambda:(g.set_input_files('#import',{'name':'법령자료.json','mimeType':'application/json','buffer':json.dumps(good).encode()}),g.wait_for_timeout(300),g.reload(),g.wait_for_timeout(300),g.evaluate("d=>val('prevent.3',d)==4000&&state.cases.length==1",D(30)))[-1]);c.close()
+    test('인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지',lambda:(g.evaluate("go('sources')"),g.set_input_files('#import',{'name':'법령자료.json','mimeType':'application/json','buffer':json.dumps(good).encode()}),g.wait_for_timeout(300),g.reload(),g.wait_for_timeout(300),g.evaluate("d=>val('prevent.3',d)==4000&&state.cases.length==1",D(30)))[-1]);c.close()
     # 혼합 보관
     def mixt():
         for w in (360,1366):

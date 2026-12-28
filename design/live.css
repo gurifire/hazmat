@@ -163,7 +163,6 @@ body[data-theme^=d] .top{background:var(--bg);border-color:var(--line)}
 
 /* Final release controls and narrow-screen guardrails. */
 body[data-theme="d01"] .topright #appearanceToggle{background:var(--blue);color:var(--button-ink);border-color:var(--blue)}
-body[data-theme="d01"] .topright #motionToggle{white-space:nowrap}
 body[data-theme="d01"] .hero-copy{min-width:0}
 body[data-theme="d01"] .desk .hero h1 span{overflow-wrap:normal}
 @media(max-width:430px){
@@ -189,7 +188,7 @@ input:not([type=checkbox]),select,textarea,.check textarea{font-size:16px}
 .checkconfirm input{width:20px;height:20px}
 .lawrow{flex-wrap:wrap}.lawrow>div:first-child{flex:1 1 260px}.lawrow h3 .tag{margin-left:4px}
 .lawdate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.lawdate input{width:160px!important}
-@media(max-width:720px){aside{box-shadow:0 0 0 100vmax #000a}body[data-theme="d01"] .topright{width:100%;margin:0;flex-wrap:nowrap}body[data-theme="d01"] .topright .btn{flex:1;font-size:13px;padding:6px 4px}.pagehead .row{width:100%}.lawrow .row{width:100%}}
+@media(max-width:720px){aside{box-shadow:0 0 0 100vmax #000a}body[data-theme="d01"] .topright{width:auto;margin:0 0 0 auto;flex-wrap:nowrap}body[data-theme="d01"] .topright .btn{font-size:13px;padding:6px 12px}.pagehead .row{width:100%}.lawrow .row{width:100%}}
 @media print{html,body{background:#fff!important}.ref{min-height:0;margin:0 7px 0 0}body[data-theme^=d] .paper .notice{border-color:#aaa!important}}
 body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .card>.row.spread+.formgrid{margin-top:14px}

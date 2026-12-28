@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
-const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+const ctx=vm.createContext({console,TextEncoder,TextDecoder,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -133,12 +133,12 @@ test('시설 단계: 검토 업무에 필요한 내용만',()=>{const W=(t,fa,q=
  assert.match(run("integratedWorkspace({...blankCalc(),facility:'10'},false)"),/시설별 법정의무/)});
 test('백업 roundtrip 및 미지원 업무·버전 차단',()=>{equalExpr("parseBackup({format:'hazmat-workspace',version:VERSION,cases:[c]}).cases.length",1);assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:'bad',cases:[]})"));assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:VERSION,cases:[{task:'invalid'}]})"))});
 test('백업 100건 제한 및 100품목 제한',()=>{assert.throws(()=>run("parseBackup({format:'hazmat-workspace',version:VERSION,cases:Array(101).fill(c)})"));assert.throws(()=>run("sanitizeCase({...c,materials:Array(101).fill({})})"))});
-test('CSV 수식 주입 방지',()=>{equalExpr("csvCell('=1+1')",'\"\'=1+1\"');equalExpr("csvCell('  @sum(1)')",'\"\'  @sum(1)\"')});
+test('엑셀 파일: 수식으로 시작하는 글도 글자로 저장',()=>{const x=run("xlsxCell('=1+1<b>','A1')");assert.match(x,/t="inlineStr"/);assert.match(x,/=1\+1&lt;b&gt;/);assert.doesNotMatch(x,/<f>/)});
 test('HTML 특수문자 이스케이프',()=>equalExpr("esc('<script>')",'&lt;script&gt;'));
 test('각 업무 4단계 마크업 생성 오류 없음 (전 업무)',()=>{run("for(const t of TASKS){let x=makeCase(t.id);x.facility=t.facility?'2':'';state.cases=[x];state.active=x.id;for(let j=0;j<=3;j++){state.step=j;state.view='case';render();if(!document.querySelector('#workbody').innerHTML.trim())throw Error(t.id+' '+j)}}")});
 for(const v of ['home','tasks','cases','calc','facility','tools','enforce','sources','report'])test('화면 마크업 생성: '+v,()=>{run("state.view='"+v+"';render()");assert.ok(node('#main').innerHTML.includes('<h1>')||node('#main').innerHTML.includes('<article'))});
 test('전문 계산기 4개 탭 마크업 생성',()=>run("state.view='tools';for(const tab of ['ratio','temp','deadline','processing']){state.tools=tab;render();if(!document.querySelector('#main').innerHTML.includes('class=\"workspace'))throw Error(tab)}"));
-test('완료 결과 보고서, TXT, CSV 생성',()=>{assert.match(run("txtReport(c)"),/임시저장/);assert.match(run("csvReport(c)"),/검토항목/);assert.match(run("report(c)"),/세부 검토 항목/)});
+test('완료 결과 보고서, TXT, 엑셀 생성',()=>{assert.match(run("txtReport(c)"),/임시저장/);assert.match(run("new TextDecoder().decode(caseXlsx(c))"),/검토 항목/);assert.match(run("report(c)"),/세부 검토 항목/)});
 test('외부 코드·외부 CSS 의존 없음, 네트워크 차단 CSP',()=>{const html=fs.readFileSync(path.join(root,fs.readdirSync(root).find(f=>/^위험물어봐_V.*\.html$/.test(f.normalize('NFC')))),'utf8');assert.match(html,/connect-src 'self' https:\/\/gurifire\.github\.io https:\/\/orbit-f48fe-default-rtdb\.asia-southeast1\.firebasedatabase\.app\/_orbit\.json;/);assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+href="(?!data:)/i);{const a=fs.readFileSync(path.join(root,'src','app.js'),'utf8');assert.equal((a.match(/\bfetch\(/g)||[]).length,1);assert.doesNotMatch(a,/XMLHttpRequest|WebSocket|sendBeacon|method:/)}});
 test('용도폐지 14일 / 초일 불산입 12.23→1.6',()=>equalExpr("filingCalc('2','2026-12-23').date",'2027-01-06'));
 test('00시부터 기간 시작이면 초일 산입',()=>equalExpr("filingCalc('2','2026-12-23',true).date",'2027-01-05'));
@@ -319,7 +319,7 @@ test('기한 지남: 처리기한은 시각까지, 완료 건 제외, 홈·검�
 test('파일의 근거는 법령 이름으로, 다음 할 일은 끝난 뒤에만',()=>{
  equalExpr("refText('R:별표 13;O:제11조제3항제2호;L:제5조')",'규칙 별표 13, 종전 조례 제11조제3항제2호, 법 제5조');
  for(const t of JSON.parse(run('JSON.stringify(TASKS.map(t=>t.id))'))){run("var fx={...makeCase('"+t+"'),facility:'"+(t==='temporary'?'8':'3')+"',samePlace:'yes',start:'2026-12-28',period:'30',materials:[{mid:'34',d:'1000',q:'20000',confirm:true}]}");
-  for(const x of ['txtReport(fx)','csvReport(fx)'])assert.doesNotMatch(run(x),/(^|[^A-Za-z])(L|E|R|O|N|P|M|ME|B|A|C):(제|별표|부칙)/m,t);
+  for(const x of ['txtReport(fx)','new TextDecoder().decode(caseXlsx(fx))'])assert.doesNotMatch(run(x),/(^|[^A-Za-z])(L|E|R|O|N|P|M|ME|B|A|C):(제|별표|부칙)/m,t);
   equalExpr('nextSteps(fx).length',0);run("checklist(fx).forEach(a=>fx.checks[a.id]={status:'ok',note:''})");if(!['education','brigade','enforce','minor'].includes(t))assert.ok(run('nextSteps(fx).length')>0,t);if(!['enforce','minor'].includes(t))assert.doesNotMatch(run('keyText(fx)'),/undefined|null|입력/,t)}});
 test('홈 현황 4개 실제 버튼과 클릭 → 필터 → 해당 기록',()=>{
  run("go('home')");assert.equal((node('#main').innerHTML.match(/data-action="case-filter"/g)||[]).length,4);
