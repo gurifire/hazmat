@@ -128,8 +128,20 @@ def versions(api, k):
         if v['ef'] and v['seq'] and (v['ef'] not in best or (v['pub'], int(v['seq'])) > (best[v['ef']]['pub'], int(best[v['ef']]['seq']))): best[v['ef']] = v
     if not best: raise Fail(NAMES[k]+': 목록에서 법령을 찾지 못함')
     return best
-def add_part(out, label, title, text):
-    if label not in out: out[label] = {'t': (title or '').strip()[:80], 'x': norm(text)}
+def tidy(lines):
+    """신구대비표에 쓸 띄어쓰기가 살아 있는 조문. 첫 줄은 제목, 다음부터 항·호·목이 한 줄씩"""
+    out = []
+    for s in lines:
+        s = html.unescape(html.unescape(s or ''))
+        s = re.sub(r'<(?:개정|신설|본조신설|전문개정|제목개정|단서|종전|삭제|시행일)[^>]*>|\[(?:본조신설|전문개정|제목개정|시행일|종전|본조)[^\]]*\]|</?[a-zA-Z][^>]*>', '', s)
+        s = re.sub(r'\n\s*(?=[①-⑮]|\d+(?:의\d+)?\. |[가-하]\. |\d+\) )', '\x00', s).replace('ㆍ', '·')
+        out += [x for x in (re.sub(r'\s+', ' ', y).strip() for y in s.split('\x00')) if x]
+    if out:
+        m = re.match(r'(제\s*\d+\s*조(?:의\s*\d+)?\s*\([^)]*\))\s*(.+)', out[0])
+        if m: out[:1] = [m.group(1), m.group(2)]
+    return '\n'.join(out)[:20000]
+def add_part(out, label, title, text, lines=None):
+    if label not in out: out[label] = {'t': (title or '').strip()[:80], 'x': norm(text), **({'r': tidy(lines)} if lines else {})}
 def text_of(e, skip=()): return ''.join(t for c in e.iter() if c.tag not in skip for t in (c.text or '',))
 def parts_of(root, k):
     out = {}; kind = KIND.get(k, 'law')
@@ -137,8 +149,8 @@ def parts_of(root, k):
         for a in root.iter('조문단위'):
             if (a.findtext('조문여부') or '').strip() == '전문': continue
             no, br = (a.findtext('조문번호') or '').strip(), (a.findtext('조문가지번호') or '').strip().lstrip('0')
-            body = (a.findtext('조문내용') or '')+''.join((x.text or '') for x in a.iter() if x.tag in ('항내용', '호내용', '목내용'))
-            if no: add_part(out, '제'+no+'조'+('의'+br if br else ''), a.findtext('조문제목'), body)
+            pieces = [a.findtext('조문내용') or '']+[x.text or '' for x in a.iter() if x.tag in ('항내용', '호내용', '목내용')]; body = ''.join(pieces)
+            if no: add_part(out, '제'+no+'조'+('의'+br if br else ''), a.findtext('조문제목'), body, pieces)
         for b in root.iter('별표단위'):
             no, br = (b.findtext('별표번호') or '').strip().lstrip('0'), (b.findtext('별표가지번호') or '').strip().lstrip('0')
             cls = {'별표': '별표', '서식': '서식'}.get((b.findtext('별표구분') or '').strip())
@@ -148,7 +160,7 @@ def parts_of(root, k):
         for x in nodes:
             for seg in re.split(r'(?=^\s*제\s*\d+\s*조(?:의\s*\d+)?\s*\()', html.unescape(x.text), flags=re.M):
                 m = re.match(r'\s*제\s*(\d+)\s*조(?:의\s*(\d+))?\s*\(([^)]*)\)', seg)
-                if m: add_part(out, '제'+m.group(1)+'조'+('의'+m.group(2) if m.group(2) else ''), m.group(3), seg)
+                if m: add_part(out, '제'+m.group(1)+'조'+('의'+m.group(2) if m.group(2) else ''), m.group(3), seg, [seg])
     if len(out) < 2: raise Fail((NAMES.get(k) or FIXED[k][0])+': 본문 조문을 읽지 못함')
     return out
 def load_parts(api, k, v):
@@ -191,7 +203,12 @@ def analyse(api, base, refs, today):
                 if not kind: continue
                 if p in held and kind in ('auto', 'wording'): kind, vals = 'hold', {}
                 if kind == 'hold': held.add(p)
-                data['changes'].append({'law': k, 'part': p, 'title': (cur.get(p) or prev.get(p))['t'], 'ef': v['ef'], 'no': v['no'], 'kind': kind, 'keys': sorted(vals)})
+                c = {'law': k, 'part': p, 'title': (cur.get(p) or prev.get(p))['t'], 'ef': v['ef'], 'no': v['no'], 'kind': kind, 'keys': sorted(vals)}
+                # 신구대비표용 조문. 개정 전 글이 없으면(앱 기준본) 앱에 담긴 조문을 쓴다.
+                for name, x in (('old', prev.get(p)), ('new', cur.get(p))):
+                    if (x or {}).get('r'): c[name] = x['r']
+                if not cur.get(p): c['gone'] = True
+                data['changes'].append(c)
                 data['values'] += [{'key': x, 'from': v['ef'], 'v': n} for x, n in sorted(vals.items())]
             prev = cur
     return data, notes

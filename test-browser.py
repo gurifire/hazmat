@@ -141,7 +141,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.20' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.21' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -225,7 +225,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.20.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.21.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -302,7 +302,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.20.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.20.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.21.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.21.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -312,6 +312,18 @@ with sync_playwright() as p:
     test('PC 파일: 설치 배너·매니페스트 없음',lambda:g.locator('.installbar').count()==0 and g.locator('link[rel=manifest]').count()==0);c.close()
     c=b.new_context();g=c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.on('dialog',lambda d:d.accept());g.route('https://gurifire.github.io/**',lambda r:r.abort());g.goto(url);g.wait_for_timeout(300);g.evaluate("newCase('closure')")
     test('인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지',lambda:(g.evaluate("go('sources')"),g.set_input_files('#import',{'name':'법령자료.json','mimeType':'application/json','buffer':json.dumps(good).encode()}),g.wait_for_timeout(300),g.reload(),g.wait_for_timeout(300),g.evaluate("d=>val('prevent.3',d)==4000&&state.cases.length==1",D(30)))[-1]);c.close()
+    # 신구대비표
+    def cmpt():
+        for w in (360,1366):
+            c6,q=page(w,800);q.evaluate("go('sources')");n=q.locator('.cmp-art').count();q.locator('.cmp-art summary').first.click();a=q.locator('.cmp-row').first.is_visible() and q.evaluate("$('#lawSchedule').getBoundingClientRect().bottom<=$('#lawCompare').getBoundingClientRect().top")
+            few=q.locator('.cmp-row').count();q.click('[data-action=cmp-mode][data-all="1"]');b=q.locator('.cmp-row').count()>few==43 and q.locator('.cmp-art[open]').count()==1;f=[]
+            for x in ('xlsx','hwpx'):
+                with q.expect_download() as d:q.click(f'[data-action=cmp-{x}]')
+                f.append(d.value.suggested_filename.endswith('.'+x) and open(d.value.path(),'rb').read(2)==b'PK')
+            x=q.evaluate('document.documentElement.scrollWidth<=innerWidth');c6.close()
+            if not (n and a and b and all(f) and x):return print(w,n,a,few,b,f,x)
+        return True
+    test('신구대비표: 일정 아래 표시, 범위 전환, 엑셀·한글 받기',cmpt)
     # 혼합 보관
     def mixt():
         for w in (360,1366):

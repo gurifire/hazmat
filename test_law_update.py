@@ -95,6 +95,8 @@ class Bad(Fake):
     def get(s,path,**p):
         if path=='lawService.do':raise U.Fail('x')
         return super().get(path,**p)
+d,_=run({'E':{'2027-03-01':(edit('E','17',('50만','30만')),A1)}});c=next(c for c in d['changes'] if c['part']=='제17조')
+test('신구대비표용 조문: 띄어쓰기 유지, 개정 이력 표시 제거, 제목과 본문 분리',c['new'].split('\n')[0].startswith('제17조(') and '30만리터 이상의' in c['new'] and '<개정' not in c['new'] and '50만리터' in c['old'] and U.tidy(['제5조(제한) 본문','① 가\n 나 <개정 2020. 1. 1.>','1. 다\n  가. 라'])=='제5조(제한)\n본문\n① 가 나\n1. 다\n가. 라')
 tmp=Path(tempfile.mkdtemp());shutil.copytree(R0/'src',tmp/'src');shutil.copy(R0/'law-refs.json',tmp);(tmp/'hazmat-law.json').write_text('{"keep":1}')
 U.ROOT,U.OUT,U.STATUS,U.SNAP=tmp,tmp/'hazmat-law.json',tmp/'s.json',tmp/'snap';os.environ['LAW_API_OC']='SECRETKEY';U.Api=lambda oc:Bad()
 try:U.main();code=0

@@ -21,13 +21,14 @@ const XLSX_STYLE='<styleSheet xmlns="http://schemas.openxmlformats.org/spreadshe
  '<borders count="2"><border/><border>'+['left','right','top','bottom'].map(x=>'<'+x+' style="thin"><color rgb="FFC9CED6"/></'+x+'>').join('')+'</border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="'+(Object.keys(XF).length+1)+'"><xf/>'+
  Object.values(XF).map(([f,b,h,n=0,plain])=>'<xf numFmtId="'+n+'" fontId="'+f+'" fillId="'+b+'" borderId="'+(plain?0:1)+'" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="'+h+'" vertical="center"'+(plain?'':(h==='center'?'':' indent="1"')+' wrapText="1"')+'/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 function xlsxCell(v,ref,style='text'){
+ if(v?.runs)return '<c r="'+ref+'" s="'+XF_ID[style]+'" t="inlineStr"><is>'+v.runs.map(([t,on])=>'<r><rPr>'+(on?'<b/><u/>':'')+'<sz val="10"/><color rgb="FF'+(on?'B3261E':'222222')+'"/><rFont val="맑은 고딕"/></rPr><t xml:space="preserve">'+xmlText(t)+'</t></r>').join('')+'</is></c>';
  if(Array.isArray(v))[v,style]=v;
  if(typeof v==='number')return '<c r="'+ref+'" s="'+XF_ID[Number.isInteger(v)?'num':'dec']+'"><v>'+v+'</v></c>';
  return '<c r="'+ref+'" s="'+XF_ID[style]+'" t="inlineStr"><is><t xml:space="preserve">'+xmlText([...String(v??'')].slice(0,30000).join(''))+'</t></is></c>';
 }
 // 줄바꿈과 칸 너비로 행 높이를 정한다. 한글은 두 칸으로 세고 낱말 단위 줄바꿈을 따른다.
 const wide=s=>[...s].reduce((n,ch)=>n+(ch>'\u00ff'?2:1.15),0);
-function cellLines(v,w){return String(Array.isArray(v)?v[0]:v??'').split('\n').reduce((a,l)=>{let n=1,at=0;for(const q of l.split(/(?<= )/)){const k=wide(q);if(at&&at+k>w-4){n++;at=0}at+=k;while(at>w-4){n++;at-=w-4}}return a+n},0)}
+function cellLines(v,w){return String(v?.runs?v.runs.map(r=>r[0]).join(''):Array.isArray(v)?v[0]:v??'').split('\n').reduce((a,l)=>{let n=1,at=0;for(const q of l.split(/(?<= )/)){const k=wide(q);if(at&&at+k>w-4){n++;at=0}at+=k;while(at>w-4){n++;at-=w-4}}return a+n},0)}
 // sheets: [{name, title, sub, cols:[[제목,너비,모양],…], rows}] 제목 두 줄, 머리글, 내용 순서
 function xlsxFile(sheets){
  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships';

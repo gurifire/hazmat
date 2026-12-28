@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 183,
-  "total": 183,
+  "passed": 184,
+  "total": 184,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -417,6 +417,10 @@
     },
     {
       "name": "인터넷이 막힌 PC: 법령 자료 파일로 반영, 검토 기록 유지",
+      "pass": true
+    },
+    {
+      "name": "신구대비표: 일정 아래 표시, 범위 전환, 엑셀·한글 받기",
       "pass": true
     },
     {

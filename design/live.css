@@ -378,3 +378,9 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .lawtext .annex-sec{margin-top:18px;font-weight:700}.lawtext .annex-table{padding-left:32px;margin-bottom:4px}
 @media(max-width:400px){.site-btns button{padding:6px 2px;font-size:15px;white-space:nowrap}.site-tabs small{display:block}}
 .formgrid:empty{display:none}
+.cmp-name{margin:4px 0 6px;line-height:1.6}#lawCompare>.row{margin:10px 0}#lawCompare [aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.cmp-row{border-top:1px solid var(--line);padding:14px 0}.cmp-head{display:flex;gap:10px;align-items:center;justify-content:space-between}.cmp-note{margin:6px 0 10px;font-weight:700;line-height:1.55}
+.cmp-pair{display:grid;gap:10px}.cmp-pair>div{background:var(--soft);border-radius:10px;padding:10px 12px}.cmp-pair p{margin:0;line-height:1.65;overflow-wrap:anywhere}.cmp-side{font-size:13px;font-weight:700;color:var(--muted)}
+.cmp-pair del{text-decoration:underline;text-underline-offset:3px;color:var(--muted)}.cmp-pair ins{text-decoration:underline;text-underline-offset:3px;color:var(--bad);font-weight:700}
+@media(min-width:721px){.cmp-pair{grid-template-columns:1fr 1fr}}
+.cmp-head .tag{white-space:nowrap;flex:none}
