@@ -39,13 +39,13 @@ with sync_playwright() as p:
     for i in ids:test('업무 단계 이동: '+J(f"T('{i}').name"),lambda i=i:each(i))
     test('업무 검색',lambda:(g.click('#nav [data-view=tasks]'),g.fill('#taskSearch','지위승계'),g.locator('.taskcard').count()==1)[-1])
     def calc():
-        g.click('#nav [data-view=calc]');A('add-material');g.select_option('[data-field=samePlace]','yes');g.select_option('[data-mat=mid]',label='제1석유류 비수용성액체')
+        g.click('#nav [data-view=calc]');A('add-material');g.select_option('[data-mat=mid]',label='제1석유류 비수용성액체')
         q=g.locator('[data-mat=q]');q.click();q.type('600000');g.select_option('[data-field=facility]','3')
         return '3,000 배' in g.inner_text('#ratioResult')
     test('품목 추가·수량 타이핑·3,000배 합산',calc)
     test('탱크 1기 60만L: 기초·지반검사 비대상, 정기검사 대상',lambda:J("[dutyStatus(state.standalone,'tankGround'),dutyStatus(state.standalone,'regular')].join()")=='no,yes')
     def two():
-        A('add-material');g.locator('[data-mat=mid]').nth(1).select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').nth(1).fill('600000')
+        A('add-material');g.select_option('[data-field=samePlace]','yes');g.locator('[data-mat=mid]').nth(1).select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').nth(1).fill('600000')
         return J("[dutyStatus(state.standalone,'tankGround'),dutyStatus(state.standalone,'regular')].join()")
     test('탱크 2품목 합계 120만L: 대상 확정 대신 추가 확인',lambda:two()=='unknown,unknown')
     test('탱크 1기 용량 직접 입력 시 판정',lambda:(g.click('.manual-override summary'),g.fill('[data-field=liquid]','600000'),J("[dutyStatus(state.standalone,'tankGround'),dutyStatus(state.standalone,'regular')].join()")=='no,yes')[-1])
@@ -58,7 +58,7 @@ with sync_playwright() as p:
         g.select_option('[data-tool=deadline]','2');g.fill('[data-tool=date]','2026-12-11');g.locator('[data-tool=date]').dispatch_event('change');return '2026-12-28' in g.inner_text('main')
     test('기한 탭 4개, 폐지일 12.11.→12.28. (성탄절·주말 순연)',tools)
     def quick():
-        J("state.standalone=blankCalc();state.tools='ratio';go('tools')");A('add-material');g.select_option('[data-field=samePlace]','yes');g.locator('[data-mat=mid]').first.select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').first.fill('5000');ok='5 배' in g.inner_text('#ratioResult')
+        J("state.standalone=blankCalc();state.tools='ratio';go('tools')");A('add-material');g.locator('[data-mat=mid]').first.select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').first.fill('5000');ok='5 배' in g.inner_text('#ratioResult')
         A('tool-tab','[data-tab=temp]');g.fill('[data-tool=start]','2026-12-24');g.locator('[data-tool=start]').dispatch_event('change');g.fill('[data-tool=period]','90');g.locator('[data-tool=period]').dispatch_event('change')
         return ok and '2027-03-23' in g.inner_text('main')
     test('계산기: 배수 5배, 임시저장 90일 종료일',quick);J("state.tools='deadline';go('tools')")
@@ -106,7 +106,7 @@ with sync_playwright() as p:
         g.locator('main [data-action=check-go]').first.click();g.wait_for_timeout(250);q=g.locator('.check.spot');y=q.bounding_box()['y'];a2=J('state.step')==2 and q.count()==1 and 0<y<400
         g.go_back();g.wait_for_timeout(250);return (a and a2 and J('state.step')==3) or print(a,a2,y)
     def minor():
-        J("newCase('minor')");g.select_option('[data-field=minorPlace]','otank');g.select_option('[data-field=samePlace]','yes');g.click('main [data-action=add-material]');g.locator('[data-mat=mid]').first.select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').first.fill('150');a='소량위험물 아님' in g.inner_text('#minorResult')
+        J("newCase('minor')");g.select_option('[data-field=minorPlace]','otank');g.click('main [data-action=add-material]');g.locator('[data-mat=mid]').first.select_option(label='제2석유류 비수용성액체');g.locator('[data-mat=q]').first.fill('150');a='소량위험물 아님' in g.inner_text('#minorResult')
         g.locator('[data-mat=q]').first.fill('500');b1=g.inner_text('#minorResult').startswith('소량위험물') and '아님' not in g.inner_text('#minorResult');g.click('main [data-work=pipe]');c1=g.locator('main [data-work=pipe]').get_attribute('aria-pressed')=='true' and g.locator('main .step').count()==3
         g.fill('[data-field=basis]','2027-03-01');J('render()');g.select_option('[data-field=minorBuilt]','new');g.fill('[data-field=minorTank]','800');g.click('main .step[data-step="2"]');t=g.inner_text('main');d='두께 2.3mm 이상' in t and '내압시험' in t
         g.locator('main .ref-in').first.click();e=g.locator('#lawDialog').is_visible();g.keyboard.press('Escape');J("state.cases.pop();state.active=state.cases.at(-1)?.id||null");return (a and b1 and c1 and d and e) or print(a,b1,c1,d,e)
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.19' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.20' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -225,7 +225,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.19.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.20.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -302,7 +302,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.19.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.19.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.20.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.20.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -315,9 +315,10 @@ with sync_playwright() as p:
     # 혼합 보관
     def mixt():
         for w in (360,1366):
-            c5,q=page(w,800);q.evaluate("go('tools')");q.click('main [data-tab=mix]');q.select_option('main [data-field=samePlace]','yes');q.select_option('main [data-field=facility]','2')
+            c5,q=page(w,800);q.evaluate("go('tools')");q.click('main [data-tab=mix]');q.select_option('main [data-field=facility]','2')
             for i,(m,n) in enumerate((('6','3000'),('51','3000'))):
                 q.click('main [data-action=add-material]');q.select_option(f'main [data-mat=mid][data-i="{i}"]',m);q.fill(f'main [data-mat=q][data-i="{i}"]',n)
+            q.select_option('main [data-field=samePlace]','yes')
             a='1m 이상 떼어 함께 저장 가능' in q.inner_text('#mixResult')
             q.click('main [data-action=add-material]');q.select_option('main [data-mat=mid][data-i="2"]','4');q.click('main [data-action=add-material]');q.select_option('main [data-mat=mid][data-i="3"]','40');b1='성상을 선택하세요' in q.inner_text('#mixResult')
             q.select_option('[data-mix="2"]','yes');t=q.inner_text('#mixResult');b2='2곳으로 나눠 저장' in t and '1번 장소' in t;q.select_option('main [data-field=facility]','3');t=q.inner_text('#mixResult');b3='예외가 없음' in t

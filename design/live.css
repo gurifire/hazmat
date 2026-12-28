@@ -376,3 +376,5 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .site-bad{margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}.site-bad h3{margin:0 0 6px;font-size:16px}.site-bad ul{margin:0;padding-left:20px}.site-bad li{margin:6px 0;line-height:1.6;overflow-wrap:anywhere}.site-bad p{margin:0}
 .lawspot{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--blue)}
 .lawtext .annex-sec{margin-top:18px;font-weight:700}.lawtext .annex-table{padding-left:32px;margin-bottom:4px}
+@media(max-width:400px){.site-btns button{padding:6px 2px;font-size:15px;white-space:nowrap}.site-tabs small{display:block}}
+.formgrid:empty{display:none}

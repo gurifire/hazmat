@@ -446,6 +446,10 @@
       "pass": true
     },
     {
+      "name": "품목이 하나면 보관 장소를 묻지 않고 바로 배수 계산, 둘이면 물음",
+      "pass": true
+    },
+    {
       "name": "서로 다른 장소 합산 금지, 배수 기반 의무 판단 보류",
       "pass": true
     },
@@ -730,7 +734,7 @@
       "pass": true
     }
   ],
-  "passed": 182,
-  "total": 182,
+  "passed": 183,
+  "total": 183,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
