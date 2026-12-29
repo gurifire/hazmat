@@ -7,6 +7,12 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://gurifire.github.io/hazmat/app.webmanifest"
+  }
+ ],
  "background_color": "#101113",
  "theme_color": "#101113",
  "icons": [

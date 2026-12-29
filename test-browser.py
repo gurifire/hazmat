@@ -154,7 +154,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.26' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.27' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -238,7 +238,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.26.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.27.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -254,14 +254,28 @@ with sync_playwright() as p:
     test('오프라인에서도 앱이 열리고 법령 자료 유지',lambda:(g.evaluate("navigator.serviceWorker.ready.then(()=>1)"),g.reload(),g.wait_for_timeout(500),c.set_offline(True),g.reload(),g.wait_for_timeout(500),g.locator('#nav button').count()==8 and g.evaluate("LAW_DATA.checkedAt")==today.isoformat())[-1])
     c.close();errs[:]=[e for e in errs if 'ERR_INTERNET_DISCONNECTED' not in e]
     c,g=phone(AND);test('설치 창이 안 나오는 브라우저: 직접 추가 방법 안내',lambda:(g.wait_for_timeout(3200),'홈 화면에 추가' in g.inner_text('#installBody'))[-1]);c.close()
-    c,g=phone(AND+' KAKAOTALK 25.1.0');test('카카오톡(안드로이드): Chrome으로 열기',lambda:g.get_attribute('#installBody a','href').startswith('intent://gurifire.github.io/hazmat/?install=1#Intent;'));c.close()
+    c,g=phone(AND+' KAKAOTALK 25.1.0');test('카카오톡(안드로이드): Chrome으로 열기',lambda:g.get_attribute('#installBody a','href').startswith('intent://gurifire.github.io/hazmat/?install=1#Intent;') and (g.wait_for_timeout(600),g.evaluate('window.chromeMove===1&&$("#installDialog").open'))[-1]);c.close()
     c,g=phone(IPH);test('아이폰: 공유→홈 화면에 추가 안내',lambda:'공유 버튼' in g.inner_text('#installBody') and '홈 화면에 추가' in g.inner_text('#installBody'))
     if shots:g.screenshot(path=str(shots/'install_ios.png'))
     c.close();c,g=phone(IPH+' KAKAOTALK 25.1.0');test('카카오톡(아이폰): Safari로 열기 안내',lambda:'Safari로 열기' in g.inner_text('#installBody'));c.close()
     c,g=phone(AND,'')
     op=lambda g:g.evaluate("$('#installDialog').open")
     test('다른 QR·링크(주소만)로 처음 열어도 설치 안내',lambda:op(g) and '설치' in g.inner_text('#installBody'))
-    test('다시 열면 창 대신 상단 배너, 닫으면 유지',lambda:(g.click('[data-install=close]'),g.goto(base),g.wait_for_timeout(300),not op(g) and g.locator('.installbar').count()==1 and (g.click('[data-install=later]'),g.goto(base),g.wait_for_timeout(300),not op(g) and g.locator('.installbar').count()==0)[-1])[-1])
+    REL="navigator.getInstalledRelatedApps=async()=>window.name==='has'?[{platform:'webapp'}]:[]"
+    def again():
+        r=[]
+        for ua in (AND,AND.replace('Chrome/','SamsungBrowser/28.0 Chrome/')):
+            c2,h=phone(ua,'');h.add_init_script(REL if ua==AND else 'delete Navigator.prototype.getInstalledRelatedApps');h.goto(base);h.wait_for_timeout(300)
+            if op(h):h.click('[data-install=close]')
+            h.goto(base);h.wait_for_timeout(300);r.append(op(h))
+            if ua==AND:
+                h.reload();h.wait_for_timeout(300);r.append(op(h));h.evaluate("window.name='has'");h.goto(base+'?install=1');h.wait_for_timeout(300);r+=[op(h),h.locator('.installbar').count(),'이미 설치되어' in h.inner_text('#toast')]
+                h.evaluate("window.name='';setPref('installLater',true)");h.goto(base);h.wait_for_timeout(300);r.append(op(h));h.click('[data-install=close]');h.click('[data-install=later]');h.goto(base);h.wait_for_timeout(300);r.append(op(h));h.goto(base+'?install=1');h.wait_for_timeout(300);r.append(op(h))
+            else:
+                h.evaluate("(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{};e.userChoice=Promise.resolve({outcome:'dismissed'});dispatchEvent(e)})()");h.wait_for_timeout(200);r.append(op(h) and h.locator('[data-install=prompt]').is_visible())
+            c2.close()
+        return r==[True,False,False,0,True,True,False,True,False,True] or print('설치',r)
+    test('설치 여부로 판단: 안 깔렸으면 다시 열 때마다, 깔렸으면 안내만, 직접 닫으면 QR일 때만',again)
     test('네이버 QR을 거치면 다시 열어도 설치 안내, 새로고침은 제외',lambda:(g.goto(base,referer='https://m.site.naver.com/2nEbk'),g.wait_for_timeout(300),op(g) and (g.reload(),g.wait_for_timeout(300),not op(g))[-1])[-1])
     test('설치·공유 창: QR·PC 파일·법령 자료, 넘침 없음',lambda:(g.click('footer [data-install=share]'),g.wait_for_timeout(200),g.locator('.qr svg path').count()==1 and g.locator('#installBody a[download]').count()==2 and g.evaluate("$('#installDialog').scrollWidth<=$('#installDialog').clientWidth"))[-1])
     if shots:
@@ -315,7 +329,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.26.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.26.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.27.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.27.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
