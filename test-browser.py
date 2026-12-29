@@ -154,7 +154,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.31' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.32' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -238,7 +238,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.31.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.32.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -276,6 +276,13 @@ with sync_playwright() as p:
             c2.close()
         return r==[True,False,False,0,True,True,False,True,False,True] or print('설치',r)
     test('설치 여부로 판단: 안 깔렸으면 다시 열 때마다, 깔렸으면 안내만, 직접 닫으면 QR일 때만',again)
+    def fresh():
+        c2,h=phone(AND,'');h.evaluate("window.K=1");j=srv/'hazmat-law.json';o=j.read_text();r=[];vis="document.dispatchEvent(new Event('visibilitychange'))"
+        if op(h):h.click('[data-install=close]')
+        h.evaluate(vis);h.wait_for_timeout(500);r.append(h.evaluate('window.K'));d=json.loads(o);d['app']='99.0';j.write_text(json.dumps(d,ensure_ascii=False));stamp()
+        h.evaluate("go('calc')");h.evaluate(vis);h.wait_for_timeout(500);r.append(h.evaluate('window.K'));h.evaluate("go('home')");h.evaluate(vis);h.wait_for_timeout(900);r.append(h.evaluate('window.K||0'))
+        h.evaluate("window.K=2");h.evaluate(vis);h.wait_for_timeout(500);r.append(h.evaluate('window.K'));j.write_text(o);stamp();c2.close();return r==[1,1,0,2] or bool(print('새로고침',r))
+    test('켜 둔 앱: 새 버전이 있으면 홈에서 한 번만 새로 고침, 작업 중에는 안 함',fresh)
     test('네이버 QR을 거치면 다시 열어도 설치 안내, 새로고침은 제외',lambda:(g.goto(base,referer='https://m.site.naver.com/2nEbk'),g.wait_for_timeout(300),op(g) and (g.reload(),g.wait_for_timeout(300),not op(g))[-1])[-1])
     test('설치·공유 창: QR·PC 파일·법령 자료, 넘침 없음',lambda:(g.click('footer [data-install=share]'),g.wait_for_timeout(200),g.locator('.qr svg path').count()==1 and g.locator('#installBody a[download]').count()==2 and g.evaluate("$('#installDialog').scrollWidth<=$('#installDialog').clientWidth"))[-1])
     if shots:
@@ -329,7 +336,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.31.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.31.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.32.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.32.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -378,9 +385,9 @@ with sync_playwright() as p:
     def bar0():
         r=[]
         AN,PC='Linux; Android 15; SM-X610','X11; Linux x86_64'
-        for ua,w,h,sh,want in [(u,*x) for u in (AN,PC) for x in ((800,1280,1280,True),(753,1205,1205,True),(1280,800,800,True),(800,1250,1280,False))]+[(AN,360,780,780,False)]:
+        for ua,w,h,sh,want in [(u,*x) for u in (AN,PC) for x in ((800,1280,1280,True),(753,1205,1205,True),(1280,800,800,True),(753,1166,1205,True),(753,1190,1205,True))]+[(AN,360,780,780,False)]:
             c8=b.new_context(viewport={'width':w,'height':h},screen={'width':w,'height':sh},locale='ko-KR',user_agent='Mozilla/5.0 ('+ua+') AppleWebKit/537.36 Chrome/140 Safari/537.36',has_touch=True)
-            c8.add_init_script("const mm=matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true,addEventListener(){}}:mm(q)")
+            c8.add_init_script("const mm=matchMedia.bind(window);window.matchMedia=q=>q.includes('display-mode')?{matches:q.includes('standalone'),addEventListener(){}}:mm(q)")
             _,q=page(w,h,c8);r.append(q.evaluate("['.brand','.top'].every(s=>document.querySelector(s).getBoundingClientRect().top>=36)")==want);c8.close()
         return all(r) or print('높이0',r)
     test('앱 화면이 상태표시줄 아래에서 시작(viewport-fit=cover 없음)',lambda:'viewport-fit' not in (root/'index.html').read_text()[:2000])

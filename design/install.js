@@ -11,12 +11,19 @@ if(WEB){
  document.querySelector('link[rel=apple-touch-icon]').href='icons/icon-180.png';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-// 앱 화면은 상태표시줄 아래에서 시작한다(viewport-fit=cover를 쓰지 않는다).
-// 그래도 기기 화면 높이를 다 차지하면 상태표시줄에 덮인 것이므로 위를 비운다.
-// 큰 태블릿의 Chrome은 PC(X11; Linux)라고 접속하므로 기기 이름이 아니라 터치 여부로 판단한다.
-const barGap=()=>document.documentElement.toggleAttribute('data-bar',!IOS&&navigator.maxTouchPoints>0&&installed()&&innerWidth>720&&screen.height-innerHeight<20);
+// 설치한 앱을 태블릿에서 열면 상태표시줄이 화면 위를 덮는데, 높이도 화면 크기도 그대로 알려 주지 않는 기기가 있다.
+// 값을 보고 판단하지 않고, 주소창 없이 열린 터치 기기의 넓은 화면이면 항상 위를 비운다.
+const barGap=()=>document.documentElement.toggleAttribute('data-bar',!IOS&&navigator.maxTouchPoints>0&&!window.matchMedia('(display-mode: browser)').matches&&innerWidth>720);
 const screenInfo=()=>'앱 V'+APP_VERSION+' · 화면 '+innerWidth+'×'+innerHeight+' / 기기 '+screen.width+'×'+screen.height+(installed()?' · 설치 앱':' · 브라우저')+(document.documentElement.hasAttribute('data-bar')?' · 위 여백':'');
 barGap();addEventListener('resize',barGap);
+// 켜 둔 앱은 새 버전을 올려도 예전 화면이 남는다. 홈 화면에 있고 입력 중이 아닐 때만 새로 고친다(버전마다 한 번).
+async function freshApp(){
+ if(!WEB||document.hidden)return;
+ try{const v=(await(await fetch('hazmat-law.json',{cache:'no-cache'})).json()).app;
+  if(!v||verNum(v)<=verNum(APP_VERSION)||state.view!=='home'||state.dirty||document.querySelector('dialog[open]')||sessionStorage.getItem('hazmat-fresh')===v)return;
+  sessionStorage.setItem('hazmat-fresh',v);location.reload()}catch{}
+}
+document.addEventListener('visibilitychange',freshApp);
 const steps=a=>'<ol class="steps-list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const CHROME='intent://'+APP_URL.replace('https://','')+'?install=1#Intent;scheme=https;package=com.android.chrome;end',chromeButton=()=>'<a class="btn primary wide-btn" href="'+CHROME+'">Chrome에서 열기</a>';
 function installGuide(){

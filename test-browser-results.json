@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 189,
-  "total": 189,
+  "passed": 190,
+  "total": 190,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -353,6 +353,10 @@
     },
     {
       "name": "설치 여부로 판단: 안 깔렸으면 다시 열 때마다, 깔렸으면 안내만, 직접 닫으면 QR일 때만",
+      "pass": true
+    },
+    {
+      "name": "켜 둔 앱: 새 버전이 있으면 홈에서 한 번만 새로 고침, 작업 중에는 안 함",
       "pass": true
     },
     {
