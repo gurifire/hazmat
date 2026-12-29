@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 188,
-  "total": 188,
+  "passed": 189,
+  "total": 189,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -433,6 +433,10 @@
     },
     {
       "name": "상태표시줄이 겹치는 화면: 상단과 조문 창이 가려지지 않음",
+      "pass": true
+    },
+    {
+      "name": "앱 화면이 상태표시줄 아래에서 시작(viewport-fit=cover 없음)",
       "pass": true
     },
     {

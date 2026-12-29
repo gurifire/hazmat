@@ -11,9 +11,11 @@ if(WEB){
  document.querySelector('link[rel=apple-touch-icon]').href='icons/icon-180.png';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-// 설치한 앱을 안드로이드 태블릿에서 열면 상태표시줄이 화면을 덮으면서 그 높이를 0으로 알려 주는 기기가 있다.
-// 앱 화면이 기기 화면 높이를 거의 다 쓰고 있으면 덮인 것으로 보고 위를 비운다.
-const barGap=()=>document.documentElement.toggleAttribute('data-bar',ANDROID&&installed()&&innerWidth>720&&screen.height-innerHeight<36);
+// 앱 화면은 상태표시줄 아래에서 시작한다(viewport-fit=cover를 쓰지 않는다).
+// 그래도 기기 화면 높이를 다 차지하면 상태표시줄에 덮인 것이므로 위를 비운다.
+// 큰 태블릿의 Chrome은 PC(X11; Linux)라고 접속하므로 기기 이름이 아니라 터치 여부로 판단한다.
+const barGap=()=>document.documentElement.toggleAttribute('data-bar',!IOS&&navigator.maxTouchPoints>0&&installed()&&innerWidth>720&&screen.height-innerHeight<20);
+const screenInfo=()=>'앱 V'+APP_VERSION+' · 화면 '+innerWidth+'×'+innerHeight+' / 기기 '+screen.width+'×'+screen.height+(installed()?' · 설치 앱':' · 브라우저')+(document.documentElement.hasAttribute('data-bar')?' · 위 여백':'');
 barGap();addEventListener('resize',barGap);
 const steps=a=>'<ol class="steps-list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const CHROME='intent://'+APP_URL.replace('https://','')+'?install=1#Intent;scheme=https;package=com.android.chrome;end',chromeButton=()=>'<a class="btn primary wide-btn" href="'+CHROME+'">Chrome에서 열기</a>';
@@ -36,7 +38,7 @@ function drawDialog(){
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
   '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="{{FILE}}" download="{{FILE}}">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
-  '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 <b>법령·개정 내역</b> 화면의 <b>법령 자료 파일 열기</b>로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>'):'');
+  '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 <b>법령·개정 내역</b> 화면의 <b>법령 자료 파일 열기</b>로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>')+'<p class="muted">'+screenInfo()+'</p>':'');
 }
 function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}
 $('#installDialog').addEventListener('close',()=>{dialogMode=''});

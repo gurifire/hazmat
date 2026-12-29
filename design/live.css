@@ -387,6 +387,6 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .site-deep{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}.site-deep>summary{min-height:48px;display:list-item;padding:12px 0;font-weight:700;cursor:pointer}
 .sanction{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.sanction>b{display:block;margin:8px 0 4px;font-size:16px;line-height:1.45}.sanction ul{margin:0 0 6px;padding-left:18px;line-height:1.7;font-weight:600}.sanction p{margin:6px 0;font-size:15px;line-height:1.6}.sanction .btn{margin-top:8px}
 
-/* 상태표시줄 높이. 태블릿이 0으로 알려 주는데도 화면을 덮으면(data-bar, install.js) 36px을 비운다. */
+/* 상태표시줄 높이. 높이를 알려 주지 않고 화면을 덮으면(data-bar, install.js) 36px을 비운다. */
 :root{--bar:env(safe-area-inset-top)}
 :root[data-bar]{--bar:max(36px,env(safe-area-inset-top))}
