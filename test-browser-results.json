@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 187,
-  "total": 187,
+  "passed": 188,
+  "total": 188,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -433,6 +433,10 @@
     },
     {
       "name": "상태표시줄이 겹치는 화면: 상단과 조문 창이 가려지지 않음",
+      "pass": true
+    },
+    {
+      "name": "태블릿이 상태표시줄 높이를 알려 주지 않아도 상단이 가려지지 않음",
       "pass": true
     },
     {

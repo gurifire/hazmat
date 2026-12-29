@@ -11,6 +11,10 @@ if(WEB){
  document.querySelector('link[rel=apple-touch-icon]').href='icons/icon-180.png';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+// 설치한 앱을 안드로이드 태블릿에서 열면 상태표시줄이 화면을 덮으면서 그 높이를 0으로 알려 주는 기기가 있다.
+// 앱 화면이 기기 화면 높이를 거의 다 쓰고 있으면 덮인 것으로 보고 위를 비운다.
+const barGap=()=>document.documentElement.toggleAttribute('data-bar',ANDROID&&installed()&&innerWidth>720&&screen.height-innerHeight<36);
+barGap();addEventListener('resize',barGap);
 const steps=a=>'<ol class="steps-list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const CHROME='intent://'+APP_URL.replace('https://','')+'?install=1#Intent;scheme=https;package=com.android.chrome;end',chromeButton=()=>'<a class="btn primary wide-btn" href="'+CHROME+'">Chrome에서 열기</a>';
 function installGuide(){

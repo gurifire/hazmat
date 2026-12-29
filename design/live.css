@@ -203,7 +203,7 @@ body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;te
 @media print{.lawmark{min-height:0;border:1px solid #555;color:#111!important}}
 
 /* V2.0 — 설치·공유 */
-#installDialog,#lawDialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+#installDialog,#lawDialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px - var(--bar) - env(safe-area-inset-bottom));overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
 #installDialog::backdrop,#lawDialog::backdrop{background:#000a}
 #installDialog h2{padding-right:80px;margin-bottom:12px}#installDialog h3{margin:24px 0 6px;padding-top:18px;border-top:1px solid var(--line)}
 .dialog-close{position:absolute;top:16px;right:16px}.wide-btn{width:100%;margin-top:14px;min-height:56px!important;font-size:16px!important}
@@ -275,10 +275,10 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 @media(min-width:721px){
  body[data-theme^=d]{--edge:max(clamp(19px,3vw,50px),env(safe-area-inset-left),env(safe-area-inset-right))}
  body[data-theme^=d] .app{position:relative}
- body[data-theme^=d][data-layout=topbar] #sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) calc(max(0px,(100% - 1500px)/2) + var(--edge)) 0}
+ body[data-theme^=d][data-layout=topbar] #sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:calc(14px + var(--bar)) calc(max(0px,(100% - 1500px)/2) + var(--edge)) 0}
  body[data-theme^=d][data-layout=topbar] #nav{flex:0 0 100%;margin:0;justify-content:flex-start}
  body[data-theme^=d] .sidefoot,body[data-theme^=d] .crumb{display:none}
- body[data-theme^=d] .top{position:absolute;z-index:11;top:calc(14px + env(safe-area-inset-top));right:calc(max(0px,(100% - 1500px)/2) + var(--edge));min-height:44px;padding:0!important;border:0;background:none}
+ body[data-theme^=d] .top{position:absolute;z-index:11;top:calc(14px + var(--bar));right:calc(max(0px,(100% - 1500px)/2) + var(--edge));min-height:44px;padding:0!important;border:0;background:none}
  body[data-theme^=d] main{padding-inline:var(--edge)}
 }
 .steps.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -300,7 +300,7 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 .flowact textarea{min-height:44px;padding:9px 11px}
 /* 앱 안에서 여는 조문: 제목과 단추는 고정하고 본문만 움직인다 */
 #lawDialog{width:min(680px,calc(100vw - 28px));padding:0;overflow:hidden}
-#lawBody{display:flex;flex-direction:column;max-height:calc(100dvh - 42px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#lawBody{display:flex;flex-direction:column;max-height:calc(100dvh - 42px - var(--bar) - env(safe-area-inset-bottom))}
 .lawhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 12px 20px;border-bottom:1px solid var(--line)}
 .lawhead .btn{flex:none}
 .lawtext-name{margin:0 0 4px;color:var(--muted);font-size:14px}
@@ -386,3 +386,7 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .cmp-head .tag{white-space:nowrap;flex:none}
 .site-deep{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}.site-deep>summary{min-height:48px;display:list-item;padding:12px 0;font-weight:700;cursor:pointer}
 .sanction{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.sanction>b{display:block;margin:8px 0 4px;font-size:16px;line-height:1.45}.sanction ul{margin:0 0 6px;padding-left:18px;line-height:1.7;font-weight:600}.sanction p{margin:6px 0;font-size:15px;line-height:1.6}.sanction .btn{margin-top:8px}
+
+/* 상태표시줄 높이. 태블릿이 0으로 알려 주는데도 화면을 덮으면(data-bar, install.js) 36px을 비운다. */
+:root{--bar:env(safe-area-inset-top)}
+:root[data-bar]{--bar:max(36px,env(safe-area-inset-top))}
