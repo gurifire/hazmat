@@ -1,9 +1,9 @@
 /* 홈 화면 설치 · QR 공유 · PC용 파일. 웹으로 열었을 때만 설치 기능을 켠다. */
 const APP_URL='{{URL}}',WEB=location.protocol==='https:'||location.protocol==='http:';
-const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(UA);
+const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(UA)||/X11; Linux/.test(UA)&&navigator.maxTouchPoints>0; // 큰 태블릿의 Chrome은 PC(X11; Linux)라고 접속한다
 const IN_APP=/KAKAOTALK|NAVER\(|DaumApps|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(UA);
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-let installEvent=null,installWaited=false,appHere=false,promptShown=false;
+let installEvent=null,installWaited=false,manual=false,appHere=false,promptShown=false;
 // 사용자가 상단 안내를 직접 닫았는지. 설치를 마쳤다는 표시(installLater)와 섞지 않아, 앱을 지운 기기에는 다시 안내한다.
 const installNo=()=>prefs().installNo||IOS&&prefs().installLater;
 if(WEB){
@@ -22,13 +22,14 @@ const CHROME='intent://'+APP_URL.replace('https://','')+'?install=1#Intent;schem
 function installGuide(){
  if(installed())return '<p>이미 앱으로 실행 중입니다.</p>';
  if(!WEB)return '<p>휴대폰으로 아래 QR을 찍으면 설치할 수 있습니다.</p>';
- if(installEvent)return '<p>누르면 홈 화면에 아이콘이 생깁니다.</p><button type="button" class="btn primary wide-btn" data-install="prompt">홈 화면에 설치</button>';
  if(IN_APP&&ANDROID)return '<p>지금 화면에서는 설치할 수 없습니다. Chrome에서 열어 설치하세요.</p>'+chromeButton();
  if(IN_APP&&IOS)return '<p>지금 화면에서는 설치할 수 없습니다.</p>'+steps(['화면의 메뉴(⋯ 또는 공유)를 누릅니다.','<b>Safari로 열기</b>를 누릅니다.','다시 설치 안내가 나옵니다.']);
  if(IOS)return '<p>아이폰은 아래 순서로 설치합니다.</p>'+steps(['Safari의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다. 안 보이면 ⋯ 안에 있습니다.','<b>홈 화면에 추가</b>를 누릅니다.','오른쪽 위 <b>추가</b>를 누릅니다.']);
+ // 휴대폰은 버튼을 처음부터 보여 준다. 브라우저가 아직 준비되지 않았는데 누르면 메뉴로 설치하는 방법을 보여 준다.
+ if(installEvent||ANDROID&&!manual)return (ANDROID?'<p>아래 버튼을 누르고, 휴대폰이 물으면 <b>「설치」</b>를 누르세요.</p>':'<p>누르면 홈 화면에 아이콘이 생깁니다.</p>')+'<button type="button" class="btn primary wide-btn" data-install="prompt">홈 화면에 설치하기</button>';
+ if(ANDROID){const etc=/SamsungBrowser|Firefox|Whale/.test(UA);return steps(['오른쪽 위 <b>⋮</b>를 누릅니다. 삼성 인터넷은 아래 <b>≡</b>를 누릅니다.','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다. 삼성 인터넷은 <b>현재 페이지 추가 → 홈 화면</b>입니다.'])+(etc?'<p>또는</p>'+chromeButton():'')}
  if(!installWaited)return '<p>설치를 준비하고 있습니다…</p>';
- const chrome=ANDROID&&/SamsungBrowser|Firefox|Whale/.test(UA);
- return (ANDROID?'<p><b>화면을 한 번 누르고 30초쯤 기다리면</b> 여기에 설치 버튼이 나옵니다.</p>'+(chrome?chromeButton():'')+'<p>바로 설치하려면</p>':'<p>이미 설치했다면 홈 화면의 아이콘으로 여세요. 설치 버튼이 나오지 않으면 직접 추가할 수 있습니다.</p>')+steps(['브라우저 메뉴(⋮ 또는 ≡)를 누릅니다.','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.']);
+ return '<p>이미 설치했다면 홈 화면의 아이콘으로 여세요. 설치 버튼이 나오지 않으면 직접 추가할 수 있습니다.</p>'+steps(['브라우저 메뉴(⋮ 또는 ≡)를 누릅니다.','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.']);
 }
 const QR='{{QR}}';
 let dialogMode='';
@@ -40,14 +41,15 @@ function drawDialog(){
   '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="{{FILE}}" download="{{FILE}}">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 <b>법령·개정 내역</b> 화면의 <b>법령 자료 파일 열기</b>로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>')+'<p class="muted">'+screenInfo()+'</p>':'');
 }
-function openDialog(mode){dialogMode=mode;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}
+function openDialog(mode){dialogMode=mode;manual=false;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}
 $('#installDialog').addEventListener('close',()=>{dialogMode=''});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-install]');if(!b)return;const a=b.dataset.install;
  if(a==='open'||a==='share')openDialog(a);
  else if(a==='close')$('#installDialog').close();
  else if(a==='later'){setPref('installNo',true);render()}
- else if(a==='prompt'&&installEvent){const ev=installEvent;installEvent=null;ev.prompt();const r=await ev.userChoice;installWaited=true;if(r.outcome==='accepted')$('#installDialog').close();drawDialog();render()}
+ else if(a==='prompt'&&!installEvent){manual=true;drawDialog()}
+ else if(a==='prompt'){const ev=installEvent;installEvent=null;ev.prompt();const r=await ev.userChoice;installWaited=true;if(r.outcome==='accepted')$('#installDialog').close();drawDialog();render()}
 });
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;drawDialog();if(state.view!=='home'||dialogMode)return;
  // 이 신호는 앱이 설치되지 않은 기기에서만 온다. 홈에 있으면 설치 창을 한 번 연다.
