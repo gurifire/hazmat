@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 186,
-  "total": 186,
+  "passed": 187,
+  "total": 187,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -429,6 +429,10 @@
     },
     {
       "name": "혼재·이격거리: 휴대폰·PC에서 보관·운반 바로 판정",
+      "pass": true
+    },
+    {
+      "name": "상태표시줄이 겹치는 화면: 상단과 조문 창이 가려지지 않음",
       "pass": true
     },
     {
