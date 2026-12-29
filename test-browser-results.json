@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 185,
-  "total": 185,
+  "passed": 186,
+  "total": 186,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -469,6 +469,10 @@
     },
     {
       "name": "시정명령: 이행 확인일 계산, 뒤로·앞으로 가도 입력 유지",
+      "pass": true
+    },
+    {
+      "name": "뒤로가기: 홈에서는 안내 후 두 번째에 종료, 예전 화면으로 가지 않음",
       "pass": true
     },
     {
