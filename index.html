@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AjMj1zIbv0vVSvtd2GZAZytJSPF/IEIbRO61yADOrgw=' 'sha256-nakGJZ7Jv2gC0eI+uv2HJwDgpIbLNMZ91cGSdl00+/A=' 'sha256-7NVLI34twDfNN5UGcbbByODC1An6y3e4ufVswd0N4PQ=' 'sha256-hK/xMwJodeJuywC2cosfYi2GmAmh1Q+M2t1tROAezhA=' https://gurifire.github.io/orbit/track.js; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WEDuDlErqpn/3LMXtIlGKFKtPeozQdkwGPoC5IopaX4=' 'sha256-nakGJZ7Jv2gC0eI+uv2HJwDgpIbLNMZ91cGSdl00+/A=' 'sha256-Yf87VJYEFs/AzaMsJrjVfry/cJr2b5Pbu0aoj3HMvVg=' 'sha256-p3ktcsMGMXl+upM6GyovKjqERCM1Injaqb8TfdCiJfY=' https://gurifire.github.io/orbit/track.js; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; font-src data:; connect-src 'self' https://gurifire.github.io https://orbit-f48fe-default-rtdb.asia-southeast1.firebasedatabase.app/_orbit.json; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101113">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PHJlY3Qgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIiByeD0iMTciIGZpbGw9IiNlOGM3ODkiLz48cGF0aCBkPSJNMTYgMjF2MzBjMCA1IDkgOSAyMCA5czIwLTQgMjAtOVYyMXoiIGZpbGw9IiMyMjFlMTYiLz48ZWxsaXBzZSBjeD0iMzYiIGN5PSIyMSIgcng9IjIwIiByeT0iOCIgZmlsbD0iI2U4Yzc4OSIgc3Ryb2tlPSIjMjIxZTE2IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjYgNDNsNyA3IDEzLTEzIiBzdHJva2U9IiNlOGM3ODkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -540,8 +540,8 @@ body[data-theme^=d] select:focus-visible,body[data-theme^=d] button:focus-visibl
 body[data-theme^=d] .navgroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 body[data-theme^=d] #nav button{white-space:nowrap;line-height:1.45}
 body[data-theme^=d] #nav button span:last-child{min-width:0}
-body[data-theme^=d] .desk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "status" "actions" "records" "notice";gap:18px;align-items:stretch}
-.desk>.hero{grid-area:hero}.desk-status{grid-area:status}.desk-actions{grid-area:actions}.desk-records{grid-area:records}.desk-notice{grid-area:notice}
+body[data-theme^=d] .desk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "status" "actions" "records";gap:18px;align-items:stretch}
+.desk>.hero{grid-area:hero}.desk-status{grid-area:status}.desk-actions{grid-area:actions}.desk-records{grid-area:records}
 body[data-theme^=d] .desk>section{min-width:0}
 body[data-theme^=d] .desk .hero{padding:clamp(20px,2.3vw,36px);gap:8px;min-height:266px}
 body[data-theme^=d] .desk .hero h1{font-size:clamp(27px,2.9vw,43px);word-break:keep-all}
@@ -560,7 +560,6 @@ body[data-theme^=d] .desk-tiles .tile p{margin:3px 0 0;font-size:12px;line-heigh
 body[data-theme^=d] .desk-tiles .tile .go{flex:none;margin:0 0 0 auto;font-size:22px;line-height:1;color:var(--blue)}
 body[data-theme^=d] .desk-records .listentry{flex-wrap:wrap;padding:12px;gap:7px}
 body[data-theme^=d] .desk-records .empty{padding:24px 16px;line-height:1.6;text-align:center}
-body[data-theme^=d] .desk-notice .notice{margin:0}
 body[data-theme^=d] .desk .stat .stat-arrow{right:13px;bottom:13px}
 body[data-theme^=d] .desk .stat span:first-child{font-size:13px;line-height:1.4;word-break:keep-all}
 body[data-theme^=d] .desk .stat::before{left:15px}
@@ -576,7 +575,7 @@ body[data-theme^=d] .top{background:var(--bg);border-color:var(--line)}
  body[data-layout=topbar] .workspace{grid-template-columns:minmax(0,1.15fr) minmax(285px,1fr)}
 }
 @media(max-width:1059px){
- body[data-theme^=d] .desk{grid-template-columns:1fr;grid-template-areas:"hero" "status" "actions" "records" "notice"}
+ body[data-theme^=d] .desk{grid-template-columns:1fr;grid-template-areas:"hero" "status" "actions" "records"}
  body[data-theme^=d] .desk .hero{min-height:235px}
  body[data-theme^=d] .desk-status{grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-theme^=d] #nav{gap:4px;flex-wrap:wrap}
@@ -828,8 +827,36 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .check .exempt-note b,.exempt-note b{font-size:14px;line-height:1.5}.exempt-note span{font-size:13px;opacity:.85}
 :root{--exempt:#b7791f}body[data-theme^=d]{--exempt:#e8c98a}
 @media print{.exempt-note{color:#111;background:none;border-color:#777;padding:2px 8px;margin:4px 0}}
+/* 홈 상단 개정 소식 한 줄(strip.js): 상단 바와 같은 바탕, 본문과 같은 좌우 선 */
+.strip{--ms:.7s;--ez:cubic-bezier(.22,.61,.36,1);display:grid;grid-template-rows:1fr;background:var(--paper);border-bottom:1px solid var(--line);transition:grid-template-rows var(--ms) var(--ez),border-color var(--ms) var(--ez)}
+.strip>div{overflow:hidden;min-height:0;display:flex;align-items:stretch;padding:0 var(--sr,8px) 0 var(--sl,14px)}
+.strip button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:48px}
+.strip .strip-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;text-align:left;font-size:15px;white-space:nowrap;transition:opacity calc(var(--ms)*.8) var(--ez),transform var(--ms) var(--ez)}
+.strip-go i{flex:none;position:relative;width:7px;height:7px;border-radius:50%;background:var(--warn)}.strip-go i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--warn);opacity:0}
+.strip.ping .strip-go i::after{animation:strip-ping calc(var(--ms)*2) var(--ez) calc(var(--ms)*.8) 1}@keyframes strip-ping{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.6)}}
+.strip-go b{font-weight:700}.strip-go .wide{display:none}.strip-go em{font-style:normal;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.strip-go u{margin-left:auto;text-decoration:none;font-size:14px;font-weight:700;color:var(--warn)}.strip-go .arrow{display:inline-block;margin-left:4px;transition:transform .2s ease-out}.strip-go:active{opacity:.6}
+.strip .strip-x{flex:none;width:44px;margin-left:4px;padding:0;color:var(--muted);display:grid;place-items:center;transition:opacity var(--ms) var(--ez)}.strip-x svg{display:block}
+.strip button:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:8px}
+.strip.hide .strip-go{opacity:0;transform:translateY(6px)}.strip.hide .strip-x{opacity:0}.strip.bye .strip-go,.strip.bye .strip-x{opacity:0;transition-duration:calc(var(--ms)*.4)}.strip.shut{grid-template-rows:0fr;border-color:transparent}
+@media(max-width:720px){.strip{background:var(--bg)}body[data-theme^=d].strip-on .top{border-bottom-color:transparent}}
+@media(max-width:380px){.strip .strip-go{gap:7px}.strip .strip-x{margin-left:0}}
+@media(max-width:350px){.strip-go em{display:none}}
+@media(min-width:721px){.strip-go .wide{display:inline}.strip-go em,.strip-go u{font-size:15px}}
+@media(hover:hover){.strip-go:hover b{color:var(--blue)}.strip-go:hover .arrow{transform:translateX(3px)}.strip .strip-x:hover{color:var(--ink)}}
+#lawCompare.arrived{animation:cmp-arrive 1.7s ease-out}@keyframes cmp-arrive{0%,45%{border-color:var(--warn)}}
+/* 휴대폰 신구대비표: 한 건씩 옆으로 */
+.cmp-nav{display:none}
+@media screen and (max-width:720px){
+ .cmp-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.cmp-nav .btn{min-width:88px;min-height:48px;margin:0}.cmp-nav .btn:disabled{opacity:.35}.cmp-nav span{font-variant-numeric:tabular-nums}
+ .cmp-view{overflow:hidden;touch-action:pan-y;transition:height .7s cubic-bezier(.22,.61,.36,1)}
+ .cmp-track{display:flex;gap:16px;align-items:flex-start;transition:transform .7s cubic-bezier(.22,.61,.36,1)}.cmp-track.drag{transition:none}
+ .cmp-track>.cmp-row{flex:0 0 100%;min-width:0;padding:4px 2px 14px;border-top:0;opacity:.35;transition:opacity .7s ease-out}.cmp-track>.cmp-row.on{opacity:1}
+}
+@media screen and (min-width:721px){.cmp-view{height:auto!important}.cmp-track{transform:none!important}}
+@media print{.strip{display:none}.cmp-view{height:auto!important}.cmp-track{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.strip,.strip *,.strip *::after,.cmp-view,.cmp-track,.cmp-track>.cmp-row,#lawCompare.arrived{transition:none!important;animation:none!important}}
 
-@media(min-width:1060px){body[data-layout="topbar"] .desk{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"hero status" "actions records" "notice notice"}}</style>
+@media(min-width:1060px){body[data-layout="topbar"] .desk{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"hero status" "actions records"}}</style>
 </head>
 <body data-theme="d01" data-layout="topbar" data-font="sans" data-appearance="dark">
 <div class="app">
@@ -837,12 +864,12 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
   <div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="17" fill="#e8c789"/><path d="M16 21v30c0 5 9 9 20 9s20-4 20-9V21z" fill="#221e16"/><ellipse cx="36" cy="21" rx="20" ry="8" fill="#e8c789" stroke="#221e16" stroke-width="5"/><path d="M26 43l7 7 13-13" stroke="#e8c789" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>위험물어봐</strong><small>기준 판단부터 서식·법령까지</small></div></div>
   
   <nav id="nav" aria-label="업무 메뉴"></nav><button type="button" id="closeMenu" aria-label="메뉴 닫기">닫기 ×</button>
-  <div class="sidefoot">V4.33</div>
+  <div class="sidefoot">V4.34</div>
 </aside>
 <div class="shell">
   <header class="top"><button class="mobile-menu" id="menu" aria-label="메뉴 열기">☰</button><div class="crumb">위험물어봐 <span>/</span> <strong id="crumb">홈</strong></div><div class="topright"><span class="topstatus" id="storeStatus" role="status">이 기기에 자동 저장</span><button type="button" class="btn small" id="appearanceToggle" aria-pressed="false">☀ 밝게</button></div></header>
   <main id="main" tabindex="-1"></main>
-  <footer>위험물어봐 · 독립 실무 보조 도구 · 기록은 이 기기에만 저장됩니다. 공식 행정시스템이 아닙니다.<br><button type="button" class="btn small" data-install="share">앱 설치·공유</button></footer>
+  <footer>위험물어봐 · 독립 실무 보조 도구 · 기록은 이 기기에만 저장됩니다. 민원인·사업장 개인정보는 입력하지 마세요. 공식 행정시스템이 아닙니다.<br><button type="button" class="btn small" data-install="share">앱 설치·공유</button></footer>
 </div>
 </div>
 <dialog id="installDialog" aria-label="설치와 공유"><button type="button" class="btn small dialog-close" data-install="close">닫기</button><div id="installBody"></div></dialog>
@@ -1439,7 +1466,7 @@ const LAW_BASE={"dates":{"L":"2025-08-07","E":"2026-07-01","R":"2026-07-01","N":
 "proc.periodicChange":{"v":5,"label":"처리기간 · 정기검사 시기 변경승인","unit":"일","law":"R","part":"서식 45"}
 }};
 
-const APP_VERSION='4.33';
+const APP_VERSION='4.34';
 // 선택창 묶음 제목. 안드로이드는 optgroup 안의 항목을 첫 줄만 들여써서 글자 위치가 어긋나므로 선택할 수 없는 항목으로 둔다.
 const optionHead=t=>'<option disabled>── '+t+' ──</option>';
 const VERSION='1.5.0'; // 백업 파일 형식 버전 (앱 버전과 별개)
@@ -1525,7 +1552,7 @@ const DEADLINES=[
    LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
-const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-29", "app": "4.33", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17", "2028-03-01"]}, "values": [], "changes": [], "files": {"R|별표 1": [172230023, 172229057], "R|별표 1의2": [172230041, 172230027], "R|별표 2": [172230053, 172230045], "R|별표 3": [172230061, 172230057], "R|별표 3의2": [172230067, 172230065], "R|별표 4": [172230101, 172230071], "R|별표 5": [172230125, 172230105], "R|별표 6": [172230163, 172230129], "R|별표 7": [172230177, 172230167], "R|별표 8": [172230197, 172230181], "R|별표 9": [172230205, 172230201], "R|별표 10": [172230223, 172230209], "R|별표 11": [172230233, 172230227], "R|별표 12": [172230241, 172230237], "R|별표 13": [172230277, 172230245], "R|별표 14": [172230285, 172230281], "R|별표 15": [172230319, 172230289], "R|별표 16": [172230355, 172230323], "R|별표 17": [172230385, 172230359], "R|별표 18": [172230421, 172230389], "R|별표 19": [172230447, 172230425], "R|별표 20": [172230453, 172230451], "R|별표 21": [172230461, 172230457], "R|별표 22": [172230467, 172230465], "R|별표 23": [172230473, 172230471], "R|별표 24": [172230481, 172230477], "R|별표 25": [172230497, 172230485], "R|서식 1": [172230505, 172230501], "R|서식 2": [172230513, 172230509], "R|서식 3": [172230519, 172230517], "R|서식 4": [172230525, 172230523], "R|서식 5": [172230531, 172230529], "R|서식 6": [172230537, 172230535], "R|서식 7": [172230543, 172230541], "R|서식 8": [172230549, 172230547], "R|서식 9": [172230555, 172230553], "R|서식 10": [172230561, 172230559], "R|서식 11": [172230567, 172230565], "R|서식 12": [172230573, 172230571], "R|서식 13": [172230579, 172230577], "R|서식 14": [172230585, 172230583], "R|서식 15": [172230593, 172230589], "R|서식 16": [172230601, 172230597], "R|서식 17": [172230609, 172230605], "R|서식 17의2": [172230617, 172230613], "R|서식 18": [172230625, 172230621], "R|서식 19": [172230633, 172230629], "R|서식 20": [172230641, 172230637], "R|서식 21": [172230647, 172230645], "R|서식 22": [172230655, 172230651], "R|서식 23": [172230663, 172230659], "R|서식 24": [172230669, 172230667], "R|서식 25": [172230677, 172230673], "R|서식 26": [172230685, 172230681], "R|서식 27": [172230693, 172230689], "R|서식 28": [172230701, 172230697], "R|서식 29": [172230709, 172230705], "R|서식 29의2": [172230717, 172230713], "R|서식 30": [172230725, 172230721], "R|서식 31": [172230733, 172230729], "R|서식 32": [172230743, 172230737], "R|서식 33": [172230749, 172230747], "R|서식 34": [172230757, 172230753], "R|서식 35": [172230763, 172230761], "R|서식 35의2": [172230769, 172230767], "R|서식 36": [172230777, 172230773], "R|서식 37": [172230783, 172230781], "R|서식 38": [172230789, 172230787], "R|서식 39": [172230797, 172230793], "R|서식 39의2": [172230805, 172230801], "R|서식 40": [172230813, 172230809], "R|서식 41": [172230821, 172230817], "R|서식 42": [172230829, 172230825], "R|서식 43": [172230835, 172230833], "R|서식 44": [172230843, 172230839], "R|서식 45": [172230851, 172230847], "R|서식 46": [172230857, 172230855], "R|서식 47": [172230863, 172230861], "R|서식 48": [172230871, 172230867], "E|별표 1": [166025451, 166025439], "E|별표 2": [166025459, 166025455], "E|별표 3": [166025467, 166025463], "E|별표 4": [166025473, 166025471], "E|별표 5": [166025479, 166025477], "E|별표 6": [166025487, 166025483], "E|별표 7": [166025493, 166025491], "E|별표 8": [166025499, 166025497], "E|별표 9": [166025511, 166025503]}, "filesOf": {"R": "287841", "E": "287381"}};
+const LAW_EMBED={"schema": 1, "checkedAt": "2026-12-29", "app": "4.34", "versions": {"L": ["2025-08-07"], "E": ["2026-07-01"], "R": ["2026-07-01"], "N": ["2027-02-17"], "P": ["2025-07-01"], "A": ["2023-03-24"], "M": ["2026-12-03"], "ME": ["2026-05-06"], "B": ["2026-03-19"], "C": ["2026-03-17", "2028-03-01"]}, "values": [], "changes": [], "files": {"R|별표 1": [172230023, 172229057], "R|별표 1의2": [172230041, 172230027], "R|별표 2": [172230053, 172230045], "R|별표 3": [172230061, 172230057], "R|별표 3의2": [172230067, 172230065], "R|별표 4": [172230101, 172230071], "R|별표 5": [172230125, 172230105], "R|별표 6": [172230163, 172230129], "R|별표 7": [172230177, 172230167], "R|별표 8": [172230197, 172230181], "R|별표 9": [172230205, 172230201], "R|별표 10": [172230223, 172230209], "R|별표 11": [172230233, 172230227], "R|별표 12": [172230241, 172230237], "R|별표 13": [172230277, 172230245], "R|별표 14": [172230285, 172230281], "R|별표 15": [172230319, 172230289], "R|별표 16": [172230355, 172230323], "R|별표 17": [172230385, 172230359], "R|별표 18": [172230421, 172230389], "R|별표 19": [172230447, 172230425], "R|별표 20": [172230453, 172230451], "R|별표 21": [172230461, 172230457], "R|별표 22": [172230467, 172230465], "R|별표 23": [172230473, 172230471], "R|별표 24": [172230481, 172230477], "R|별표 25": [172230497, 172230485], "R|서식 1": [172230505, 172230501], "R|서식 2": [172230513, 172230509], "R|서식 3": [172230519, 172230517], "R|서식 4": [172230525, 172230523], "R|서식 5": [172230531, 172230529], "R|서식 6": [172230537, 172230535], "R|서식 7": [172230543, 172230541], "R|서식 8": [172230549, 172230547], "R|서식 9": [172230555, 172230553], "R|서식 10": [172230561, 172230559], "R|서식 11": [172230567, 172230565], "R|서식 12": [172230573, 172230571], "R|서식 13": [172230579, 172230577], "R|서식 14": [172230585, 172230583], "R|서식 15": [172230593, 172230589], "R|서식 16": [172230601, 172230597], "R|서식 17": [172230609, 172230605], "R|서식 17의2": [172230617, 172230613], "R|서식 18": [172230625, 172230621], "R|서식 19": [172230633, 172230629], "R|서식 20": [172230641, 172230637], "R|서식 21": [172230647, 172230645], "R|서식 22": [172230655, 172230651], "R|서식 23": [172230663, 172230659], "R|서식 24": [172230669, 172230667], "R|서식 25": [172230677, 172230673], "R|서식 26": [172230685, 172230681], "R|서식 27": [172230693, 172230689], "R|서식 28": [172230701, 172230697], "R|서식 29": [172230709, 172230705], "R|서식 29의2": [172230717, 172230713], "R|서식 30": [172230725, 172230721], "R|서식 31": [172230733, 172230729], "R|서식 32": [172230743, 172230737], "R|서식 33": [172230749, 172230747], "R|서식 34": [172230757, 172230753], "R|서식 35": [172230763, 172230761], "R|서식 35의2": [172230769, 172230767], "R|서식 36": [172230777, 172230773], "R|서식 37": [172230783, 172230781], "R|서식 38": [172230789, 172230787], "R|서식 39": [172230797, 172230793], "R|서식 39의2": [172230805, 172230801], "R|서식 40": [172230813, 172230809], "R|서식 41": [172230821, 172230817], "R|서식 42": [172230829, 172230825], "R|서식 43": [172230835, 172230833], "R|서식 44": [172230843, 172230839], "R|서식 45": [172230851, 172230847], "R|서식 46": [172230857, 172230855], "R|서식 47": [172230863, 172230861], "R|서식 48": [172230871, 172230867], "E|별표 1": [166025451, 166025439], "E|별표 2": [166025459, 166025455], "E|별표 3": [166025467, 166025463], "E|별표 4": [166025473, 166025471], "E|별표 5": [166025479, 166025477], "E|별표 6": [166025487, 166025483], "E|별표 7": [166025493, 166025491], "E|별표 8": [166025499, 166025497], "E|별표 9": [166025511, 166025503]}, "filesOf": {"R": "287841", "E": "287381"}};
 let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{}};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
@@ -7940,7 +7967,7 @@ window.HAZMAT_TEST={state,caseMatches,caseCount,facilityIVRatio,liquidVolume,fil
 render();
 </script>
 <script>/* Original m01 Tankfield, unchanged drawing and frame timing. Concept illustration, not a technical plan. */
-const TANKFIELD_BASE={id:'d01',name:'Tankfield',ko:'탱크필드',motion:'옥외탱크저장소 · 탱크 표면의 느린 스캔',desc:'블랙·샴페인 골드 / 상단 업무 바, 큰 그래픽과 2×2 현황',layout:'topbar',layoutLabel:'상단 업무 바',pick:1,bg:'#101113',end:'#26221c',ink:'#faf2df',accent:'#e8c789',accent2:'#fff2c9',mode:'tankfield',areas:['hero status','actions records','notice notice'],cols:[1.55,1]};
+const TANKFIELD_BASE={id:'d01',name:'Tankfield',ko:'탱크필드',motion:'옥외탱크저장소 · 탱크 표면의 느린 스캔',desc:'블랙·샴페인 골드 / 상단 업무 바, 큰 그래픽과 2×2 현황',layout:'topbar',layoutLabel:'상단 업무 바',pick:1,bg:'#101113',end:'#26221c',ink:'#faf2df',accent:'#e8c789',accent2:'#fff2c9',mode:'tankfield',areas:['hero status','actions records'],cols:[1.55,1]};
 const MOTION_DESIGNS=[{...TANKFIELD_BASE,id:"m01"}];
 const LIGHT_ART={bg:'#faf6ec',end:'#eae1d1',ink:'#29241e',accent:'#9a6d32',accent2:'#715022'};
 function appearanceFor(d,mode='dark'){return mode==='light'?{...d,...LIGHT_ART,light:true}:d}
@@ -7983,7 +8010,7 @@ renderNav=function(){
 home=function(){
  const d=TANKFIELD_BASE;
  const tiles=[['calc','∑','위험물 업무판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','실무 계산기','신고·처리기한, 지정수량 배수, 임시저장 종료일'],['guide','▦','실무 편람','시설별 업무, 시설별 기준, 별표·서식 받기'],['sources','§','법령·개정 내역','법령 원문, 개정 및 검증 자료']];
- main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section><div class="desk-notice">'+note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요. 검토 기록은 이 기기에만 자동 저장되니 필요한 결과는 인쇄하거나 엑셀로 받으세요.','warn')+'</div></div>';
+ main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section></div>';
 }
 const baseRender=render;
 let lastPage='',lastTab='',animations=[];
@@ -7994,7 +8021,7 @@ function play(els,frames,options){
  animations=els.filter(el=>el?.animate).map(el=>el.animate(frames,options));
 }
 function softEntry(el){
- play([el],[{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)',fill:'none'});
+ play([el],[{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:700,easing:'cubic-bezier(.22,.61,.36,1)',fill:'none'});
 }
 function softSwap(){
  const bar=main.querySelector?.(':scope>.tooltabs,:scope>.steps'),els=[];
@@ -8053,6 +8080,60 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').class
 document.body.dataset.theme='d01';document.body.dataset.layout='topbar';document.body.dataset.font='sans';document.body.dataset.appearance=colorMode;
 syncAppearance();render();
 updateLaw();
+
+/* 홈 상단 개정 소식 한 줄과 신구대비표 넘겨 보기.
+   - 자리는 처음부터 잡아 두고 글자만 서서히 나타나게 해서, 누르려던 버튼이 밀리지 않는다.
+   - 확인(×)하면 사라지고, 시행일부터 한 번 더 보여 준다. 시행 후 90일이 지나면 나오지 않는다(변경 일정과 같은 기간). */
+const MOVE_MS=700,moveMs=()=>reduction.matches?0:MOVE_MS,isPhone=()=>window.matchMedia('(max-width:720px)').matches;
+let stripShown=false;
+const stripPhase=(t=TODAY())=>t<ORDINANCE_DAY?'before':'after';
+const stripDue=()=>state.view==='home'&&daysBetween(ORDINANCE_DAY,TODAY())<=SCHEDULE_DAYS&&prefs().ordNews!==stripPhase();
+function joinStrip(){const l=$('#ordNews');document.body.classList.toggle('strip-on',!!l&&!l.classList.contains('shut')&&window.scrollY<l.offsetHeight)}
+function alignStrip(){const l=$('#ordNews');if(!l)return;const p=parseFloat(getComputedStyle(main).paddingLeft)+main.getBoundingClientRect().left-l.getBoundingClientRect().left;l.style.setProperty('--sl',p+'px');l.style.setProperty('--sr',Math.max(4,p-14)+'px')}
+function drawStrip(){
+ const old=$('#ordNews');if(!stripDue()){old?.remove();joinStrip();return}if(old)return;
+ const n=daysBetween(TODAY(),ORDINANCE_DAY),day=kday(ORDINANCE_DAY),l=document.createElement('div'),enter=!stripShown&&!reduction.matches;
+ l.id='ordNews';l.className='strip'+(enter?' hide ping':'');
+ l.innerHTML='<div><button type="button" class="strip-go" data-strip="open" aria-label="경기도 위험물안전관리 조례 전부개정, '+day+' 시행. 신구대비표 보기"><i></i><b><span class="wide">경기도 위험물안전관리 </span>조례 전부개정</b><em>'+day+' 시행</em><u>'+(n>0?n+'일 남음':'시행 중')+'<span class="wide"> · 신구대비표 보기</span><span class="arrow" aria-hidden="true">›</span></u></button><button type="button" class="strip-x" data-strip="seen" aria-label="확인했음, 소식 닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>';
+ main.before(l);alignStrip();joinStrip();stripShown=true;if(enter)setTimeout(()=>l.classList.remove('hide'),MOVE_MS*.45);
+}
+function closeStrip(){
+ const l=$('#ordNews');setPref('ordNews',stripPhase());toast('확인했습니다. 법령·개정 내역에서 다시 볼 수 있습니다.');if(!l)return;
+ l.inert=true;l.classList.add('bye');setTimeout(()=>{l.classList.add('shut');joinStrip()},moveMs()*.35);setTimeout(()=>{l.remove();joinStrip()},moveMs()*1.4);
+}
+// 정한 시간 동안 천천히 내려간다. 사용자가 화면을 만지면 바로 멈춘다.
+function glideTo(el,off){
+ const a=window.scrollY,t0=performance.now(),d=moveMs()*1.4,b=Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,a+el.getBoundingClientRect().top-off));
+ if(!d){window.scrollTo({top:b,behavior:'instant'});return}
+ let stop=false;const halt=()=>{stop=true},ev=['touchstart','wheel','keydown','pointerdown'];ev.forEach(e=>window.addEventListener(e,halt,{once:true,passive:true}));
+ const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d));if(!stop&&el.isConnected){window.scrollTo({top:a+(b-a)*(k<.5?2*k*k:1-2*(1-k)*(1-k)),behavior:'instant'});if(k<1){requestAnimationFrame(step);return}}ev.forEach(e=>window.removeEventListener(e,halt))};
+ requestAnimationFrame(step);
+}
+function openOrdinanceCompare(){
+ cmpState.i=Math.max(0,allCompares().findIndex(t=>t.id==='ord'));go('sources');
+ setTimeout(()=>{const c=$('#lawCompare');if(!c||state.view!=='sources')return;const fixed=e=>['sticky','fixed'].includes(getComputedStyle(e).position)?e.offsetHeight:0;glideTo(c,16+(isPhone()?fixed(document.querySelector('.top')):fixed($('#sidebar'))));setTimeout(()=>c.classList.add('arrived'),moveMs()*.9)},moveMs()*.75);
+}
+// 휴대폰: 신구대비표에서 펼친 조의 변경 내용을 한 건씩 옆으로 넘긴다. PC는 종전·개정 2단 그대로.
+function slideRows(d){
+ if(!d.open||d.dataset.slide)return;const rows=[...d.querySelectorAll(':scope>.cmp-row')];if(rows.length<2)return;d.dataset.slide='1';
+ const nav=document.createElement('div'),view=document.createElement('div'),track=document.createElement('div');nav.className='cmp-nav';view.className='cmp-view';track.className='cmp-track';
+ nav.innerHTML='<button type="button" class="btn small">‹ 이전</button><span role="status"></span><button type="button" class="btn small">다음 ›</button>';rows[0].before(nav,view);view.append(track);track.append(...rows);
+ const [prev,next]=nav.querySelectorAll('button'),count=nav.querySelector('span');let i=0,x0=null,y0=0,dx=0,side=false;
+ const at=extra=>'translateX(calc('+(-i*100)+'% - '+(i*16-extra)+'px))';
+ const paint=()=>{const phone=isPhone();track.style.transform=at(0);rows.forEach((r,n)=>{r.classList.toggle('on',n===i);r.inert=phone&&n!==i});view.style.height=rows[i].offsetHeight+'px';count.textContent=(i+1)+' / '+rows.length;prev.disabled=!i;next.disabled=i===rows.length-1};
+ const move=n=>{i=Math.max(0,Math.min(rows.length-1,n));paint()};prev.onclick=()=>move(i-1);next.onclick=()=>move(i+1);
+ view.addEventListener('pointerdown',e=>{if(!isPhone()||!e.isPrimary)return;x0=e.clientX;y0=e.clientY;dx=0;side=false});
+ view.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(!side&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0)){side=true;track.classList.add('drag');try{view.setPointerCapture(e.pointerId)}catch(err){}}if(side)track.style.transform=at((!i&&dx>0)||(i===rows.length-1&&dx<0)?dx/3:dx)});
+ const end=e=>{if(x0===null)return;x0=null;if(!side)return;track.classList.remove('drag');void track.offsetWidth;move(e.type==='pointerup'&&Math.abs(dx)>50?i+(dx<0?1:-1):i)};
+ view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+ if(window.ResizeObserver)new ResizeObserver(paint).observe(d);paint();
+}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.cmp-art'))slideRows(e.target)},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-strip]');if(!b)return;if(b.dataset.strip==='open')openOrdinanceCompare();else closeStrip()});
+window.addEventListener('scroll',joinStrip,{passive:true});window.addEventListener('resize',alignStrip);
+const stripRender=render;
+render=function(){stripRender();drawStrip()};
+drawStrip();
 
 /* 뒤로가기: 휴대폰 뒤로가기와 브라우저 ←로 앱 안의 이전 화면에 돌아간다.
    - 메뉴 화면, 검토 건, 검토 단계를 옮기면 기록을 하나 쌓는다. 화면 안의 탭(계산기·편람·검토함 구분)은 쌓지 않고 마지막 탭만 기억한다.
@@ -8168,7 +8249,7 @@ function drawDialog(){
  const share=dialogMode==='share';
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
-  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="위험물어봐_V4.33.html" download="위험물어봐_V4.33.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
+  '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="위험물어봐_V4.34.html" download="위험물어봐_V4.34.html">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 <b>법령·개정 내역</b> 화면의 <b>법령 자료 파일 열기</b>로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>')+'<p class="muted">'+screenInfo()+'</p>':'');
 }
 function openDialog(mode){dialogMode=mode;manual=false;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}

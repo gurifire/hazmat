@@ -1,5 +1,5 @@
 /* Original m01 Tankfield, unchanged drawing and frame timing. Concept illustration, not a technical plan. */
-const TANKFIELD_BASE={id:'d01',name:'Tankfield',ko:'탱크필드',motion:'옥외탱크저장소 · 탱크 표면의 느린 스캔',desc:'블랙·샴페인 골드 / 상단 업무 바, 큰 그래픽과 2×2 현황',layout:'topbar',layoutLabel:'상단 업무 바',pick:1,bg:'#101113',end:'#26221c',ink:'#faf2df',accent:'#e8c789',accent2:'#fff2c9',mode:'tankfield',areas:['hero status','actions records','notice notice'],cols:[1.55,1]};
+const TANKFIELD_BASE={id:'d01',name:'Tankfield',ko:'탱크필드',motion:'옥외탱크저장소 · 탱크 표면의 느린 스캔',desc:'블랙·샴페인 골드 / 상단 업무 바, 큰 그래픽과 2×2 현황',layout:'topbar',layoutLabel:'상단 업무 바',pick:1,bg:'#101113',end:'#26221c',ink:'#faf2df',accent:'#e8c789',accent2:'#fff2c9',mode:'tankfield',areas:['hero status','actions records'],cols:[1.55,1]};
 const MOTION_DESIGNS=[{...TANKFIELD_BASE,id:"m01"}];
 const LIGHT_ART={bg:'#faf6ec',end:'#eae1d1',ink:'#29241e',accent:'#9a6d32',accent2:'#715022'};
 function appearanceFor(d,mode='dark'){return mode==='light'?{...d,...LIGHT_ART,light:true}:d}

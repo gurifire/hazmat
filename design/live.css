@@ -107,8 +107,8 @@ body[data-theme^=d] select:focus-visible,body[data-theme^=d] button:focus-visibl
 body[data-theme^=d] .navgroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 body[data-theme^=d] #nav button{white-space:nowrap;line-height:1.45}
 body[data-theme^=d] #nav button span:last-child{min-width:0}
-body[data-theme^=d] .desk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "status" "actions" "records" "notice";gap:18px;align-items:stretch}
-.desk>.hero{grid-area:hero}.desk-status{grid-area:status}.desk-actions{grid-area:actions}.desk-records{grid-area:records}.desk-notice{grid-area:notice}
+body[data-theme^=d] .desk{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "status" "actions" "records";gap:18px;align-items:stretch}
+.desk>.hero{grid-area:hero}.desk-status{grid-area:status}.desk-actions{grid-area:actions}.desk-records{grid-area:records}
 body[data-theme^=d] .desk>section{min-width:0}
 body[data-theme^=d] .desk .hero{padding:clamp(20px,2.3vw,36px);gap:8px;min-height:266px}
 body[data-theme^=d] .desk .hero h1{font-size:clamp(27px,2.9vw,43px);word-break:keep-all}
@@ -127,7 +127,6 @@ body[data-theme^=d] .desk-tiles .tile p{margin:3px 0 0;font-size:12px;line-heigh
 body[data-theme^=d] .desk-tiles .tile .go{flex:none;margin:0 0 0 auto;font-size:22px;line-height:1;color:var(--blue)}
 body[data-theme^=d] .desk-records .listentry{flex-wrap:wrap;padding:12px;gap:7px}
 body[data-theme^=d] .desk-records .empty{padding:24px 16px;line-height:1.6;text-align:center}
-body[data-theme^=d] .desk-notice .notice{margin:0}
 body[data-theme^=d] .desk .stat .stat-arrow{right:13px;bottom:13px}
 body[data-theme^=d] .desk .stat span:first-child{font-size:13px;line-height:1.4;word-break:keep-all}
 body[data-theme^=d] .desk .stat::before{left:15px}
@@ -143,7 +142,7 @@ body[data-theme^=d] .top{background:var(--bg);border-color:var(--line)}
  body[data-layout=topbar] .workspace{grid-template-columns:minmax(0,1.15fr) minmax(285px,1fr)}
 }
 @media(max-width:1059px){
- body[data-theme^=d] .desk{grid-template-columns:1fr;grid-template-areas:"hero" "status" "actions" "records" "notice"}
+ body[data-theme^=d] .desk{grid-template-columns:1fr;grid-template-areas:"hero" "status" "actions" "records"}
  body[data-theme^=d] .desk .hero{min-height:235px}
  body[data-theme^=d] .desk-status{grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-theme^=d] #nav{gap:4px;flex-wrap:wrap}
@@ -395,3 +394,31 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .check .exempt-note b,.exempt-note b{font-size:14px;line-height:1.5}.exempt-note span{font-size:13px;opacity:.85}
 :root{--exempt:#b7791f}body[data-theme^=d]{--exempt:#e8c98a}
 @media print{.exempt-note{color:#111;background:none;border-color:#777;padding:2px 8px;margin:4px 0}}
+/* 홈 상단 개정 소식 한 줄(strip.js): 상단 바와 같은 바탕, 본문과 같은 좌우 선 */
+.strip{--ms:.7s;--ez:cubic-bezier(.22,.61,.36,1);display:grid;grid-template-rows:1fr;background:var(--paper);border-bottom:1px solid var(--line);transition:grid-template-rows var(--ms) var(--ez),border-color var(--ms) var(--ez)}
+.strip>div{overflow:hidden;min-height:0;display:flex;align-items:stretch;padding:0 var(--sr,8px) 0 var(--sl,14px)}
+.strip button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:48px}
+.strip .strip-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;text-align:left;font-size:15px;white-space:nowrap;transition:opacity calc(var(--ms)*.8) var(--ez),transform var(--ms) var(--ez)}
+.strip-go i{flex:none;position:relative;width:7px;height:7px;border-radius:50%;background:var(--warn)}.strip-go i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--warn);opacity:0}
+.strip.ping .strip-go i::after{animation:strip-ping calc(var(--ms)*2) var(--ez) calc(var(--ms)*.8) 1}@keyframes strip-ping{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.6)}}
+.strip-go b{font-weight:700}.strip-go .wide{display:none}.strip-go em{font-style:normal;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.strip-go u{margin-left:auto;text-decoration:none;font-size:14px;font-weight:700;color:var(--warn)}.strip-go .arrow{display:inline-block;margin-left:4px;transition:transform .2s ease-out}.strip-go:active{opacity:.6}
+.strip .strip-x{flex:none;width:44px;margin-left:4px;padding:0;color:var(--muted);display:grid;place-items:center;transition:opacity var(--ms) var(--ez)}.strip-x svg{display:block}
+.strip button:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:8px}
+.strip.hide .strip-go{opacity:0;transform:translateY(6px)}.strip.hide .strip-x{opacity:0}.strip.bye .strip-go,.strip.bye .strip-x{opacity:0;transition-duration:calc(var(--ms)*.4)}.strip.shut{grid-template-rows:0fr;border-color:transparent}
+@media(max-width:720px){.strip{background:var(--bg)}body[data-theme^=d].strip-on .top{border-bottom-color:transparent}}
+@media(max-width:380px){.strip .strip-go{gap:7px}.strip .strip-x{margin-left:0}}
+@media(max-width:350px){.strip-go em{display:none}}
+@media(min-width:721px){.strip-go .wide{display:inline}.strip-go em,.strip-go u{font-size:15px}}
+@media(hover:hover){.strip-go:hover b{color:var(--blue)}.strip-go:hover .arrow{transform:translateX(3px)}.strip .strip-x:hover{color:var(--ink)}}
+#lawCompare.arrived{animation:cmp-arrive 1.7s ease-out}@keyframes cmp-arrive{0%,45%{border-color:var(--warn)}}
+/* 휴대폰 신구대비표: 한 건씩 옆으로 */
+.cmp-nav{display:none}
+@media screen and (max-width:720px){
+ .cmp-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.cmp-nav .btn{min-width:88px;min-height:48px;margin:0}.cmp-nav .btn:disabled{opacity:.35}.cmp-nav span{font-variant-numeric:tabular-nums}
+ .cmp-view{overflow:hidden;touch-action:pan-y;transition:height .7s cubic-bezier(.22,.61,.36,1)}
+ .cmp-track{display:flex;gap:16px;align-items:flex-start;transition:transform .7s cubic-bezier(.22,.61,.36,1)}.cmp-track.drag{transition:none}
+ .cmp-track>.cmp-row{flex:0 0 100%;min-width:0;padding:4px 2px 14px;border-top:0;opacity:.35;transition:opacity .7s ease-out}.cmp-track>.cmp-row.on{opacity:1}
+}
+@media screen and (min-width:721px){.cmp-view{height:auto!important}.cmp-track{transform:none!important}}
+@media print{.strip{display:none}.cmp-view{height:auto!important}.cmp-track{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.strip,.strip *,.strip *::after,.cmp-view,.cmp-track,.cmp-track>.cmp-row,#lawCompare.arrived{transition:none!important;animation:none!important}}
