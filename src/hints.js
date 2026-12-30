@@ -347,6 +347,17 @@ function spotRef(ref,title,hint,id){
  if(id==='2'&&/겹쳐 쌓는 높이/.test(hint)||id==='8'&&/겹쳐 쌓는 높이/.test(hint))out.push('R:별표 18 Ⅲ제6호');
  return hintAnnex(out.join(';'),hint);
 }
+// 조례 제12조(기준의 특례)를 검토할 수 있는 항목인지. 범위는 조례가 정한 조문만이다.
+// 종전: 제3~10조와 임시저장의 시설·취급 기준(제11조제3·6항) / 개정: 제3~9조와 제10조제3·6항.
+// 임시저장에 준용하는 저장소 기준은 조례 제11조제3항제2호(개정 제10조제3항제2호)에 따른 것이라 포함한다.
+const EXEMPT_ITEM=/(?:^|;)(?:O:(?:제(?:[3-9]|10)조|제11조제[36]항)|N:(?:제[3-9]조|제10조제[36]항))/;
+const EXEMPT='특례 적용 가능 여부 확인';
+function exemptNote(c,v,r){
+ if(era(c)==='미정'||/^소량위험물 해당|허용 품명/.test(r.title)||r.ref.includes('E:별표 2'))return r; // 허용 품명은 시행령이 정한다
+ if(!EXEMPT_ITEM.test(r.ref)&&!(v.gid==='facility'&&(isTemp(c)||c.permitMode==='temp')))return r;
+ const law=(era(c)==='개정'?'N':'O')+':제12조',days=r.ref.includes('L:제5조제2항')?'. 승인기간 '+val('temp',lawDate(c))+'일은 특례 대상 아님':'';
+ return {...r,ref:r.ref.split(';').includes(law)?r.ref:r.ref+';'+law,hint:(r.hint?r.hint+'\n':'')+EXEMPT+' ('+refText(law)+'): 기준에 맞지 않을 때 확인'+days};
+}
 function applyHints(c,list){
  const X=hintContext(c),find=(a,t)=>a?.find(r=>t.startsWith(r[0])||t.includes(r[0]))?.[1],out=[];
  for(const v of list){
@@ -360,7 +371,7 @@ function applyHints(c,list){
   if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);else if(v.rx)r.ref=v.rx;
   if(v.nx)r.ref=r.ref.replace(/N:제10조(?!제)/,'N:제10조'+v.nx);
   if(r.hint&&hintStale(r.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
-  out.push(r);
+  out.push(exemptNote(c,v,r));
  }
  return out;
 }

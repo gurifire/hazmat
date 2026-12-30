@@ -390,3 +390,8 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 /* 상태표시줄 높이. 태블릿에 설치한 앱(data-bar, install.js)은 항상 28px 이상을 비운다. */
 :root{--bar:env(safe-area-inset-top)}
 :root[data-bar]{--bar:max(28px,env(safe-area-inset-top))}
+/* 특례 확인 줄: 기준 내용과 구분 */
+.exempt-note{display:grid;gap:1px;margin:10px 0 6px;padding:8px 12px;border-left:3px solid var(--exempt);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--exempt) 12%,transparent);font-size:14px;line-height:1.5;color:var(--ink)}
+.check .exempt-note b,.exempt-note b{font-size:14px;line-height:1.5}.exempt-note span{font-size:13px;opacity:.85}
+:root{--exempt:#b7791f}body[data-theme^=d]{--exempt:#e8c98a}
+@media print{.exempt-note{color:#111;background:none;border-color:#777;padding:2px 8px;margin:4px 0}}
