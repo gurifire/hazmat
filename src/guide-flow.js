@@ -15,6 +15,8 @@ const FLOW=[
  ['use','사용 중','사용 중 점검과 관리','사용하는 동안',/정기|평가|운송자|자체소방대/],
  ['change','변경·폐지','변경, 승계, 폐지','바뀌는 일이 생길 때',/^$/]];
 const FLOW_READY=/안전관리자|^예방규정 작성/; // 완공검사 뒤 사용 시작 전까지 갖출 것
+// 완공검사 신청시기(규칙 제20조): 지하탱크는 묻기 전, 이송취급소의 묻는 배관은 묻기 전
+const flowDone=fac=>fac==='5'?'탱크를 묻기 전에 신청':fac==='12'?'배관 공사를 마친 뒤, 묻는 배관은 묻기 전':['','1','10','13'].includes(fac)?'공사를 마친 뒤, 지하탱크는 묻기 전':'공사를 마친 뒤, 사용 전';
 const FLOW_EQUIP=/설비|간막이/;
 // 시설을 고르면 여러 시설 별표가 묶인 근거에서 그 시설 별표만 남긴다. 자기 별표가 없으면(일반취급소의 제조소 준용 등) 제조소 별표를 쓴다.
 function flowRefs(r,fac){
@@ -33,7 +35,7 @@ function flowView(fac){
  const D=TODAY(),all=dutyGuide(D).filter(x=>!fac||x.f[fac]),pipe=fac==='12',by=re=>all.filter(x=>re.test(x.n)),tech=all.some(x=>x.n.endsWith('기술검토')),days=(a,b)=>flowProc(a,D)+(tech?', 기술검토서 첨부 '+flowProc(b,D).replace('처리 ',''):''),line=(n,t,r,c='')=>'<li><b>'+esc(n)+'</b>'+(c?'<span class="flow-cond">'+c+'</span>':'')+'<span class="flow-due">'+esc(t)+'</span><div class="refs">'+refs(r)+'</div></li>';
  const extra={
   plan:line('설치허가 신청',pipe?flowProc('installTransfer',D):days('installNormal','installTech'),'L:제6조제1항','지정수량 이상'),
-  done:line('완공검사 신청',flowProc('complete',D),'L:제9조제1항'),
+  done:line('완공검사 신청',flowProc('complete',D),'L:제9조제1항;R:제20조'),
   use:line('시설 유지·관리','위치·구조·설비를 기술기준에 맞게 유지','L:제14조제1항','전부 해당'),
   change:line('위치·구조·설비 변경허가','공사 전 · '+(pipe?flowProc('changeTransfer',D):days('changeNormal','changeTech'))+'. 공사 뒤 완공검사','L:제6조제1항·제9조제1항;R:별표 1의2')+
   line('품명·수량·배수 변경신고',flowDue(0),'L:제6조제2항')+line('지위승계 신고',flowDue(1),'L:제10조제3항')+line('사용 중지·재개 신고',flowDue(3),'L:제11조의2제2항')+line('용도폐지 신고',flowDue(2),'L:제11조')};
@@ -42,7 +44,7 @@ function flowView(fac){
  const map='<nav class="flow-map n'+st.length+'" aria-label="업무 순서 그림">'+st.map(({s},i)=>'<button type="button" class="flow-node" data-flow="'+i+'"><svg viewBox="0 0 52 52" aria-hidden="true">'+FLOW_ICON[s[0]]+'</svg><i>'+(i+1)+'</i><span>'+esc(s[1])+'</span></button>').join('')+'</nav>';
  const ex=fac==='13'?'예방규정은 보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외)만 '+val('prevent.exMax',D)+'배 이하(제1석유류·알코올류 '+val('prevent.exLimited',D)+'배 이하) 취급하면 제외. 자체소방대는 보일러 소비 등 일부 제외':'';
  return '<section class="card flow-top"><h2>'+esc(fac?f(fac).name+' 업무흐름도':'전체 시설 업무흐름도')+'</h2>'+map+'<p class="muted">그림을 누르면 그 단계의 업무가 펼쳐집니다.</p></section>'+
- st.map(({s,html,sub:[name,more]},i)=>'<details class="guide-row flow-stage" id="flow'+i+'"><summary><i>'+(i+1)+'</i><span><b>'+esc(s[2])+'</b><small>'+esc(s[3])+' · 업무 '+((html.match(/<li>/g)||[]).length+more.length)+'개</small></span></summary><ul>'+html+'</ul>'+
+ st.map(({s,html,sub:[name,more]},i)=>'<details class="guide-row flow-stage" id="flow'+i+'"><summary><i>'+(i+1)+'</i><span><b>'+esc(s[2])+'</b><small>'+esc(s[0]==='done'?flowDone(fac):s[3])+' · 업무 '+((html.match(/<li>/g)||[]).length+more.length)+'개</small></span></summary><ul>'+html+'</ul>'+
  (more.length?'<h4>'+esc(name)+'</h4><ul>'+more.map(x=>flowRow(x,fac,D)).join('')+'</ul>':'')+
  (s[0]==='done'&&MANAGER_EASY[fac]?'<h4>기능사·교육이수자·소방경력자도 안전관리자 가능</h4><p>'+esc(MANAGER_EASY[fac])+'</p>':'')+(s[0]==='done'&&ex?'<h4>예외</h4><p>'+esc(ex)+'</p>':'')+'</details>').join('')+
  refRow(fac?'R:별표 '+f(fac).annex+'·별표 17;E:제15~18조·별표 6':'E:제6조·제8조·제15~18조;R:별표 17');

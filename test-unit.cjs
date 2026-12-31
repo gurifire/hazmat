@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,TextEncoder,TextDecoder,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','work-flow.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -303,6 +303,14 @@ test('시설별 업무흐름도: 모든 업무가 빠짐없이 한 단계에만 
   for(const n of names)if(n!=='설치허가, 변경허가, 완공검사')assert.equal(h.split('<b>'+n).length-1>=1&&h.split('<li><b>'+n+(h.includes('<li><b>'+n+'</b>')?'</b>':'')).length-1,1,i+' '+n);
   for(const n of ['설치허가 신청','완공검사 신청','위치·구조·설비 변경허가','지위승계 신고','용도폐지 신고'])assert.ok(h.includes(n))}
  const g=run("flowView('10')");assert.match(g,/별표 13/);assert.doesNotMatch(g,/별표 (?:7|9|10|14)<|기술검토서/);for(let i=1;i<14;i++){const v=run("flowView('"+i+"')"),n=['2','8','11','12'].includes(String(i))?4:5;assert.equal(v.split('class="flow-node"').length-1,n,'단계 '+i);assert.equal(v.split('<details').length-1,n);assert.equal(v.includes('탱크안전성능검사'),n===5);assert.doesNotMatch(v,/해당 없음|사용 준비/);assert.ok(v.includes('<i>'+n+'</i>')&&!v.includes('<i>'+(n+1)+'</i>'))};assert.match(run("flowView('13')"),/피뢰설비[^]*?별표 4/)});
+test('업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거',()=>{
+ const W=(k,d)=>JSON.parse(run("JSON.stringify(workFlows('"+k+"','"+d+"'))")),by=(a,id)=>a.find(x=>x.id===id),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n;
+ for(const d of ['2026-12-31','2027-03-01'])for(const k of ['enforce','work'])for(const x of W(k,d)){assert.ok(nodes(x).every(n=>run("!!WORK_ICON['"+n[0]+"']")&&n[1]&&n[2]&&!/undefined|NaN|null/.test(n[2])),x.t);const h=run("wfBody(workFlows('"+k+"','"+d+"').find(x=>x.id==='"+x.id+"'))");assert.match(h,/class="refs">\s*<(?:a|button)/,x.t);assert.doesNotMatch(h,/undefined|결과 보고/)}
+ const e=W('enforce','2026-12-31');for(const id of ['fine','surcharge','crime']){const n=by(e,id).n,i=n.findIndex(x=>x[1]==='처분 요청');assert.equal(n[i-1][3],'in');assert.ok(!n[i][3]);assert.ok(n.slice(i+1).every(x=>/^sb/.test(x[3])))}
+ assert.ok(by(e,'stop').b[1][1].some(x=>x[1]==='청문 요청 및 청문 통지'&&/법무담당관/.test(x[2])));
+ const w=W('work','2026-12-31');assert.equal(by(w,'install').n[4][2],'처리 5일, 기술검토서 3일');assert.equal(by(w,'temporary').n.at(-1)[2],'90일 이내');assert.equal(by(w,'closure').n[0][2],'폐지일부터 14일 이내');
+ assert.ok(by(w,'minor').n.some(x=>x[1]==='시정보완 명령'));assert.ok(!by(W('work','2027-02-17'),'minor').n.some(x=>/시정보완|사전통지/.test(x[1])));
+ assert.match(run("flowView('5')"),/탱크를 묻기 전에 신청/);assert.match(run("flowView('10')"),/지하탱크는 묻기 전/);assert.doesNotMatch(run("flowView('2')"),/묻기 전/)});
 test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
  for(const m of run("formGuideView('')").matchAll(/href="([^"]+)"/g))assert.match(m[1],/^https:\/\/www\.law\.go\.kr\//)});
 test('실무 편람: 시설 13종 검색에 전용·공통 별표와 서식이 모두 나옴',()=>{

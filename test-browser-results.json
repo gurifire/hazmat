@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 196,
-  "total": 196,
+  "passed": 197,
+  "total": 197,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -461,6 +461,10 @@
     },
     {
       "name": "시설별 업무흐름도: 그림을 누르면 그 단계만 펼침",
+      "pass": true
+    },
+    {
+      "name": "업무별·처분별 흐름도: 폰·태블릿·PC 표시와 전환",
       "pass": true
     },
     {
