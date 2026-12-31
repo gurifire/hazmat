@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 201,
-  "total": 201,
+  "passed": 202,
+  "total": 202,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -381,6 +381,10 @@
     },
     {
       "name": "모든 화면 글자 대비 4.5:1 이상(펼침 포함): light",
+      "pass": true
+    },
+    {
+      "name": "휴대폰 상단에 로고·앱 이름·메뉴가 고정(320~720)",
       "pass": true
     },
     {

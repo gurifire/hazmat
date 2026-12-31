@@ -162,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.48' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.49' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.48.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.49.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -306,6 +306,16 @@ with sync_playwright() as p:
     def menus():
         c2,h=page(360,780);h.click('#menu');Q="[...document.querySelectorAll('#nav button')].map(b=>b.innerText.trim().replace(/\\s+/g,' '))"
         m=h.evaluate(Q);ok=h.evaluate("[...document.querySelectorAll('#nav button')].every(b=>b.offsetParent&&b.offsetHeight>=44)");c2.close();c3,k=page(1440,900);pc=k.evaluate(Q);c3.close();return m==pc and len(m)==10 and any("행정처분" in x for x in m) and ok
+    def phonetop():
+        r=[]
+        for w in(320,360,412,720):
+            c2,h=page(w,780)
+            for v in('home','calc','sources'):
+                h.evaluate(f"go('{v}')");h.wait_for_timeout(400);h.evaluate('scrollTo(0,500)');h.wait_for_timeout(200)
+                r.append(h.evaluate("(()=>{const e=['.top-logo','.top .crumb b','#menu','#appearanceToggle'].map(s=>document.querySelector(s).getBoundingClientRect());return e.every((a,i)=>a.width>20&&a.top>=0&&a.bottom<90&&a.right<=innerWidth&&(!i||a.left>=e[i-1].right))&&document.querySelector('.top .crumb b').scrollWidth<=document.querySelector('.top .crumb').clientWidth+1})()"))
+            c2.close()
+        return all(r) or bool(print(r))
+    test('휴대폰 상단에 로고·앱 이름·메뉴가 고정(320~720)',phonetop)
     def enf():
         c2,h=page(360,780);h.click('#menu');h.click('#nav [data-view=enforce]');a=h.inner_text('#crumb')=='행정처분' and '허가 취소·사용정지' in h.text_content('main') and h.locator('.reference-details[open]').count()==0
         h.click('main [data-action=new-case][data-id=enforce]');a=a and h.evaluate("active().task")=='enforce';c2.close();return a
@@ -344,7 +354,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.48.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.48.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.49.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.49.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

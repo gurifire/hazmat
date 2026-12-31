@@ -39,7 +39,7 @@ for key,content in [('/*__STYLE__*/',style),('/*__DATA__*/',data),('/*__APP__*/'
  assert html.count(key)==1;html=html.replace(key,content)
 logo=(root/'icons/logo.svg').read_text()
 for k,v in {'<!--LOGO-->':logo,'<!--ICON_SVG-->':'data:image/svg+xml;base64,'+b64encode(logo.encode()).decode(),'<!--ICON_PNG-->':'data:image/png;base64,'+b64encode((root/'icons/icon-180.png').read_bytes()).decode()}.items():
- assert html.count(k)==1;html=html.replace(k,v)
+ assert html.count(k)==(2 if k=='<!--LOGO-->' else 1);html=html.replace(k,v)
 html=html.replace('</body>','<script>'+motion+'</script>\n<script>'+studio+'</script>\n</body>')
 hashes=['sha256-'+b64encode(sha256(x.encode()).digest()).decode() for x in (data,app,motion,studio)]
 html=html.replace("script-src 'unsafe-inline'","script-src "+" ".join("'"+h+"'" for h in hashes))

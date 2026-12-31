@@ -498,3 +498,6 @@ details{scroll-margin-top:90px}.flow-what{color:var(--muted);font-size:15px;line
 .flow-stage[open] .man-sub>summary{margin:0}.flow-stage[open] .man-sub:not([open])>summary::after{transform:rotate(45deg)}.man-open{margin:0 0 4px}
 @media(min-width:721px) and (max-width:899px){body[data-theme^=d] .navgroup{display:grid;width:100%;grid-template-columns:repeat(5,1fr)}}
 @media(min-width:900px) and (max-width:1059px){body[data-theme^=d] .navgroup{gap:1px;flex-wrap:nowrap}body[data-theme^=d] #nav button{padding:8px 6px;gap:4px;font-size:12.5px}}
+/* 휴대폰 상단: 로고와 앱 이름을 항상 보이게 고정한다. 이름 아래 작은 글자는 지금 연 메뉴 */
+.top-logo{display:none}.crumb b{font-weight:400}
+@media(max-width:720px){body[data-theme^=d] .top{flex-wrap:nowrap;gap:8px}.top-logo{display:grid;width:40px;height:40px}body[data-theme^=d] .top .crumb{order:1;flex:1;min-width:0;display:grid;gap:1px;line-height:1.3}.top .crumb span{display:none}.top .crumb b{font-size:17px;font-weight:700;color:var(--ink);white-space:nowrap}.top .crumb strong{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .mobile-menu{order:2}.top .topright{order:3}}
