@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,TextEncoder,TextDecoder,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','work-flow.js','manual.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','lawtext-more.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','work-flow.js','manual.js','lawfind.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -324,6 +324,17 @@ test('사용설명서: 화면 이름이 메뉴와 같고, 번호와 그림이 �
  assert.deepEqual(M.parts.map(p=>[p.menu,p.t]),Object.entries(menu),'설명서 순서·이름은 메뉴와 같아야 한다');
  for(const c of ch){const h=run('manualBody('+JSON.stringify(c)+')');assert.doesNotMatch(h,/undefined|NaN/);if(c.steps&&c.img!=='qr'){assert.equal(pos[c.id].length,c.steps.length,c.id);assert.ok(fs.existsSync(path.join(root,'manual/shots/'+c.id+'.webp')));for(const [x,y] of pos[c.id])assert.ok(x>=0&&x<=100&&y>=0&&y<=99,c.id)}if(c.go)assert.ok(menu[c.go])}
  const v=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')).version;assert.ok(fs.statSync(path.join(root,'manual/위험물어봐_사용설명서.pptx')).size>5e5);assert.equal(fs.readFileSync(path.join(root,'manual/version.txt'),'utf8').trim(),v,'앱 버전을 올리면 make_shots.py와 make_ppt.cjs를 다시 실행')});
+test('법령 찾기: 단어·번호·두 낱말로 찾고, 없는 말은 결과가 없음',()=>{
+ const F=q=>JSON.parse(run('JSON.stringify(lawFind('+JSON.stringify(q)+').list.map(x=>[x.r.label,x.hits.length]))'));
+ assert.deepEqual(F('인화방지망'),[['규칙 별표 4',2]]);assert.deepEqual(F('인화 방지망'),F('인화방지망'));
+ for(const [q,l] of [['별표 17','규칙 별표 17'],['규칙 28조','규칙 제28조'],['제39조','법 제39조'],['영 별표 1','영 별표 1']])assert.equal(F(q)[0][0],l,q);
+ assert.ok(F('통기관 지름').some(x=>x[0]==='규칙 별표 6'));assert.ok(F('선임신고서').some(x=>x[0]==='규칙 서식 32'));assert.ok(F('안전관리자를 선임').length>1);
+ assert.equal(F('없는말임').length,0);assert.equal(F('가').length,0);assert.equal(F('(.*)').length,0);
+ // 앱에서 쓰는 모든 법령이 들어 있고, 모든 조문 창이 오류 없이 만들어진다
+ assert.equal(run('new Set(lfBuild().map(r=>r.k)).size'),run('Object.keys(LAW).length'));
+ assert.equal(run("lfBuild().filter(r=>!r.form&&!lfReader(r.k,r.p,['위험물']).includes('lawhead')).length"),0);
+ assert.ok(!run("lfMark('<b>위 험물</b>',['위험물'])").includes('<b>'));
+});
 test('업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거',()=>{
  const W=(k,d)=>JSON.parse(run("JSON.stringify(workFlows('"+k+"','"+d+"'))")),by=(a,id)=>a.find(x=>x.id===id),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n;
  for(const d of ['2026-12-31','2027-03-01'])for(const k of ['enforce','work'])for(const x of W(k,d)){assert.ok(nodes(x).every(n=>run("!!WORK_ICON['"+n[0]+"']")&&n[1]&&n[2]&&!/undefined|NaN|null/.test(n[2])),x.t);const h=run("wfBody(workFlows('"+k+"','"+d+"').find(x=>x.id==='"+x.id+"'))");assert.match(h,/class="refs">\s*<(?:a|button)/,x.t);assert.doesNotMatch(h,/undefined|결과 보고/)}

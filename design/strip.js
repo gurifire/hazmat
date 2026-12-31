@@ -15,7 +15,7 @@ function drawStrip(){
  main.before(l);alignStrip();joinStrip();stripShown=true;if(enter)setTimeout(()=>l.classList.remove('hide'),MOVE_MS*.45);
 }
 function closeStrip(){
- const l=$('#ordNews');setPref('ordNews',stripPhase());toast('확인했습니다. 법령·개정 내역에서 다시 볼 수 있습니다.');if(!l)return;
+ const l=$('#ordNews');setPref('ordNews',stripPhase());toast('확인했습니다. 개정 내역에서 다시 볼 수 있습니다.');if(!l)return;
  l.inert=true;l.classList.add('bye');setTimeout(()=>{l.classList.add('shut');joinStrip()},moveMs()*.35);setTimeout(()=>{l.remove();joinStrip()},moveMs()*1.4);
 }
 // 정한 시간 동안 천천히 내려간다. 사용자가 화면을 만지면 바로 멈춘다.

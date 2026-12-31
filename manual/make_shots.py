@@ -26,6 +26,8 @@ S={
 'std':("state.guide={...state.guide,tab:'std',facility:'10'};go('guide');document.querySelectorAll('.guide-part')[1].open=true",'.guide-tabs',['[data-tab=std]','.guide-part:nth-of-type(2) summary','[data-action=guide-open]']),
 'forms':("state.guide={...state.guide,q:'안전관리자 선임신고서'};go('forms')",None,['#formSearch','.form-get .btn:nth-child(1)','.form-get .btn:nth-child(2)','.form-get .directlink,.form-get a:last-child']),
 'group':("state.guide={...state.guide,q:''};go('forms');document.querySelector('.form-group').open=true",None,['.form-group summary','.guide-key']),
+'find':("state.lawFind={q:'방유제',kind:'',max:20};go('lawfind')",None,['#lawSearch','.lf-kinds .btn:nth-child(2)','.lf-card strong']),
+'read':("state.lawFind={q:'인화방지망',kind:'',max:20};go('lawfind');document.querySelectorAll('[data-lf]')[0].click()",None,['mark.now','[data-lf-go]','.lf-foot .form-get a:last-child']),
 'law':("go('sources')",'.card .card:nth-of-type(2),main .tag.warn',['main .tag.warn','#lawCompare h2']),
 }
 ids=[c['id'] for p in C['parts'] for c in p['chapters'] if 'steps' in c and c.get('img')!='qr'];assert set(ids)==set(S),set(ids)^set(S)

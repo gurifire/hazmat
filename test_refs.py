@@ -70,4 +70,32 @@ for x in D['pairs']:
                 hit=norm(a) in txt or any(k in 'LER' and p==a for k,p in x['p']) or a.startswith('별지') and re.search(r'제\d+호(?:의\d+)?서식내지',txt);need(hit,f"{a} | {x['w']} | {x['t']} | {x['r']} | {l[:90]}")
             for w in KEY:
                 if w in l:need(any(norm(a) in txt for a in ALIAS.get(w,[w])),f"용어 '{w}' | {x['w']} | {x['t']} | {x['r']} | {l[:110]}")
+# 「법령 찾기」 원문(src/lawtext-more.js): 조문은 law_snapshots와 글자가 같고, 별표의 글과 표는 받은 원문의 글자를 빠뜨리거나 더하지 않아야 한다
+import html as H
+more=(root/'src/lawtext-more.js').read_text();MORE=json.loads(re.search(r'^const LAW_MORE=(.*);$',more,re.M).group(1))
+FU={p.name.split('-')[0]:json.loads(p.read_text()) for p in (root/'law_snapshots/full').glob('*.json')};BASE=(lambda s:json.loads(s[s.index('{'):s.rindex('}')+1]))((root/'src/lawbase.js').read_text())['dates'];BASE['O']='2024-03-20'
+for p in (root/'law_snapshots/full').glob('*.json'):
+    k,ef=p.stem.split('-',1);need(ef==BASE[k],f'찾기 원문의 시행일 {p.name}. make_lawmore.py를 다시 실행')
+SN={p.name:json.loads(p.read_text()) for p in (root/'law_snapshots').glob('*.json')}
+cut=lambda s:re.sub(r'\[[^\]]*\]|<[^>]*>|〈[^〉]*〉','',s);bare=lambda s:re.sub(r'[^가-힣A-Za-z0-9]','',s)
+for k,d in MORE.items():
+    base=next(v for n,v in SN.items() if n.startswith(k+'-'+BASE[k]))
+    for a,t in d.items():
+        for l in t.split('\n'):
+            if l[:1]!='⊞':continue
+            T=json.loads(l[1:]);W=sum(c[1] for c in T[0]);occ=[0]*(len(T)+99)
+            for i,r in enumerate(T):
+                for c in r:
+                    for j in range(c[2]):occ[i+j]+=c[1]
+            need(all(o==W for o in occ[:len(T)]),f'찾기 표 모양 {k} {a}')
+        if a.startswith('제'):need(bare(cut(t))==bare(cut(base[a]['x'])),f"찾기 조문 {k} {a}\n   {bare(cut(t))[:200]}\n   {bare(cut(base[a]['x']))[:200]}");continue
+        if '▦' in t or '부표' in a:continue  # 글만 옮긴 표가 있는 별표는 숫자 칸을 뺐다
+        raw=re.sub(r'<(?:개정|신설|삭제|종전)[^>]*>|^\s*■[^│┃\n]*','',H.unescape(H.unescape(FU[k][a]['x'][0])),flags=re.M);L=t.split('\n')[1:]
+        got=''.join(''.join(c[0] for r in json.loads(l[1:]) for c in r) if l[0]=='⊞' else l for l in L);x,y=Counter(bare(raw)),Counter(bare(got))
+        need(not (x-y)-Counter(bare(FU[k][a]['t'])) and not y-x,f'찾기 별표 {k} {a} 더함 {dict(y-x)} 뺌 {dict((x-y)-Counter(bare(FU[k][a]["t"])))}')
+# 소화설비 적응성 표: 원문 줄의 ○△ 차례와 되살린 표의 행이 같아야 한다
+L=[l for l in FU['R']['별표 17']['x'][0].split('\n') if l.strip()];i=next(i for i,l in enumerate(L) if '대상물 구분' in l);j=next(n for n in range(i,len(L)) if '┗' in L[n])
+raw=[[c.strip() for c in re.split('[│┃]',l)[-13:-1]] for l in L[i+6:j] if '─' not in l and re.search('[○△]',l)]
+T=[json.loads(l[1:]) for l in MORE['R']['별표 17'].split('\n') if l.startswith('⊞') and '대상물 구분' in l][0];got=[[c[0] for c in r[-12:]] for r in T[3:]]
+need(raw==got and len(got)>=20,f'적응성 표 {len(raw)} {len(got)}')
 seen=sorted(set(bad));print('\n'.join(seen));print(f'{ok} / {ok+len(bad)}');raise SystemExit(bool(bad))
