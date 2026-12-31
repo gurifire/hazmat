@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 198,
-  "total": 198,
+  "passed": 199,
+  "total": 199,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -129,6 +129,10 @@
     },
     {
       "name": "처분 검토: 종류→위반→차수 선택, 금액·과징금 표시",
+      "pass": true
+    },
+    {
+      "name": "처분 종류에 과징금 선택",
       "pass": true
     },
     {

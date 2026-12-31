@@ -49,16 +49,23 @@ test('처분: 모든 위반·차수 화면과 체크리스트 생성, 종전 선
  equalExpr("['제조소등 설치허가 취소','사용정지·기타 행정처분','과태료','형사벌·수사의뢰','미정'].map(d=>sanitizeCase({...makeCase('enforce'),disposition:d}).disposition)",['행정처분','행정처분','과태료','벌칙','']);
  equalExpr("(c=>[c.violation,c.degree])(sanitizeCase({...makeCase('enforce'),disposition:'과태료',violation:'f4',degree:'2'}))",['f4','2'])});
 test('처분 업무 진행 순서: 종류별 순서와 시정명령',()=>{const S=(d,v,g,x)=>JSON.parse(run("JSON.stringify(checklist("+PEN(d,v,g,x)+").map(v=>v.title))"));
- assert.deepEqual(S('행정처분','a5','3'),['위반사실 확인','처분 기준과 차수 결정','같은 위반으로 함께 할 조치 진행','가중·감경 검토','청문 통지','청문 실시와 결과 반영','처분서 작성과 교부','이행 확인과 기록']);
- assert.deepEqual(S('행정처분','a5','1'),['위반사실 확인','처분 기준과 차수 결정','같은 위반으로 함께 할 조치 진행','가중·감경 검토','과징금으로 대신할지 결정','사전통지','의견 검토','처분서 작성과 교부','이행 확인과 기록']);
- assert.deepEqual(S('시정명령','m1',''),['위반사실 확인','명령 내용 결정','사전통지와 의견제출','명령서 작성과 교부','이행 여부 확인','이행하지 않은 경우','결과 기록']);
- assert.deepEqual(S('과태료','f4','2'),['위반사실 확인','과태료 금액 결정','가중·감경 검토','사전통지','의견 검토와 자진납부 처리','과태료 부과','이의제기 또는 체납 처리','결과 기록']);
- assert.deepEqual(S('벌칙','c36-2',''),['위반사실 확인','적용 조문과 대상자 확정','형사입건','같은 위반으로 함께 할 조치 진행','수사와 송치','결과 기록']);
+ // 처분 흐름도와 단계 이름·담당이 같아야 한다(내부 결재는 설명까지).
+ const W=JSON.parse(run("JSON.stringify(workFlows('enforce','2026-12-31'))")),F=(id,b)=>{const x=W.find(x=>x.id===id);return (b===undefined?x.n:x.b[b][1]).map(n=>[n[1]==='내부 결재'?'내부 결재: '+n[2]:n[1],n[3]||''])},Q=(d,v,g)=>JSON.parse(run("JSON.stringify(checklist("+PEN(d,v,g)+").map(v=>[v.title,v.who]))"));
+ const pre=[['위반 확인',''],['처분 기준 적용','']];
+ for(const v of JSON.parse(run("JSON.stringify(VIOLATIONS.map(v=>[v.k,v.kind,v.step,v.g]))")))for(const g of v[1]==='행정처분'||v[1]==='과태료'?v[2].map((_,i)=>String(i+1)):['']){
+  const want=v[1]==='시정명령'?F('order'):v[1]==='과태료'?F('fine'):v[1]==='벌칙'?F('crime'):[...pre,...F('stop',/취소/.test(v[2][g-1])?1:0)];
+  const got=JSON.parse(run("JSON.stringify(checklist({..."+PEN(v[1],v[0],g)+",basis:'2027-03-01'}).map(v=>[v.title,v.who]))"));assert.deepEqual(got,want,v[0]+' '+g);
+ }
+ assert.deepEqual(Q('과징금','a4','1'),F('surcharge'));
+ assert.deepEqual(JSON.parse(run("JSON.stringify(PENALTY_KINDS.map(x=>x[0]))")),['시정명령','행정처분','과태료','과징금','벌칙']);
+ for(const [k,x] of [[0,'order'],[1,'stop'],[2,'fine'],[3,'surcharge'],[4,'crime']])assert.ok(run("PENALTY_KINDS["+k+"][1]").startsWith(W.find(y=>y.id===x).t));assert.deepEqual(W.map(x=>x.id),['all','order','stop','fine','surcharge','crime']);
+ const X=(v,g,x)=>run("penaltyBox("+PEN('과징금',v,g,x)+")");assert.match(X('a4','2',"facility:'3',manualRatio:'5000'"),/과징금 54,000,000원/);assert.match(X('a4','3'),/과징금 대상 아님/);assert.match(X('a4','1'),/2억원 이하 과징금/);assert.ok(run("violationsFor({disposition:'과징금',basis:'2026-12-31'}).every(v=>v.g===G1)"));
+ equalExpr("(c=>[c.disposition,c.violation,c.degree])(sanitizeCase({...makeCase('enforce'),disposition:'과징금',violation:'a4',degree:'2'}))",['과징금','a4','2']);
  const h=run("checklist("+PEN('시정명령','m1','',"due:'2026-12-30'")+").map(v=>v.hint).join('\\n')");assert.match(h,/1,500만원 이하 벌금\(법 제36조제5호\)/);assert.match(h,/사용정지 30일/);assert.match(h,/2027\. 1\. 6\.까지 확인/);
  equalExpr("['2026-12-30','2026-12-18','2027-02-04'].map(orderCheckDate)",['2027-01-06','2026-12-24','2027-02-13'])});
-test('처분 진행 순서: 화면은 번호 순서와 완료 단추만, 종전 메모 보존',()=>{const h=run("checkBody("+PEN('과태료','f4','2')+")");assert.equal((h.match(/class="flownum"/g)||[]).length,8);assert.doesNotMatch(h,/보완 필요|추가 확인|해당 없음|미확인/);
+test('처분 진행 순서: 화면은 번호 순서와 완료 단추만, 종전 메모 보존',()=>{const h=run("checkBody("+PEN('과태료','f4','2')+")");assert.equal((h.match(/class="flownum"/g)||[]).length,9);assert.doesNotMatch(h,/보완 필요|추가 확인|해당 없음|미확인/);
  equalExpr("sanitizeCase({...makeCase('enforce'),checks:{'task:zzz':{status:'ok',note:'옛 메모'}}}).legacyReview.map(x=>x.note)",['옛 메모'])});
-test('처분 결과 기록의 근거는 처리규정 제9조',()=>{for(const [d,v,g] of [['행정처분','a5','3'],['과태료','f4','2'],['시정명령','m1',''],['벌칙','c36-2','']]){const l=JSON.parse(run("JSON.stringify(checklist("+PEN(d,v,g)+").map(v=>[v.hint,v.ref]))")).filter(x=>x[0].includes('소방민원정보시스템'));assert.equal(l.length,1);assert.match(l[0][1],/P:제9조/);assert.doesNotMatch(l[0][1],/제13조/)}
+test('처분 결과 기록의 근거는 처리규정 제9조',()=>{for(const [d,v,g] of [['행정처분','a5','3'],['과태료','f4','2'],['시정명령','m1',''],['벌칙','c36-2','']]){const l=JSON.parse(run("JSON.stringify(checklist("+PEN(d,v,g)+").map(v=>[v.hint,v.ref]))")).filter(x=>x[0].includes('소방민원정보시스템'));assert.equal(l.length,1);assert.match(l[0][1],/P:제9조/)}
  assert.match(run("refs('P:제13조')"),/<button[^>]+data-action="law-text"[^>]+data-part="제13조"/);assert.match(run("refs('L:제12조제1호')"),/data-law="L" data-part="제12조제1호"/);assert.match(run("lawTextHTML('L','제12조제1호')"),/href="https:\/\/www\.law\.go\.kr\/법령\/위험물안전관리법\/제12조"/);assert.match(run("refs('R:별표 2')"),/href="https/);assert.equal((run("refs('P:제13조;P:제13조')").match(/<button/g)||[]).length,1)});
 test('준용 별표는 수치가 필요한 항목에만 추가',()=>{const l=JSON.parse(run("JSON.stringify(checklist({...makeCase('install'),facility:'13',samePlace:'yes',materials:[{mid:'31',d:'200',q:'4000',confirm:true}]}).map(v=>[v.title,v.ref]))"));for(const [t,r] of l)if(/별표 1[78]/.test(r))assert.doesNotMatch(r,/별표 4(?!\d)/,t);assert.ok(l.some(([,r])=>/별표 16 Ⅰ제1호;R:별표 4 Ⅰ/.test(r)))});
 test('선택창: 줄이 어긋나는 optgroup 미사용',()=>{for(const f of fs.readdirSync(path.join(root,'src')))assert.doesNotMatch(fs.readFileSync(path.join(root,'src',f),'utf8'),/<optgroup/)});

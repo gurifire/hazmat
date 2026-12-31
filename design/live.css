@@ -473,3 +473,5 @@ details.wf{margin:0 0 12px}.wf>.refs{gap:2px 14px;min-height:0;padding:0}
 #guideBody details.wf{margin:0}
 body[data-appearance=light] :is(.wf,.wf-legend){--in:#1f5fa8;--sb:#23713f;--gw:#5d6570}
 details{scroll-margin-top:90px}.flow-what{color:var(--muted);font-size:15px;line-height:1.5;word-break:keep-all}.flow-tip{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:15px;line-height:1.6;word-break:keep-all}.flow-stage li{line-height:1.5}
+.flowstep{--c:var(--exempt);--in:#7fb0ea;--sb:#7fc99a}body[data-appearance=light] .flowstep{--in:#1f5fa8;--sb:#23713f}.flowstep.in{--c:var(--in)}.flowstep.sb,.flowstep.sbin{--c:var(--sb)}
+.flowstep:not(.done) .flownum{border-color:var(--c);color:var(--c)}.flowstep.in .flownum,.flowstep.sbin .flownum{border-style:dashed;border-width:2px}.flowbody .who{display:inline-block;margin-top:4px;font-size:14px;font-weight:700;color:var(--c)}

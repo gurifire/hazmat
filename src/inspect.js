@@ -217,11 +217,11 @@ function sanctions(c){
  return {low,free,list:[...by].map(([k,from])=>({V:violation(k),from})).sort((a,b)=>order.indexOf(a.V.kind)-order.indexOf(b.V.kind))};
 }
 const sanctionSteps=V=>V.deg?V.deg.map((d,i)=>d+': '+(V.kind==='과태료'?manwon(V.step[i]):V.step[i])):[V.step[0]];
-const sanctionLines=c=>sanctions(c).list.map(({V,from})=>V.kind+' · '+V.name+' → '+sanctionSteps(V).join(' / ')+(failText(V)?' (따르지 않으면 '+failText(V).replace(/\n/g,', ')+')':'')+' ['+refText(V.ref)+'] 위반 항목: '+from.join(', '));
+const sanctionLines=c=>sanctions(c).list.map(({V,from})=>kindName(V.kind)+' · '+V.name+' → '+sanctionSteps(V).join(' / ')+(failText(V)?' (따르지 않으면 '+failText(V).replace(/\n/g,', ')+')':'')+' ['+refText(V.ref)+'] 위반 항목: '+from.join(', '));
 function sanctionHTML(c){
  const S=sanctions(c);if(!S.list.length&&!S.free.length)return '';const D=lawDate(c);
  return '<h3 class="result-h">적용할 처분</h3>'+(S.low?note('입력한 수량이 지정수량 미만이라 무허가 처분 대상이 아닙니다. 수량을 다시 확인하세요.','warn'):S.list.length?'<p class="muted">위반으로 표시한 항목에 연결된 처분입니다. 실제 위반 내용에 해당하는 것을 모두 진행하세요.</p>':'')+
- S.list.map(({V,from})=>'<div class="sanction">'+badge(V.kind,V.kind==='벌칙'?'bad':'warn')+'<b>'+esc(V.name)+'</b><ul>'+sanctionSteps(V).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(failText(V)?'<p>따르지 않으면<br>'+esc(failText(V)).replace(/\n/g,'<br>')+'</p>':'')+'<p class="muted">위반 항목: '+esc(from.join(', '))+'</p>'+(hintStale(V.ref,D)?note('개정된 조문이 있습니다. 원문을 먼저 확인하세요.','warn'):'')+'<div class="refs">'+refs(V.ref)+'</div>'+button('처분 절차 보기','go-enforce','small','data-k="'+V.k+'"')+'</div>').join('')+
+ S.list.map(({V,from})=>'<div class="sanction">'+badge(kindName(V.kind),V.kind==='벌칙'?'bad':'warn')+'<b>'+esc(V.name)+'</b><ul>'+sanctionSteps(V).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(failText(V)?'<p>따르지 않으면<br>'+esc(failText(V)).replace(/\n/g,'<br>')+'</p>':'')+'<p class="muted">위반 항목: '+esc(from.join(', '))+'</p>'+(hintStale(V.ref,D)?note('개정된 조문이 있습니다. 원문을 먼저 확인하세요.','warn'):'')+'<div class="refs">'+refs(V.ref)+'</div>'+button('처분 절차 보기','go-enforce','small','data-k="'+V.k+'"')+'</div>').join('')+
  (S.list.some(x=>x.V.kind==='벌칙')?'<p class="muted">법인의 직원 등이 업무와 관련해 위반했으면 그 법인·개인에게도 벌금형을 과함. '+refs('L:제38조')+'</p>':'')+
  (S.free.length&&!S.low?'<p class="muted">처분을 직접 골라야 하는 항목: '+esc(S.free.join(', '))+'</p>':'');
 }

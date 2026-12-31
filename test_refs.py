@@ -55,6 +55,7 @@ for x in D['pairs']:
     for h in x['h']:
         for l in h.split('\n'):
             # 다른 처분·벌칙을 옮겨 적은 줄은 그 위반의 근거 조문(test_guide.py)에서 대조한다
+            if '경기도 청문실시에 관한 조례' in l:continue # 앱에 원문이 없는 조례. 2023. 6. 5. 경기도보로 확인(제4조, 20일)
             m=CALC.sub(' ',l)
             for n,u in re.findall(r'(?<![\d.])(\d[\d,.]*)\s*(개소|개월|천만원|만원|만 L|배|mm|cm|kPa|km|m|L|일|년|단위|시간|㎡|%|℃|분|명)(?![A-Za-z])',m):
                 n=n.replace(',','').rstrip('.');f=float(n);alt=[n]

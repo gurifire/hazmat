@@ -89,6 +89,7 @@ function showOpened(d){
  if(d.classList.contains('flow-stage'))document.querySelectorAll('.flow-stage').forEach(x=>{if(x!==d)x.open=false});
  // 입력·결과 안의 작은 접이식은 펼친 내용이 이미 다 보이면 움직이지 않는다.
  const r=d.getBoundingClientRect();if(!d.matches('.flow-stage,.guide-part,.technical-panel,.reference-details')&&r.top>=90&&r.bottom<=innerHeight)return;
- d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+ glideTo(d,180,GLIDE_MS);
 }
+const GLIDE_MS=1000; // 접이식 목록을 열 때 이동 시간
 document.addEventListener('click',e=>{const s=e.target.closest('summary'),d=s?.parentElement;if(!d||d.open||e.target.closest('a,button'))return;setTimeout(()=>{if(d.open)showOpened(d)})});

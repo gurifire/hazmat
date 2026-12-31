@@ -19,8 +19,8 @@ function closeStrip(){
  l.inert=true;l.classList.add('bye');setTimeout(()=>{l.classList.add('shut');joinStrip()},moveMs()*.35);setTimeout(()=>{l.remove();joinStrip()},moveMs()*1.4);
 }
 // 정한 시간 동안 천천히 내려간다. 사용자가 화면을 만지면 바로 멈춘다.
-function glideTo(el,off){
- const a=window.scrollY,t0=performance.now(),d=moveMs()*1.4,b=Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,a+el.getBoundingClientRect().top-off));
+function glideTo(el,off,ms){
+ const a=window.scrollY,t0=performance.now(),d=moveMs()&&(ms||moveMs()*1.4),b=Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,a+el.getBoundingClientRect().top-off));
  if(!d){window.scrollTo({top:b,behavior:'instant'});return}
  let stop=false;const halt=()=>{stop=true},ev=['touchstart','wheel','keydown','pointerdown'];ev.forEach(e=>window.addEventListener(e,halt,{once:true,passive:true}));
  const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d));if(!stop&&el.isConnected){window.scrollTo({top:a+(b-a)*(k<.5?2*k*k:1-2*(1-k)*(1-k)),behavior:'instant'});if(k<1){requestAnimationFrame(step);return}}ev.forEach(e=>window.removeEventListener(e,halt))};

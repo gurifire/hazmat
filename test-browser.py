@@ -71,6 +71,7 @@ with sync_playwright() as p:
         g.select_option('[data-field=facility]','10');g.fill('[data-field=manualRatio]','250');ok=ok and '24,000,000원' in g.inner_text('#penaltyBox')
         g.select_option('[data-field=disposition]','과태료');ok=ok and J("active().violation+active().degree")=='';g.select_option('[data-field=violation]','f4');g.select_option('[data-field=degree]','2');ok=ok and '350만원' in g.inner_text('#penaltyBox')
         test('처분 검토: 종류→위반→차수 선택, 금액·과징금 표시',lambda:ok)
+        J("window._k=[active().disposition,active().violation,active().degree]");g.select_option('[data-field=disposition]','과징금');g.select_option('[data-field=violation]','a4');g.select_option('[data-field=degree]','1');s1='과징금' in g.inner_text('#penaltyBox') and g.evaluate("[...document.querySelectorAll('[data-field=disposition] option')].map(o=>o.value).join()")==',시정명령,행정처분,과태료,과징금,벌칙';test('처분 종류에 과징금 선택',lambda:s1);g.select_option('[data-field=disposition]','과태료');g.select_option('[data-field=violation]','f4');g.select_option('[data-field=degree]','2')
         g.click('main .step[data-step="2"]')
         for i in range(5):g.locator('.checkconfirm').nth(i).click()
         g.locator('[data-checknote]').first.fill('현장사진 3매');n=J("progress(active()).done")
@@ -161,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.42' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.43' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -245,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.42.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.43.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -343,7 +344,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.42.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.42.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.43.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.43.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -424,8 +425,8 @@ with sync_playwright() as p:
         for w in (360,1280):
             c8,q=page(w,780);q.evaluate("state.guide.tab='duty';state.guide.facility='3';go('guide')");op="[...document.querySelectorAll('.flow-stage')].map(d=>+d.open).join('')"
             r+=[q.locator('.flow-node').count()==5,q.evaluate(op)=='00000',q.evaluate("document.documentElement.scrollWidth<=innerWidth")]
-            q.locator('.flow-node').nth(3).click();q.wait_for_timeout(900);r+=[q.evaluate(op)=='00010',q.evaluate("(r=>r.top>=40&&r.top<innerHeight*.6)(document.querySelector('#flow3').getBoundingClientRect())") or q.evaluate("innerHeight+scrollY>=document.documentElement.scrollHeight-2"),'정기점검' in q.inner_text('#flow3')]
-            q.locator('#flow1 summary').click();q.wait_for_timeout(900);r+=[q.evaluate(op)=='01000',q.evaluate("(r=>r.top>=40&&r.top<innerHeight*.6)(document.querySelector('#flow1').getBoundingClientRect())")];q.select_option('#guideFacility','2');r.append(q.locator('.flow-node').all_inner_texts()==['1\n허가','2\n완공검사','3\n사용 중','4\n변경·폐지'] and q.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            q.locator('.flow-node').nth(3).click();q.wait_for_timeout(1300);r+=[q.evaluate(op)=='00010',q.evaluate("(r=>r.top>=40&&r.top<innerHeight*.6)(document.querySelector('#flow3').getBoundingClientRect())") or q.evaluate("innerHeight+scrollY>=document.documentElement.scrollHeight-2"),'정기점검' in q.inner_text('#flow3')]
+            q.locator('#flow1 summary').click();q.wait_for_timeout(1300);r+=[q.evaluate(op)=='01000',q.evaluate("(r=>r.top>=40&&r.top<innerHeight*.6)(document.querySelector('#flow1').getBoundingClientRect())")];q.select_option('#guideFacility','2');r.append(q.locator('.flow-node').all_inner_texts()==['1\n허가','2\n완공검사','3\n사용 중','4\n변경·폐지'] and q.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             q.select_option('#guideFacility','');r.append('모든 시설' in q.locator('.flow-stage').nth(2).text_content());q.locator('.flow-node').first.click();q.locator('#flow0 .ref').first.click();r.append(q.locator('#lawDialog').is_visible());c8.close()
         return all(r) or bool(print('흐름도',r))
     test('시설별 업무흐름도: 그림을 누르면 그 단계만 펼침',flow)
@@ -442,9 +443,9 @@ with sync_playwright() as p:
         r=[]
         for w in (360,1280):
             c8,q=page(w,780);top="s=>(t=>t>=40&&t<200)(document.querySelector(s).getBoundingClientRect().top)"
-            q.evaluate("state.guide.tab='duty';state.guide.flow='work';go('guide')");q.locator('[data-wf=change] summary').click();q.wait_for_timeout(900);q.locator('[data-wf=minor] summary').click();q.wait_for_timeout(1100);r+=[q.evaluate(top,'[data-wf=minor]'),q.locator('.wf[open]').count()==1]
+            q.evaluate("state.guide.tab='duty';state.guide.flow='work';go('guide')");q.locator('[data-wf=change] summary').click();q.wait_for_timeout(900);q.locator('[data-wf=minor] summary').click();q.wait_for_timeout(1400);r+=[q.evaluate(top,'[data-wf=minor]'),q.locator('.wf[open]').count()==1]
             q.locator('[data-wf=minor] summary').click();q.wait_for_timeout(300);r.append(q.locator('.wf[open]').count()==0)
-            q.evaluate("state.guide.tab='std';state.guide.facility='3';go('guide')");q.locator('.guide-part summary').nth(3).click();q.wait_for_timeout(1100);r.append(q.evaluate("(t=>t>=40&&t<200)(document.querySelectorAll('.guide-part')[3].getBoundingClientRect().top)"));q.locator('.guide-part summary').nth(4).click();q.wait_for_timeout(900);r.append(q.locator('.guide-part[open]').count()==2);c8.close()
+            q.evaluate("state.guide.tab='std';state.guide.facility='3';go('guide')");q.locator('.guide-part summary').nth(3).click();q.wait_for_timeout(1400);r.append(q.evaluate("(t=>t>=40&&t<200)(document.querySelectorAll('.guide-part')[3].getBoundingClientRect().top)"));q.locator('.guide-part summary').nth(4).click();q.wait_for_timeout(900);r.append(q.locator('.guide-part[open]').count()==2);c8.close()
         return all(r) or bool(print('목록 이동',r))
     test('접이식 목록을 누르면 제목이 화면 위로 이동',opened)
     # 뒤로가기

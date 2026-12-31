@@ -181,7 +181,7 @@ main.innerHTML='<div class="home-overview"><section class="hero"><div><h1><span>
 '<div class="sectionhead"><h2>최근 검토 기록</h2>'+button('전체 기록 보기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+
 note('2027. 2. 17. 경기도 위험물안전관리 조례 전부개정 시행 예정. 기준일 선택과 부칙 확인을 지원합니다. 실제 민원인·사업장 개인정보 또는 시설 도면은 입력하지 마세요.','warn')}
 // 목록에서 건을 알아볼 수 있게 시설·배수(처분은 처분 종류)를 붙인다.
-function caseBrief(c){if(c.task==='enforce')return [c.disposition,f(c.facility)?.name].filter(Boolean).join(' · ');const N=dutyRatio(c).total;return [isMinor(c)||isSmall(c)?placeName(c):f(c.facility)?.name,N&&prettyNumber(fmt(N,2))+'배'].filter(Boolean).join(' · ')}
+function caseBrief(c){if(c.task==='enforce')return [kindName(c.disposition),f(c.facility)?.name].filter(Boolean).join(' · ');const N=dutyRatio(c).total;return [isMinor(c)||isSmall(c)?placeName(c):f(c.facility)?.name,N&&prettyNumber(fmt(N,2))+'배'].filter(Boolean).join(' · ')}
 const dueText=d=>d.replace(/^\d{4}-\d{2}-\d{2}/,kday);
 function lateAlert(){const n=caseCount('late');return n?'<section class="late-alert" role="status"><span><b>기한이 지난 건 '+n+'개</b>가 있습니다.</span>'+button('확인하기','case-filter','small','data-filter="late"')+'</section>':''}
 function caseList(cases=state.cases,manage=true){
@@ -281,8 +281,8 @@ function route(c){const groups=routeTasks(c);return groups.length?'<p class="mut
 function flowBody(c){
  const a=checklist(c),R=penaltyResult(c);
  return '<section class="card"><div class="row spread"><h2>업무 진행 순서</h2>'+badge(a.length+'단계','blue')+'</div>'+
- (R?'<div class="criteria-context"><strong>'+esc(R.V.kind+' · '+R.V.name)+'</strong><span>'+esc(R.ok?(R.degree?R.degree+' → ':'')+R.text:'차수 또는 신고 상태 미선택')+'</span></div>':note('기본 정보에서 처분 종류와 위반사항을 선택하면 그에 맞는 순서로 바뀝니다. 아래는 공통 순서입니다.','warn'))+legacyDetails(c)+
- '<ol class="flow">'+a.map((x,i)=>{const ch=c.checks[x.id]||{},ok=ch.status==='ok';return '<li class="flowstep'+(ok?' done':'')+'"><span class="flownum" aria-hidden="true">'+(i+1)+'</span><div class="flowbody"><b>'+esc(x.title)+'</b>'+(x.hint?'<ul>'+x.hint.split('\n').map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>':'')+'<div class="refs">'+refs(x.ref)+'</div><div class="flowact"><div class="checkstatus"><label class="checkconfirm '+(ok?'on':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'" data-state="ok" '+(ok?'checked':'')+' aria-label="'+esc(x.title)+' 완료"> 완료</label></div><textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="메모 (선택)">'+esc(ch.note||'')+'</textarea></div></div></li>'}).join('')+'</ol>'+
+ (R?'<div class="criteria-context"><strong>'+esc(kindName(c.disposition)+' · '+R.V.name)+'</strong><span>'+esc(R.ok?(R.degree?R.degree+' → ':'')+R.text:'차수 또는 신고 상태 미선택')+'</span></div>':note('기본 정보에서 처분 종류와 위반사항을 선택하면 그에 맞는 순서로 바뀝니다. 아래는 공통 순서입니다.','warn'))+legacyDetails(c)+
+ '<ol class="flow">'+a.map((x,i)=>{const ch=c.checks[x.id]||{},ok=ch.status==='ok';return '<li class="flowstep'+(ok?' done':'')+(x.who?' '+x.who:'')+'"><span class="flownum" aria-hidden="true">'+(i+1)+'</span><div class="flowbody"><b>'+esc(x.title)+'</b>'+(R?'<span class="who">'+WORK_WHO[x.who||'']+'</span>':'')+(x.hint?'<ul>'+x.hint.split('\n').map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>':'')+'<div class="refs">'+refs(x.ref)+'</div><div class="flowact"><div class="checkstatus"><label class="checkconfirm '+(ok?'on':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'" data-state="ok" '+(ok?'checked':'')+' aria-label="'+esc(x.title)+' 완료"> 완료</label></div><textarea data-checknote="'+esc(x.id)+'" rows="1" maxlength="500" aria-label="'+esc(x.title)+' 메모" placeholder="메모 (선택)">'+esc(ch.note||'')+'</textarea></div></div></li>'}).join('')+'</ol>'+
  '<div class="row topgap">'+button('이전','step','','data-step="0"')+button('다음: 결과·출력','step','primary','data-step="3"')+'</div></section>'
 }
 const moreOpen=ch=>['fix','unknown','na'].includes(ch.status)||!!ch.note?.trim();

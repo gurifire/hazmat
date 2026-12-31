@@ -1,6 +1,9 @@
 /* 위반사항별 처분 기준과 업무 진행 순서. 행정처분: 규칙 별표 2, 과태료: 영 별표 9(개정 조례 제14조), 벌칙: 법 제33~37조.
    test_guide.py가 금액·정지일수·형량을 법령 원문과 대조한다. */
-const PENALTY_KINDS=[['행정처분','행정처분 (경고·사용정지·취소)'],['시정명령','시정명령 (조치·이행 명령)'],['과태료','과태료'],['벌칙','벌칙 (징역·벌금)']];
+// 순서와 이름은 처분 흐름도(work-flow.js)와 같다. 저장된 값('행정처분' 등)은 바꾸지 않는다.
+const PENALTY_KINDS=[['시정명령','시정명령'],['행정처분','사용정지·허가취소 (경고·업무정지 포함)'],['과태료','과태료'],['과징금','과징금 (사용정지 대신)'],['벌칙','벌칙(형사입건)']];
+const kindName=k=>({'행정처분':'사용정지·허가취소','벌칙':'벌칙(형사입건)'})[k]||k;
+const SUR='과징금'; // 위반사항과 정지일수는 행정처분 자료를 같이 쓴다.
 const OLD_DISPOSITION={'제조소등 설치허가 취소':'행정처분','탱크시험자 등록취소':'행정처분','사용정지·기타 행정처분':'행정처분','형사벌·수사의뢰':'벌칙','미정':''};
 const COUNT=['1차 위반','2차 위반','3차 이상 위반'];
 const G1='제조소등',G2='안전관리대행기관',G3='탱크시험자';
@@ -101,11 +104,12 @@ crime('c37-5','제37조제5호','위험물운송자 자격·운송책임자 규�
 crime('c37-6','제37조제6호','검사 중 업무방해 또는 비밀누설(관계공무원)',P10)
 ];
 const violation=k=>VIOLATIONS.find(v=>v.k===k);
-const violationsFor=c=>VIOLATIONS.filter(v=>v.kind===c.disposition&&(!v.from||(c.basis||TODAY())>=v.from));
+const dispKind=c=>c.disposition===SUR?'행정처분':c.disposition;
+const violationsFor=c=>VIOLATIONS.filter(v=>v.kind===dispKind(c)&&(c.disposition!==SUR||v.g===G1&&v.step.some(s=>/정지 \d+일/.test(s)))&&(!v.from||(c.basis||TODAY())>=v.from));
 const manwon=n=>num(n)+'만원';
 // 선택한 위반·차수의 처분 결과. 고르지 않았으면 null.
 function penaltyResult(c){
- const V=violation(c.violation);if(!V||V.kind!==c.disposition)return null;
+ const V=violation(c.violation);if(!V||V.kind!==dispKind(c))return null;
  const i=V.deg?Number(c.degree)-1:0,ok=!V.deg||Number.isInteger(i)&&i>=0&&i<V.step.length,v=ok?V.step[i]:null;
  const text=!ok?'':V.kind==='과태료'?'과태료 '+manwon(v):v,days=ok&&V.kind==='행정처분'?Number((String(v).match(/정지 (\d+)일/)||[])[1]||0):0;
  return {V,ok,text,days,won:ok&&V.kind==='과태료'?v:0,degree:V.deg&&ok?V.deg[i]:'',cancel:ok&&/취소/.test(String(v)),table:V.deg?V.deg.map((d,j)=>d+' '+(V.kind==='과태료'?manwon(V.step[j]):V.step[j])).join(' / '):''};
@@ -121,7 +125,7 @@ function surchargeText(c,R){
  const s=surcharge(c,R.days),base='이용자에게 심한 불편을 주거나 공익을 해칠 우려가 있으면 사용정지 대신 2억원 이하 과징금 가능.';
  return base+(s?'\n허가수량 기준: '+prettyNumber(fmt(s.N,2))+'배, 1일 '+won(s.day)+' × '+R.days+'일 = '+won(s.total)+'(자가발전·자가난방은 절반)':'\n시설 유형과 허가 배수를 입력하면 금액이 계산됩니다.')+'\n매출액 기준: 1일 평균매출액 × '+R.days+'일 × 0.0574';
 }
-const kindText=x=>x.kind==='벌칙'?'벌칙 · '+x.name+': '+x.pen+'(법 '+x.ref.slice(2)+')':x.kind+' · '+x.name+': '+(x.deg?x.deg.map((d,i)=>d+' '+(x.kind==='과태료'?manwon(x.step[i]):x.step[i])).join(' / '):x.step[0]);
+const kindText=x=>x.kind==='벌칙'?'벌칙(형사입건) · '+x.name+': '+x.pen+'(법 '+x.ref.slice(2)+')':kindName(x.kind)+' · '+x.name+': '+(x.deg?x.deg.map((d,i)=>d+' '+(x.kind==='과태료'?manwon(x.step[i]):x.step[i])).join(' / '):x.step[0]);
 // 같은 위반으로 함께 할 조치. 벌칙·과태료에서는 반대쪽(행정처분·시정명령)도 찾아 보여 준다.
 const alsoList=V=>[...new Set([...V.also.map(violation),...VIOLATIONS.filter(x=>x.also.includes(V.k)&&(V.kind==='벌칙'||x.kind==='시정명령'))])];
 const alsoText=V=>alsoList(V).map(kindText).join('\n');
@@ -141,55 +145,75 @@ function orderCheckDate(due){
  let d=due;for(let n=0;n<5;){d=dayAdd(d,1);const k=calendarCheck(d);if(k.error)return '';if(!k.closed||k.name==='토요일')n++}
  return d;
 }
-// 고른 위반사항에 맞는 업무 진행 순서. 위반을 고르기 전에는 공통 순서(TASKS)를 쓴다.
+// 고른 위반사항에 맞는 업무 진행 순서. 단계와 이름은 처분 흐름도(work-flow.js)와 같고(test-unit.cjs가 대조), 내용만 위반에 맞춰 채운다.
+// 위반을 고르기 전에는 공통 순서(TASKS)를 쓴다. who: 없음=우리 부서, in=우리 부서 결재, sb=사법담당자, sbin=사법담당자 결재
 function penaltyItems(c,base){
  const R=penaltyResult(c);if(!R)return base;
- const V=R.V,a=[],put=(t,ref,h)=>{if(h)a.push({...I(t,ref),h:[h].flat().filter(Boolean).join('\n')})},also=alsoText(V),day=validDate(c.basis)?kday(c.basis):'미입력';
- put('위반사실 확인','L:제22조;P:제12조;'+V.ref.split(';').filter(x=>/^[LN]:/.test(x)).join(';')+(V.k==='a8'?';E:제17조':'')+(/별표 (1의2|1[89]|21)/.test(V.proof)?';R:'+V.proof.match(/별표 (?:1의2|18|19|21)/)[0]:''),[V.proof||'위반한 날, 행위자, 구체적 사실 확인','소방검사서, 사진, 진술 등 증거자료 확보']);
- const together=()=>put('같은 위반으로 함께 할 조치 진행',['P:제13조',...alsoList(V).map(x=>x.ref)].join(';'),also&&['형사입건, 과태료, 행정명령 중 해당하는 조치는 모두 병행',also]);
+ const V=R.V,a=[],put=(t,ref,h,who='')=>a.push({...I(t,ref),who,h:[h].flat().filter(Boolean).join('\n')}),also=alsoText(V),day=validDate(c.basis)?kday(c.basis):'미입력',alsoRef=also?';'+alsoList(V).map(x=>x.ref).join(';'):'';
+ const lawNow='위반한 날('+day+')에 시행 중이던 법령으로 판단',both=also&&['같은 위반으로 함께 할 조치(해당하는 조치는 모두 병행)',also],count=V.deg&&V.deg[0]===COUNT[0];
+ const base1=R.ok?(R.degree?R.degree+': ':'')+R.text:'기본 정보에서 '+(count?'위반 차수':'신고·신청 상태')+'를 선택하면 표시됩니다.',step=x=>count&&'차수는 최근 '+x+'년간 같은 위반으로 받은 처분 횟수. 처분받은 날과 그 뒤 다시 적발된 날을 기준으로 계산';
+ const found=(t='위반 확인')=>put(t,'L:제22조;P:제12조;'+V.ref.split(';').filter(x=>/^[LN]:/.test(x)).join(';')+(V.k==='a8'?';E:제17조':'')+(/별표 (1의2|1[89]|21)/.test(V.proof)?';R:'+V.proof.match(/별표 (?:1의2|18|19|21)/)[0]:''),[V.proof||'위반한 날, 행위자, 구체적 사실 확인','소방검사서, 사진, 진술 등 증거자료 확보']);
+ const report=(t,h,ref='')=>put('내부 결재: '+t,'P:제13조'+ref+alsoRef,[h,both].flat(),'in');
+ const ask=()=>put('처분 요청','P:제13조',['사법담당자에게 처분을 요청','붙일 자료: 결재받은 문서, 소방검사서, 사진 등 증거자료']);
  if(V.kind==='시정명령'){
-  put('명령 내용 결정',V.ref,['명령: '+R.text,'근거와 위반 조항을 특정하고, 이행할 내용을 구체적으로 정함']);
-  together();
-  put('사전통지와 의견제출','A:제21·22조',V.urgent?['긴급한 처분이면 사전통지와 의견제출을 생략할 수 있음','생략한 사유는 명령할 때 알리고, 급하면 명령 뒤에 알림']:['명령 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상','공공의 안전을 위해 긴급하면 생략할 수 있고, 생략한 사유를 명령할 때 알림']);
-  put('명령서 작성과 교부','P:제13조;A:제24·26조',['적을 내용: 명령 대상자, 위법 내용, 위반 조항, 이행 내용, 이행하지 않을 때의 조치','이행기한은 이행할 수 있는 가장 짧은 기간. 천재지변 등 정당한 사유가 없으면 연장 불가','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내']);
-  if(V.extra)put('허가한 소방서장에게 통보',V.ref,V.extra);
+  found();
+  report('검사 결과·조치계획',['명령: '+R.text],';'+V.ref);
+  put('사전통지','A:제21·22조',V.urgent?['긴급한 처분이면 사전통지와 의견제출을 생략할 수 있음','생략한 사유는 명령할 때 알리고, 급하면 명령 뒤에 알림']:['명령 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상','공공의 안전을 위해 긴급하면 생략할 수 있고, 생략한 사유를 명령할 때 알림']);
+  put('의견 검토','A:제27조·제27조의2',['제출한 의견에 상당한 이유가 있으면 명령에 반영','사전통지를 생략했으면 이 단계도 생략']);
+  put('내부 결재: 명령 내용·이행기한',V.ref,['근거와 위반 조항을 특정하고, 이행할 내용을 구체적으로 정함','이행기한은 이행할 수 있는 가장 짧은 기간. 천재지변 등 정당한 사유가 없으면 연장 불가'],'in');
+  put('명령서 교부','P:제13조;A:제24·26조',['적을 내용: 명령 대상자, 위법 내용, 위반 조항, 이행 내용, 이행하지 않을 때의 조치','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내',V.extra]);
   const due=validDate(c.due)&&orderCheckDate(c.due);
-  put('이행 여부 확인','P:제13조',['이행기한 다음날부터 5일 이내(공휴일 제외)에 확인',validDate(c.due)?due?'이행기한 '+kday(c.due)+' → '+kday(due)+'까지 확인':'2026~2028년 밖의 날짜는 공휴일 자료가 없어 계산하지 않음':'기본 정보에 명령 이행기한을 넣으면 날짜가 계산됩니다.']);
-  put('이행하지 않은 경우','P:제13조;'+V.fail.map(k=>violation(k).ref).join(';'),[V.fail.map(violation).map(kindText).join('\n'),'위 조치와 동시에 다시 시정명령']);
-  put('결과 기록','P:제9조','명령과 이행 결과를 소방민원정보시스템에 기록');
+  put('이행 확인','P:제9조·제13조',['이행기한 다음날부터 5일 이내(공휴일 제외)에 확인',validDate(c.due)?due?'이행기한 '+kday(c.due)+' → '+kday(due)+'까지 확인':'2026~2028년 밖의 날짜는 공휴일 자료가 없어 계산하지 않음':'기본 정보에 명령 이행기한을 넣으면 날짜가 계산됩니다.','명령과 이행 결과를 소방민원정보시스템에 기록']);
+  put('미이행','P:제13조;'+V.fail.map(k=>violation(k).ref).join(';'),[V.fail.map(violation).map(kindText).join('\n'),'벌칙·과태료는 사법담당자에게 처분 요청','위 조치와 동시에 다시 시정명령']);
   return a;
  }
  if(V.kind==='벌칙'){
-  put('적용 조문과 대상자 확정',V.ref+';L:제38조',['법정형: '+R.text,'위반한 날('+day+')에 시행 중이던 법령으로 판단','양벌규정: 업무와 관련한 위반이면 법인·개인에게도 '+(V.k==='c33-1'?'5천만원 이하 벌금':V.k.startsWith('c33-2')?'1억원 이하 벌금':'해당 조문의 벌금형')+'(상당한 주의·감독을 했으면 제외)']);
-  put('형사입건','P:제13조','위법사항이 해당하면 형사입건하고, 과태료·행정명령 대상이 있으면 모두 병행');
-  together();
-  put('수사와 송치','J:제245조의10','특별사법경찰관이 수사한 뒤 사건을 송치(형사소송법 제245조의10제5항)');
-  put('결과 기록','P:제9조','조치 결과를 소방민원정보시스템에 기록');
+  found();
+  put('적용 조문',V.ref,['법정형: '+R.text,lawNow]);
+  report('검사 결과·처분 요청',['위법사항이 해당하면 형사입건하도록 사법담당자에게 요청']);
+  ask();
+  put('입건·수사','L:제38조;P:제13조;J:제245조의10',['특별사법경찰관이 수사','양벌규정: 업무와 관련한 위반이면 법인·개인에게도 '+(V.k==='c33-1'?'5천만원 이하 벌금':V.k.startsWith('c33-2')?'1억원 이하 벌금':'해당 조문의 벌금형')+'(상당한 주의·감독을 했으면 제외)'],'sb');
+  put('송치','J:제245조의10;P:제9조',['수사한 뒤 사건을 검찰에 송치(형사소송법 제245조의10제5항)','조치 결과를 소방민원정보시스템에 기록'],'sb');
   return a;
  }
- const count=V.deg&&V.deg[0]===COUNT[0];
- put(V.kind==='과태료'?'과태료 금액 결정':'처분 기준과 차수 결정',V.ref,[R.ok?(R.degree?R.degree+': ':'')+R.text:'기본 정보에서 '+(count?'위반 차수':'신고·신청 상태')+'를 선택하면 표시됩니다.',R.table&&'전체 기준: '+R.table,V.due&&'신고·신청 기한: '+V.due,'위반한 날('+day+')에 시행 중이던 법령으로 판단',count&&(V.kind==='과태료'?'차수는 최근 1년':'차수는 최근 2년')+'간 같은 위반으로 받은 처분 횟수. 처분받은 날과 그 뒤 다시 적발된 날을 기준으로 계산']);
- together();
- put('가중·감경 검토',V.ref+(V.g===G1?';P:제13조의2':''),cutText(c,R));
  if(V.kind==='과태료'){
-  put('사전통지','Q:제16조','과태료 금액과 이유를 알리고 의견제출 기한을 10일 이상 부여(질서위반행위규제법 제16조)');
-  put('의견 검토와 자진납부 처리','Q:제16조·제18조;QE:제5조',['제출한 의견에 상당한 이유가 있으면 부과하지 않거나 금액 변경(같은 법 제16조)','의견제출 기한 안에 자진 납부하면 100분의 20까지 감경 가능(같은 법 제18조, 시행령 제5조)']);
-  put('과태료 부과','Q:제17조·제19조·제20조',['의견제출 절차를 마친 뒤 위반행위와 금액을 적어 서면으로 부과(같은 법 제17조)','부과 통지를 받은 날부터 60일 이내에 이의제기할 수 있음을 안내(같은 법 제20조)','위반이 끝난 날부터 5년이 지나면 부과할 수 없음(같은 법 제19조)']);
-  put('이의제기 또는 체납 처리','Q:제20조·제21조·제24조',['이의제기가 있으면 부과처분은 효력을 잃고, 받은 날부터 14일 이내에 의견과 증빙서류를 붙여 관할 법원에 통보(같은 법 제20·21조)','납부기한까지 내지 않으면 체납액의 100분의 3 가산금 징수. 그 뒤 매 1개월마다 1천분의 12를 더하며 최대 60개월(같은 법 제24조)']);
-  put('결과 기록','P:제9조','부과·납부 결과와 시정 여부를 소방민원정보시스템에 기록');
+  found();
+  report('검사 결과·처분 요청',['과태료 기준: '+base1,R.table&&'전체 기준: '+R.table,V.due&&'신고·신청 기한: '+V.due,lawNow,step(1)],';'+V.ref);
+  ask();
+  put('사전통지','Q:제16조','과태료 금액과 이유를 알리고 의견제출 기한을 10일 이상 부여(질서위반행위규제법 제16조)','sb');
+  put('의견 검토','Q:제16조·제18조;QE:제5조',['제출한 의견에 상당한 이유가 있으면 부과하지 않거나 금액 변경(같은 법 제16조)','의견제출 기한 안에 자진 납부하면 100분의 20까지 감경 가능(같은 법 제18조, 시행령 제5조)'],'sb');
+  put('부과 결정',V.ref+';Q:제17조·제19조',['내부 결재로 결정',cutText(c,R),'위반이 끝난 날부터 5년이 지나면 부과할 수 없음(질서위반행위규제법 제19조)'],'sbin');
+  put('부과 통지','Q:제17조·제20조·제24조;P:제9조',['위반행위와 금액을 적어 서면으로 부과(같은 법 제17조)','부과 통지를 받은 날부터 60일 이내에 이의제기할 수 있음을 안내(같은 법 제20조)','납부기한까지 내지 않으면 체납액의 100분의 3 가산금 징수. 그 뒤 매 1개월마다 1천분의 12를 더하며 최대 60개월(같은 법 제24조)','부과·납부 결과와 시정 여부를 소방민원정보시스템에 기록'],'sb');
+  put('이의제기 접수','Q:제20조','이의제기가 있으면 부과처분은 효력을 잃음(같은 법 제20조)','sb');
+  put('법원 통보','Q:제21조','이의제기를 받은 날부터 14일 이내에 의견과 증빙서류를 붙여 관할 법원에 통보(같은 법 제21조)','sb');
   return a;
  }
- if(V.g===G1&&R.days)put('과징금으로 대신할지 결정','L:제13조;R:제26조·별표 3의2',surchargeText(c,R));
+ if(c.disposition===SUR){
+  put('사용정지 대상','L:제12조·제22조;P:제12조;'+V.ref,[base1,R.ok&&!R.days&&'사용정지 처분이 아니므로 과징금으로 대신할 수 없음','전체 기준: '+R.table,V.proof,'소방검사서, 사진 등 증거자료 확보',step(2)]);
+  put('대체 사유 검토','L:제13조','사용정지가 이용자에게 심한 불편을 주거나 공익을 해칠 우려가 있는지 검토. 이유를 문서에 적음');
+  report('검사 결과·처분 요청',['사용정지를 과징금으로 대신하는 이유와 정지일수'],';'+V.ref);
+  ask();
+  put('사전통지','A:제21·22조','처분 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상','sb');
+  put('의견 검토','A:제27조·제27조의2',['제출한 의견에 상당한 이유가 있으면 처분에 반영','기한까지 의견이 없으면 의견이 없는 것으로 봄'],'sb');
+  put('부과 결정','L:제13조;R:제26조·별표 2·별표 3의2;P:제13조의2',['내부 결재로 결정',R.days?surchargeText(c,R):'2억원 이하',cutText(c,R)],'sbin');
+  put('부과 통지','L:제13조;R:제27조;A:제23·24·26조;P:제9조',['문서로 처분하고 근거와 이유 제시','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내','납부기한까지 내지 않으면 「지방행정제재·부과금의 징수 등에 관한 법률」에 따라 징수','부과·납부 결과를 소방민원정보시스템에 기록'],'sb');
+  return a;
+ }
+ found();
+ put('처분 기준 적용',V.ref+(V.g===G1?';P:제13조의2':''),[base1,'전체 기준: '+(R.table||R.text),lawNow,step(2),cutText(c,R)]);
+ report(R.cancel?'검사 결과·청문계획':'검사 결과·처분계획',[R.ok&&'처분안: '+R.text],';'+V.ref);
  if(!R.ok)put('사전통지 또는 청문','A:제21·22조;L:제29조','차수를 선택하면 청문 대상인지 표시됩니다.');
  else if(R.cancel){
-  put('청문 통지','A:제21·22조'+(V.g===G2?'':';L:제29조'),'청문 대상('+R.text+'). 청문이 시작되는 날부터 10일 전까지 처분 내용과 근거, 일시·장소, 청문 주재자를 통지');
-  put('청문 실시와 결과 반영','A:제22조·제35조의2','청문조서와 주재자 의견서를 검토하고, 상당한 이유가 있으면 처분에 반영');
+  put('청문 요청 및 청문 통지','A:제21·22조'+(V.g===G2?'':';L:제29조'),['청문 대상('+R.text+')','요청: 경기도 법무담당관에게 청문 20일 전까지(경기도 청문실시에 관한 조례 제4조, 원문 확인)','통지: 당사자에게 청문이 시작되는 날부터 10일 전까지 처분 내용과 근거, 일시·장소, 청문 주재자를 알림']);
+  put('청문 실시','A:제22조·제35조의2','청문조서와 주재자 의견서를 검토하고, 상당한 이유가 있으면 처분에 반영');
  }else{
   put('사전통지','A:제21·22조','청문 대상 아님. 처분 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상');
-  put('의견 검토','A:제27조·제27조의2',['제출한 의견에 상당한 이유가 있으면 처분에 반영','기한까지 의견이 없으면 의견이 없는 것으로 봄']);
+  const sur=V.g===G1&&R.days;
+  put('의견 검토','A:제27조·제27조의2'+(sur?';L:제13조;R:제26조·별표 3의2':''),['제출한 의견에 상당한 이유가 있으면 처분에 반영','기한까지 의견이 없으면 의견이 없는 것으로 봄',sur&&surchargeText(c,R),sur&&'과징금으로 대신하면 처분 종류를 "과징금"으로 바꿔 그 순서대로 진행']);
  }
- put('처분서 작성과 교부','A:제23·24·26조',['문서로 처분하고 근거와 이유 제시','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내']);
- put('이행 확인과 기록',(R.days&&V.g===G1?'R:별표 2;':'')+'P:제9조',[R.days&&V.g===G1&&'정지기간이 끝날 때까지 위반이 계속되면 다시 사용정지 처분','처분 결과를 소방민원정보시스템에 기록']);
+ put('내부 결재: 처분 결정',V.ref+(R.cancel?';A:제35조의2':';A:제27조의2'),(R.cancel?'청문 결과를':'제출한 의견을')+' 반영해 처분 내용을 결정','in');
+ put('처분서 교부','A:제23·24·26조',['문서로 처분하고 근거와 이유 제시','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내']);
+ put(R.cancel?'대장 정리':'이행 확인',(R.days&&V.g===G1?'R:별표 2;':'')+'P:제9조',[R.days&&V.g===G1&&'정지기간이 끝날 때까지 위반이 계속되면 다시 사용정지 처분','처분 결과를 소방민원정보시스템에 기록']);
  return a;
 }
 // 기본 정보 단계: 처분 종류 → 위반사항 → 차수(신고 상태) → 결과
@@ -204,12 +228,12 @@ function penaltyFields(c){
 function penaltyBox(c){
  const R=penaltyResult(c);if(!R)return note(c.disposition?'위반사항을 선택하면 처분 기준이 표시됩니다.':'처분 종류를 먼저 선택하세요.');
  const s=R.V.g===G1&&R.days?surcharge(c,R.days):null,also=alsoText(R.V);
- return '<div class="date-result penalty"><span class="result-eyebrow">'+esc(R.V.name+(R.degree?' · '+R.degree:''))+'</span><div class="bigvalue">'+esc(R.ok?R.text:'차수를 선택하세요')+'</div>'+
- (R.table?'<p>전체 기준: '+esc(R.table)+'</p>':'')+(R.V.due?'<p>기한: '+esc(R.V.due)+'</p>':'')+(s?'<p>과징금으로 대신하면 '+esc(won(s.total))+' (1일 '+esc(won(s.day))+' × '+R.days+'일)</p>':'')+(V=>{const x=failText(V);return x?'<p>따르지 않으면: '+esc(x).replace(/\n/g,'<br>')+'</p>':''})(R.V)+(also?'<p>함께 할 조치: '+esc(also).replace(/\n/g,'<br>')+'</p>':'')+
+ return '<div class="date-result penalty"><span class="result-eyebrow">'+esc(R.V.name+(R.degree?' · '+R.degree:''))+'</span><div class="bigvalue">'+esc(!R.ok?'차수를 선택하세요':c.disposition!==SUR?R.text:!R.days?'과징금 대상 아님':s?'과징금 '+won(s.total):'2억원 이하 과징금')+'</div>'+(c.disposition===SUR&&R.ok?'<p>'+esc(R.days?R.text+'을 과징금으로 대신'+(s?'':'. 시설 유형과 허가 배수를 넣으면 금액이 계산됩니다.'):R.text+' 처분은 과징금으로 대신할 수 없습니다.')+'</p>':'')+
+ (R.table?'<p>전체 기준: '+esc(R.table)+'</p>':'')+(R.V.due?'<p>기한: '+esc(R.V.due)+'</p>':'')+(s?'<p>'+(c.disposition===SUR?'계산: ':'과징금으로 대신하면 '+esc(won(s.total))+' (')+'1일 '+esc(won(s.day))+' × '+R.days+'일'+(c.disposition===SUR?', 허가수량 기준':')')+'</p>':'')+(V=>{const x=failText(V);return x?'<p>따르지 않으면: '+esc(x).replace(/\n/g,'<br>')+'</p>':''})(R.V)+(also?'<p>함께 할 조치: '+esc(also).replace(/\n/g,'<br>')+'</p>':'')+
  (hintStale(R.V.ref,lawDate(c))?'<p><strong>개정된 조문이 있어 원문을 먼저 확인하세요. 위 내용은 개정 전 기준입니다.</strong></p>':'')+'<p>'+refs(R.V.ref)+'</p></div>';
 }
 const failText=V=>V.fail?.length?V.fail.map(violation).map(kindText).join('\n'):'';
-const penaltySummary=c=>{const R=penaltyResult(c);return R?R.V.kind+' · '+R.V.name+(R.degree?' · '+R.degree:'')+(R.ok?' → '+R.text:''):'미선택'};
+const penaltySummary=c=>{const R=penaltyResult(c);return R?kindName(c.disposition)+' · '+R.V.name+(R.degree?' · '+R.degree:'')+(R.ok?' → '+R.text+(c.disposition===SUR?R.days?' 대신 과징금':' (과징금 대상 아님)':''):''):'미선택'};
 // ----- 검토 업무별로 시설 단계에 보여 줄 것 -----
 const TASK_DUTY={install:['technology','tankGround','tankBasic'],change:['technology','tankGround','tankBasic'],complete:['tankGround','tankBasic'],tanktest:['tankGround','tankBasic'],usepart:[],quantity:[],manager:['manager','education'],prevention:['prevention','evaluation'],periodic:['periodic','regular','structure'],brigade:['brigade']};
 const TASK_NEEDS=['install','change','complete','usepart','quantity'],TASK_MAIN=['manager','prevention','periodic','brigade'];
