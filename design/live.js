@@ -1,9 +1,9 @@
 /* Fixed final release: one Tankfield animation, D01 layout, no comparison UI. */
 let colorMode=prefs().appearance==='light'?'light':'dark';
 function art(d){return '<div class="motion-art" aria-hidden="true"><canvas data-motion-art="m01" width="310" height="270"></canvas></div>'}
-// 순서: 설명서 → 홈·업무 안내 → 검토하기(검토·판단·계산) → 처분 → 서식·법령
+// 순서: 홈 → 설명서·업무 안내 → 검토하기(검토·판단·계산) → 처분 → 서식·법령
 const FIELD_MENU=[
- ['manual','?','사용설명서'],['home','◈','홈'],['guide','▦','업무 안내'],
+ ['home','◈','홈'],['manual','?','사용설명서'],['guide','▦','업무 안내'],
  ['tasks','＋','새 검토'],['cases','▤','검토함'],['calc','∑','위험물 업무판단'],['tools','◷','실무 계산기'],
  ['enforce','!','행정처분'],['forms','▥','별표·서식'],['lawfind','§','법령 찾기'],['sources','↻','개정 내역']
 ];
