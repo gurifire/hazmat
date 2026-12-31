@@ -177,6 +177,37 @@ def saved_base(k, ef):
     f = sorted(SNAP.glob(k+'-'+ef+'-*.json')) if SNAP.exists() else []
     return json.loads(f[-1].read_text(encoding='utf-8')) if f else None
 
+# 「법령 찾기」에서 쓰는 전체 원문. 앱 기준 시행본마다 한 번만 받아 띄어쓰기와 줄을 살려 둔다. 민법·형사소송법은 쓰는 조문만 앱에 있어 받지 않는다.
+FULL = ('L', 'E', 'R', 'N', 'O', 'P', 'A', 'M', 'ME', 'B', 'Q', 'QE')
+def full_of(root, k):
+    out = {}; put = lambda no, br, cls, t, x: no and out.setdefault(cls.format(no+('의'+br if br else '')), {'t': (t or '').strip(), 'x': x})
+    g = lambda e, tag: (e.findtext(tag) or '').strip()
+    if KIND.get(k, 'law') == 'law':
+        for a in root.iter('조문단위'):
+            if g(a, '조문여부') == '전문': continue
+            no, br = g(a, '조문번호'), g(a, '조문가지번호').lstrip('0')
+            if no: out.setdefault('제'+no+'조'+('의'+br if br else ''), {'t': g(a, '조문제목'), 'x': [a.findtext('조문내용') or '']+[x.text or '' for x in a.iter() if x.tag in ('항내용', '호내용', '목내용')]})
+    else:
+        for i, x in enumerate(x for x in root.iter() if x.tag in ('조내용', '조문내용') and (x.text or '').strip()): out['본문 '+str(i)] = {'t': '', 'x': [x.text]}
+    for b in root.iter('별표단위'):
+        no, br = g(b, '별표번호').lstrip('0'), g(b, '별표가지번호').lstrip('0')
+        if no: out.setdefault(g(b, '별표구분')+' '+no+('의'+br if br else ''), {'t': g(b, '별표제목'), 'x': [b.findtext('별표내용') or '']})
+    for i, x in enumerate(x for x in root.iter('부칙내용') if (x.text or '').strip()): out['부칙 '+str(i)] = {'t': '', 'x': [x.text]}
+    return out
+def save_full(api, base):
+    d = SNAP/'full'; d.mkdir(parents=True, exist_ok=True)
+    for k in FULL:
+        fixed = FIXED.get(k); ef = fixed[1]['ef'] if fixed else base['dates'][k]; f = d/(k+'-'+ef+'.json')
+        if f.exists(): continue
+        v = fixed[1] if fixed else versions(api, k).get(ef)
+        if not v: print(k+' 전체 원문: 앱 기준 시행본을 찾지 못함'); continue
+        kind = KIND.get(k, 'law')
+        q = {'target': 'eflaw', 'MST': v['seq'], 'efYd': ef.replace('-', '')} if kind == 'law' else {'target': 'ordin', 'MST': v['seq']} if kind == 'ordin' else {'target': 'admrul', 'ID': v['seq']}
+        out = full_of(api.get('lawService.do', **q), k)
+        if len(out) < 2: print(k+' 전체 원문: 본문을 읽지 못함'); continue
+        for old in d.glob(k+'-*.json'): old.unlink()
+        f.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding='utf-8')
+
 def app_version():
     f = ROOT/'app.json'; return json.loads(f.read_text(encoding='utf-8'))['version'] if f.exists() else ''
 def analyse(api, base, refs, today):
@@ -259,6 +290,8 @@ def main():
     for k, (name, v) in FIXED.items():
         try: load_parts(Api(oc), k, v)
         except Fail as e: print(name+' 고정본을 받지 못함: '+str(e))
+    try: save_full(Api(oc), base)
+    except Fail as e: print('전체 원문을 받지 못함, 다음에 다시 시도: '+str(e))
     strip = lambda d: {k: v for k, v in d.items() if k != 'checkedAt'}
     changed = strip(old) != strip(data)
     age = (dt.date.fromisoformat(today)-dt.date.fromisoformat(old['checkedAt'])).days if old.get('checkedAt') else 99
