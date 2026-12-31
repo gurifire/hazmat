@@ -302,7 +302,7 @@ test('시설별 업무흐름도: 모든 업무가 빠짐없이 한 단계에만 
  for(let i=0;i<14;i++){const [names,h]=JSON.parse(run("(()=>{const i='"+(i||'')+"';return JSON.stringify([dutyGuide(TODAY()).filter(x=>!i||x.f[i]).map(x=>x.n),flowView(i)])})()"));
   for(const n of names)if(n!=='설치허가, 변경허가, 완공검사')assert.equal(h.split('<b>'+n).length-1>=1&&h.split('<li><b>'+n+(h.includes('<li><b>'+n+'</b>')?'</b>':'')).length-1,1,i+' '+n);
   for(const n of ['설치허가 신청','완공검사 신청','위치·구조·설비 변경허가','지위승계 신고','용도폐지 신고'])assert.ok(h.includes(n))}
- const g=run("flowView('10')");assert.match(g,/별표 13/);assert.doesNotMatch(g,/별표 (?:7|9|10|14)<|기술검토서/);assert.match(run("flowView('2')"),/flow-node off/);assert.match(run("flowView('13')"),/피뢰설비[^]*?별표 4/)});
+ const g=run("flowView('10')");assert.match(g,/별표 13/);assert.doesNotMatch(g,/별표 (?:7|9|10|14)<|기술검토서/);for(let i=1;i<14;i++){const v=run("flowView('"+i+"')"),n=['2','8','11','12'].includes(String(i))?4:5;assert.equal(v.split('class="flow-node"').length-1,n,'단계 '+i);assert.equal(v.split('<details').length-1,n);assert.equal(v.includes('탱크안전성능검사'),n===5);assert.doesNotMatch(v,/해당 없음|사용 준비/);assert.ok(v.includes('<i>'+n+'</i>')&&!v.includes('<i>'+(n+1)+'</i>'))};assert.match(run("flowView('13')"),/피뢰설비[^]*?별표 4/)});
 test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
  for(const m of run("formGuideView('')").matchAll(/href="([^"]+)"/g))assert.match(m[1],/^https:\/\/www\.law\.go\.kr\//)});
 test('실무 편람: 시설 13종 검색에 전용·공통 별표와 서식이 모두 나옴',()=>{
