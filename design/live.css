@@ -425,3 +425,12 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 /* 접수 일시: 날짜 + 시(00~23) + 분 */
 .dt-field{display:grid;gap:7px;min-width:0;font-size:14px;font-weight:700;line-height:1.56;grid-column:1/-1}.dt-row{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px;gap:8px;max-width:460px}.dt-row>*{min-width:0;width:100%}
 @media(max-width:400px){.dt-row{grid-template-columns:minmax(0,1fr) 76px 76px;gap:6px}.dt-row>*{padding-left:8px!important;padding-right:4px!important}}
+/* 용기 × 개수로 최대수량 계산 */
+.pack{grid-column:1/-1;display:grid;gap:8px;min-width:0}.pack>.btn{justify-self:start}
+.pack-row{display:grid;grid-template-columns:minmax(0,150px) auto minmax(0,150px) minmax(0,auto) auto;gap:8px;align-items:center;justify-content:start}
+.pack-row label{position:relative;display:block;min-width:0}.pack-row input{width:100%;padding-right:34px}.pack-row i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--muted);pointer-events:none}
+.pack-row b{font-size:15px;overflow-wrap:anywhere}.pack-foot{display:flex;flex-wrap:wrap;gap:8px}
+.material input[readonly]{border-style:dashed;font-weight:700}
+@media(max-width:480px){.pack-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto}.pack-row b{grid-column:1/-1;grid-row:2}.pack-row b:empty{display:none}}
+@media(max-width:720px){.material .pack{order:1}.material .remove[data-action=remove-material]{order:2}}
+.pack-unit{color:var(--muted);line-height:1.5}

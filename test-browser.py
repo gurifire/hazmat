@@ -161,7 +161,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.37' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.38' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -245,7 +245,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.37.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.38.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -343,7 +343,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.37.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.37.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.38.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.38.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -407,6 +407,18 @@ with sync_playwright() as p:
             n=q.locator('.check',has=q.locator('.exempt-note')).first;n.locator('.ref',has_text='제12조').click();r.append('기준의 특례' in q.inner_text('#lawDialog'));q.evaluate("$('#lawDialog').close()")
         c8.close();return all(r) or bool(print('특례',r))
     test('조례 특례: 구분된 확인 줄과 제12조 열기',exempt)
+    def pack():
+        r=[]
+        for w in (360,1280):
+            c8,q=page(w,780);q.evaluate("newCase('minor');Object.assign(active(),{minorPlace:'in'});render()");q.click('main [data-action=add-material]');M=q.locator('[data-mat=mid]').first;Q='[data-mat=q]'
+            M.select_option(label='제2석유류 비수용성액체');r.append(q.locator('[data-pack]').count()==0 and not q.locator(Q).get_attribute('readonly'));q.fill(Q,'300');r.append(q.evaluate("active().materials[0].q")=='300')
+            q.click('[data-action=pack-add]');q.keyboard.type('20');q.locator('[data-pack="1"]').fill('15');r.append(q.input_value(Q)=='300' and '= 300 L' in q.inner_text('.pack-row') and '이 품명은 L로' in q.inner_text('.pack-unit'))
+            q.click('[data-action=pack-add]');r.append(q.input_value(Q)=='');q.keyboard.type('0.5');q.locator('[data-pack="1"]').nth(1).fill('100');r.append(q.input_value(Q)=='350' and '0.35' in q.inner_text('#ratioResult'))
+            r.append(q.evaluate("document.documentElement.scrollWidth<=innerWidth"));q.evaluate("saveNow()");q.reload();q.wait_for_timeout(300);r.append(q.evaluate("state.cases.at(-1).materials[0].packs?.length")==2)
+            q.evaluate("state.active=state.cases.at(-1).id;go('report')");r.append('20 L × 15개 + 0.5 L × 100개' in q.inner_text('main'));q.evaluate("go('case');state.step=0;render()")
+            q.locator('[data-action=pack-del]').nth(1).click();r.append(q.input_value(Q)=='300');M.select_option(label='황');r.append('이 품명은 kg로' in q.inner_text('.pack-unit'));q.click('[data-action=pack-off]');r.append(q.input_value(Q)=='300' and q.locator('[data-pack]').count()==0 and not q.evaluate("active().materials[0].packs"));c8.close()
+        return all(r) or bool(print('용기',r))
+    test('용기 × 개수로 최대수량 계산(선택 사용)·저장·인쇄',pack)
     # 뒤로가기
     c,g=page(360,780);J=g.evaluate;V=lambda:J("state.view+(state.view==='case'?state.step:'')")
     def back(n=1):

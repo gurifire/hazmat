@@ -394,6 +394,10 @@
       "pass": true
     },
     {
+      "name": "용기 × 개수: 정확한 합계, 빈칸이면 비움, 저장본 복원",
+      "pass": true
+    },
+    {
       "name": "신고와 처리기한 별도 저장 및 표시",
       "pass": true
     },
@@ -766,7 +770,7 @@
       "pass": true
     }
   ],
-  "passed": 191,
-  "total": 191,
+  "passed": 192,
+  "total": 192,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 194,
-  "total": 194,
+  "passed": 195,
+  "total": 195,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -453,6 +453,10 @@
     },
     {
       "name": "조례 특례: 구분된 확인 줄과 제12조 열기",
+      "pass": true
+    },
+    {
+      "name": "용기 × 개수로 최대수량 계산(선택 사용)·저장·인쇄",
       "pass": true
     },
     {

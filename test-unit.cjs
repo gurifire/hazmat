@@ -164,6 +164,11 @@ test('정식 접수일시 유효성',()=>assert.match(run("processingCalc('2026-
 test('조문 분리와 정확한 조 단위 링크',()=>{equalExpr("refParts('제12·33~35조')",['제12조','제33조','제34조','제35조']);assert.match(run("lawLink('L','제30조')"),/위험물안전관리법\/제30조$/);assert.match(run("lawLink('E','제21조')"),/시행령\/제21조$/);assert.notEqual(run("lawLink('R','별표 4')"),run("LAW.R.url"));assert.match(run("lawLink('O','제11조')"),/ordinSeq=1914049/);assert.match(run("lawLink('N','제10조')"),/자치법규\/경기도위험물안전관리조례$/) });
 test('접수 24:00은 다음 날 0시와 같은 처리기한',()=>{for(const id of ['closure','temporary','install'])for(const [d,n] of [['2026-12-29','2026-12-30'],['2026-12-31','2027-01-01'],['2027-01-08','2027-01-09']]){const R=x=>run("(r=>[r.date,r.time,r.error||''].join())(processResult({procId:'"+id+"',receipt:'"+x+"'}))");assert.equal(R(d+'T24:00'),R(n+'T00:00'))}
  for(const [v,ok] of [['2026-12-31T24:00',true],['2026-12-31T00:00',true],['2026-12-31T24:05',false],['2026-12-31T25:00',false]])assert.equal(run("validReceipt('"+v+"')"),ok)});
+test('용기 × 개수: 정확한 합계, 빈칸이면 비움, 저장본 복원',()=>{
+ for(const [p,q] of [[[['20','200']],'4000'],[[['20','200'],['0.7','30']],'4021'],[[['0.1','3']],'0.3'],[[['20','']],''],[[['','5']],''],[[['20','1.5']],''],[[['20','200'],['','']],'']])assert.equal(run('packQty('+JSON.stringify(p)+')'),q);
+ const R=z=>JSON.parse(run('JSON.stringify(packsOf('+JSON.stringify(z)+'))'));
+ assert.deepEqual(R({q:'4000',packs:[['20','200']]}),{packs:[['20','200']]});for(const z of [{q:'4000'},{q:'5',packs:[['20','200']]},{q:'4000',packs:'x'},{q:'4000',packs:[['20']]}])assert.deepEqual(R(z),{});
+ assert.equal(run("packText({q:'4000',packs:[['20','200']]},'L')"),'20 L × 200개')});
 test('신고와 처리기한 별도 저장 및 표시',()=>{run("var cl=makeCase('closure');cl.eventDate='2026-12-23';cl.receipt='2026-12-23T09:00'");equalExpr("[deadlineFor(cl),processDate(cl,'closure')]",['2027-01-06','2026-12-30 18:00']);assert.match(run("basic(cl,T('closure'))"),/폐지일부터 14일 이내/);assert.match(run("basic(cl,T('closure'))"),/유기 · 5일/);assert.match(run("txtReport(cl)"),/민원 처리기한: 2026-12-30 18:00/)});
 test('V1.0 백업 마이그레이션',()=>equalExpr("parseBackup({format:'hazmat-workspace',version:'1.0.0',cases:[cl]}).cases[0].receipt",'2026-12-23T09:00'));
 // V1.3 conditional duty and context regression suite.
