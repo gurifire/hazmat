@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 193,
-  "total": 193,
+  "passed": 194,
+  "total": 194,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -181,6 +181,10 @@
     },
     {
       "name": "접수일시는 기본 정보에서 입력, 유형을 바꿔도 유지",
+      "pass": true
+    },
+    {
+      "name": "접수 시각은 오전·오후 없이 1~24시로 선택",
       "pass": true
     },
     {

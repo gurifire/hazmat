@@ -145,16 +145,23 @@ with sync_playwright() as p:
         s.locator('.check-toggle').click();b1=m.is_visible();s.locator('[data-state=na]').click();s.locator('textarea').fill('사유');J("render()");c1=g.locator('.checkstatus').first.locator('.check-more').is_visible() and g.locator('.check-more:visible').count()==1
         J("state.cases.pop();state.active=state.cases.at(-1).id");return (a and b1 and c1) or print(a,b1,c1,h)
     test('체크리스트: 상태·메모는 필요할 때 펼침',fold)
+    def dt(d,h,m):
+        g.fill('[data-dt=d]',d);g.locator('[data-dt=d]').dispatch_event('change');g.select_option('[data-dt=h]',h);g.select_option('[data-dt=m]',m)
+    def h24():
+        r=[];J("newCase('temporary')");r.append(all(x>=100 for x in g.evaluate("[...document.querySelectorAll('.dt-row select')].map(e=>e.offsetWidth)")) if g.viewport_size['width']>400 else True);r.append(g.locator('[data-dt=h] option').all_inner_texts()==['시']+['%02d시'%i for i in range(1,25)]);r.append(g.locator('input[type=datetime-local],input[type=time]').count()==0)
+        dt('2026-12-28','13','05');r.append(J("active().receipt")=='2026-12-28T13:05');g.select_option('[data-dt=h]','24');r.append(J("active().receipt")=='2026-12-29T00:05');J("render()");r.append(g.input_value('[data-dt=d]')=='2026-12-28' and g.input_value('[data-dt=h]')=='24')
+        J("state.cases.pop();state.active=state.cases.at(-1).id;go('calc')");return all(r) or bool(print('24시',r))
     def first():
-        J("newCase('temporary')");g.fill('[data-field=receipt]','2026-12-28T09:03');g.locator('[data-field=receipt]').dispatch_event('input');a='2027-01-05' in g.inner_text('#processingCase') or '2027. 1. 5' in g.inner_text('#processingCase')
+        J("newCase('temporary')");dt('2026-12-28','09','03');a='2027-01-05' in g.inner_text('#processingCase') or '2027. 1. 5' in g.inner_text('#processingCase')
         J("setField(active(),'facility','8');state.step=1;render()");b1=g.locator('[data-field=receipt]').count()==0 and J("caseProcessDate(active())")=='2027-01-05 09:03'
-        J("newCase('install')");g.fill('[data-field=receipt]','2026-12-28T09:03');g.select_option('[data-field=procId]',index=1);c1=J("active().receipt")=='2026-12-28T09:03' and bool(J("caseProcessDate(active())"))
+        J("newCase('install')");dt('2026-12-28','09','03');g.select_option('[data-field=procId]',index=1);c1=J("active().receipt")=='2026-12-28T09:03' and bool(J("caseProcessDate(active())"))
         J("state.cases.splice(-2);state.active=state.cases.at(-1).id");return (a and b1 and c1) or print(a,b1,c1)
     test('접수일시는 기본 정보에서 입력, 유형을 바꿔도 유지',first)
+    test('접수 시각은 오전·오후 없이 1~24시로 선택',h24)
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.34' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.35' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -238,7 +245,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.34.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.35.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -336,7 +343,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.34.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.34.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.35.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.35.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
