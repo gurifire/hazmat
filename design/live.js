@@ -4,18 +4,18 @@ function art(d){return '<div class="motion-art" aria-hidden="true"><canvas data-
 // 순서: 홈 → 설명서·업무 안내 → 검토하기(검토·판단·계산) → 처분 → 서식·법령
 const FIELD_MENU=[
  ['home','◈','홈'],['manual','?','사용설명서'],['guide','▦','업무 안내'],
- ['tasks','＋','새 검토'],['cases','▤','검토함'],['calc','∑','위험물 업무판단'],['tools','◷','실무 계산기'],
+ ['cases','▤','업무 검토'],['calc','∑','위험물 업무판단'],['tools','◷','실무 계산기'],
  ['enforce','!','행정처분'],['forms','▥','별표·서식'],['lawfind','§','법령 찾기'],['sources','↻','개정 내역']
 ];
 renderNav=function(){
- const current=['report','case'].includes(state.view)?'cases':state.view;
+ const current=['report','case','tasks'].includes(state.view)?'cases':state.view;
  $('#crumb').textContent=FIELD_MENU.find(x=>x[0]===current)?.[2]||'검토 결과';
  $('#nav').innerHTML='<div class="navgroup">'+FIELD_MENU.map(([k,i,t])=>'<button type="button" class="'+(current===k?'active':'')+'" data-view="'+k+'" '+(current===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+i+'</span><span>'+t+(k==='sources'&&newChanges().length?' <b class="navcount" aria-label="새 개정 알림">'+newChanges().length+'</b>':'')+'</span></button>').join('')+'</div>';
 }
 home=function(){
  const d=TANKFIELD_BASE;
  const tiles=[['manual','?','사용설명서','처음이면 여기부터 보세요'],['guide','▦','업무 안내','업무 순서와 시설별 기준'],['calc','∑','위험물 업무판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','실무 계산기','신고·처리기한, 지정수량 배수, 임시저장 종료일'],['forms','▥','별표·서식','신청서·신고서를 한글이나 PDF로 받기'],['lawfind','§','법령 찾기','단어로 조문·별표·서식 찾기'],['sources','↻','개정 내역','바뀐 법령과 신구대비표']];
- main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section></div>';
+ main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 업무 검토 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('업무 검토 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section></div>';
 }
 // 흐름도 머리가 고정될 높이: 위 띠가 고정된 휴대폰은 그 아래, 그 밖은 화면 맨 위(상태 표시줄 아래)
 function fitHead(){const t=document.querySelector('.top'),s=t&&getComputedStyle(t).position==='sticky';document.documentElement.style.setProperty('--wf-top',s?t.offsetHeight+'px':'var(--bar)')}

@@ -120,4 +120,12 @@ class Files(Fake):
 n0=U.watch(Fake(),'2026-12-31');Fake.hear='15';n9=U.watch(Fake(),'2026-12-31');Fake.hear='20';test('청문 조례: 20일 문구가 없어지면 알림',n0==[] and len(n9)==1 and '제4조' in n9[0])
 fs,of=U.form_files(Files(),{},'2026-12-24');n1=Files.n;fs2,_=U.form_files(Files(),{'files':fs,'filesOf':of},'2026-12-24')
 test('별표·서식 파일 번호: 한글·PDF·이미지 구분, 시행본이 같으면 다시 읽지 않음',fs['E|별표 1']==[100,500] and 'R|서식 22' in fs and fs2==fs and Files.n==n1)
+# 새 시행본의 찾기 글: 받은 원문으로 만든 가상의 개정본에서 달라진 조문만 골라야 한다
+import make_lawmore as M, copy
+raw=json.loads(next((R0/'law_snapshots/full').glob('R-*.json')).read_text());new=copy.deepcopy(raw);same=M.convert('R',copy.deepcopy(raw))
+new['제28조']['x'][0]=new['제28조']['x'][0].replace('별표 4와 같다','별표 4와 같이 한다');del new['제29조'];b8=new['별표 8']['x'][0];new['별표 8']['x'][0]=b8.replace('수평거리 10m','수평거리 20m',1);new['제99조']={'t':'새 조문','x':['제99조(새 조문) 새로 만든다.']}
+new['별표 17']['x'][0]=new['별표 17']['x'][0].replace('건조사                  │  │  │○│','건조사                  │  │   ○│',1);new['서식 1']['x'][0]+='\n새 칸';cur=M.convert('R',new);d=M.differ(same[0],cur[0])
+test('새 시행본 글: 같은 원문이면 달라진 것이 없음',M.differ(M.ALL['R'][0],same[0])=={} and M.differ(M.ALL['R'][1],same[1])=={})
+test('새 시행본 글: 달라진 조문·별표·서식만, 삭제는 빈 글',b8!=new['별표 8']['x'][0] and set(d)=={'제28조','제29조','제99조','별표 8','별표 17'} and d['제29조']=='' and '수평거리 20m' in d['별표 8'] and list(M.differ(same[1],cur[1]))==['서식 1'])
+test('새 시행본 글: 모양이 어긋난 적응성 표는 표로 싣지 않음',not any(l.startswith('⊞') and '대상물 구분' in l for l in d['별표 17'].split('\n')))
 ok=sum(x['pass'] for x in res);(R0/'test-law-results.json').write_text(json.dumps({'passed':ok,'total':len(res),'results':res},ensure_ascii=False,indent=2));print(ok,'/',len(res));sys.exit(ok!=len(res))

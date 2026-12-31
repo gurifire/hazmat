@@ -670,6 +670,14 @@
       "pass": true
     },
     {
+      "name": "법령 찾기: 새 시행본은 시행일부터 찾히고, 그 전에는 옛 글로 찾는다",
+      "pass": true
+    },
+    {
+      "name": "별표·서식 검색: 찾은 말을 색으로 표시하고 별표는 그 자리로 연다",
+      "pass": true
+    },
+    {
       "name": "업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거",
       "pass": true
     },
@@ -798,7 +806,7 @@
       "pass": true
     }
   ],
-  "passed": 199,
-  "total": 199,
+  "passed": 201,
+  "total": 201,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

@@ -95,8 +95,8 @@ function annexHit(p,q){const n=Number((p.match(/^별표 (\d+)$/)||[])[1]);if(!q|
  if(n===17){for(const k of ['0',...ALL_FAC])for(const [a,t] of FIRE[k])if(squash(a+t).includes(q))return a;return ''}
  const x=FACILITIES.find(x=>x.annex===n);if(!x)return '';const g=GUIDE[x.id],m=g.find(p=>p.k!=='부표'&&squash(p.t).includes(q))||g.find(p=>p.a.some(a=>squash(a[1]).includes(q)));return m?(m.k?m.k+' ':'')+m.t:''}
 const fileUrl=n=>LAW_SITE+'LSW/flDownload.do?flSeq='+n;
-function formLink([k,p,t,key,tag]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/),name=(k==='E'?'영 ':'규칙 ')+p,[h,d]=LAW_DATA.files?.[k+'|'+p]||[0,0],dl=(n,l)=>n?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+fileUrl(n)+'" aria-label="'+esc(name+' '+l+' 파일 받기')+'">'+l+'</a>':'';
- return '<li><div class="form-name"><strong>'+esc(name)+(key?' <b class="guide-key">핵심</b>':'')+(tag==='준용'?' <b class="guide-key">준용</b>':'')+'</strong><span>'+esc(t)+(tag&&tag!=='준용'?'<small>내용: '+esc(tag)+'</small>':'')+'</span>'+lawMark(k,p)+'</div><div class="form-get">'+dl(h,'한글')+dl(d,'PDF')+directLink('원문',annexUrl(k,kind,no))+'</div></li>'}
+function formLink([k,p,t,key,tag],q='',words=[]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/),name=(k==='E'?'영 ':'규칙 ')+p,[h,d]=LAW_DATA.files?.[k+'|'+p]||[0,0],dl=(n,l)=>n?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+fileUrl(n)+'" aria-label="'+esc(name+' '+l+' 파일 받기')+'">'+l+'</a>':'';
+ return '<li><div class="form-name"><strong>'+(words.length?lfMark(name,words):esc(name))+(key?' <b class="guide-key">핵심</b>':'')+(tag==='준용'?' <b class="guide-key">준용</b>':'')+'</strong><span>'+(words.length?lfMark(t,words):esc(t))+(tag&&tag!=='준용'?'<small>내용: '+(words.length?lfMark(tag,words):esc(tag))+'</small>':'')+'</span>'+lawMark(k,p)+'</div><div class="form-get">'+dl(h,'한글')+dl(d,'PDF')+directLink('원문',annexUrl(k,kind,no))+'</div>'+(words.length?formSnip(k,p,q,words):'')+'</li>'}
 function formSearch(raw){
  const q=squash(raw),fac=facMatch(q);
  const pick=(g,x)=>{const [k,p,t,key]=x,id=k+'|'+p,own=FORM_FAC[id];
@@ -109,10 +109,10 @@ function formSearch(raw){
  return {fac,groups:FORMS.map(([g,t,a])=>[g,t,a.map(x=>pick(g,x)).filter(Boolean).sort((x,y)=>own(y)-own(x))]).filter(x=>x[2].length).sort((a,b)=>fac.length?(b[0]==='시설 기준')-(a[0]==='시설 기준'):0)};
 }
 function formGuideView(raw){
- const s=String(raw||'').trim(),{fac,groups}=formSearch(s),n=new Set(groups.flatMap(g=>g[2].map(x=>x[0]+x[1]))).size;
+ const s=String(raw||'').trim(),{fac,groups}=formSearch(s),words=s.length>1?lawFind(s).words:[],n=new Set(groups.flatMap(g=>g[2].map(x=>x[0]+x[1]))).size;
  const local=!s||fac.some(i=>TEMP_TYPES.includes(i))||'임시저장 임시승인 조례 별지 승인신청서'.includes(s);
  return ((s&&n?'<p class="form-count" role="status">'+esc(fac.length?(fac.length>3?'"'+s+'" 시설 '+fac.length+'종':fac.map(i=>f(i).name).join(', '))+'에 쓰는 별표·서식 '+n+'개':'"'+s+'" 검색 결과 '+n+'개')+'</p>':'')+
- groups.map(([g,t,a])=>'<details class="guide-row form-group"'+(s?' open':'')+'><summary><b>'+esc(g)+'</b> <small>'+a.length+'개</small></summary>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(formLink).join('')+'</ul></details>').join('')+
+ groups.map(([g,t,a])=>'<details class="guide-row form-group"'+(s?' open':'')+'><summary><b>'+esc(g)+'</b> <small>'+a.length+'개</small></summary>'+(t?taskPeriodText(t):'')+'<ul class="form-list">'+a.map(x=>formLink(x,s,words)).join('')+'</ul></details>').join('')+
  (local?'<details class="guide-row form-group"'+(s?' open':'')+'><summary><b>임시저장·취급(경기도 조례)</b></summary><p class="muted">별지 서식은 조례 전문에서 엽니다. 2027. 2. 17.부터 전부개정 조례를 적용합니다.</p><div class="refs">'+refs('O:제11조;N:제10조')+'</div></details>':''))||'<div class="empty">찾는 별표·서식이 없습니다.</div>';
 }
 function guideView(){

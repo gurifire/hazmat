@@ -26,10 +26,10 @@ with sync_playwright() as p:
     c,g=page(1440,900);J=g.evaluate
     A=lambda a,x='':g.click(f'main [data-action="{a}"]{x}')
     test('홈: 새 검토 시작 버튼',lambda:(A('new-menu'),J("state.view")=='tasks')[-1])
-    test('홈: 현황 숫자 4개와 검토함 버튼',lambda:all((g.click('#nav [data-view=home]'),A('case-filter',f'[data-filter={k}]'),J("state.caseFilter")==k)[-1] for k in ('open','fix','soon','done')))
+    test('홈: 현황 숫자 4개와 업무 검토 버튼',lambda:all((g.click('#nav [data-view=home]'),A('case-filter',f'[data-filter={k}]'),J("state.caseFilter")==k)[-1] for k in ('open','fix','soon','done')))
     ids=J("TASKS.map(t=>t.id)")
     def each(i):
-        g.click('#nav [data-view=tasks]');A('new-case',f'[data-id="{i}"]')
+        g.click('#nav [data-view=cases]');A('new-menu');A('new-case',f'[data-id="{i}"]')
         fac=J("i=>!!T(i).facility",i)
         if g.locator('main .step').count()!=(4 if fac else 3):return False
         for s in ((1,2,3,0) if fac else (2,3,0)):
@@ -37,7 +37,7 @@ with sync_playwright() as p:
             if J("state.step")!=s or 'undefined' in g.inner_text('main') or 'NaN' in g.inner_text('main'):return False
         return J("active().task")==i
     for i in ids:test('업무 단계 이동: '+J(f"T('{i}').name"),lambda i=i:each(i))
-    test('업무 검색',lambda:(g.click('#nav [data-view=tasks]'),g.fill('#taskSearch','지위승계'),g.locator('.taskcard').count()==1)[-1])
+    test('업무 검색',lambda:(g.click('#nav [data-view=cases]'),A('new-menu'),g.fill('#taskSearch','지위승계'),g.locator('.taskcard').count()==1)[-1])
     def calc():
         g.click('#nav [data-view=calc]');A('add-material');g.select_option('[data-mat=mid]',label='제1석유류 비수용성액체')
         q=g.locator('[data-mat=q]');q.click();q.type('600000');g.select_option('[data-field=facility]','3')
@@ -162,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.51' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.52' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.51.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.52.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -259,7 +259,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'install_android.png'))
     test('안드로이드: 설치 버튼 한 번으로 설치 창 호출',lambda:(g.click('[data-install=prompt]'),g.wait_for_timeout(200),g.evaluate("window.P===1&&!$('#installDialog').open"))[-1])
     test('설치 완료 후 안내 배너 사라짐',lambda:(g.evaluate("dispatchEvent(new Event('appinstalled'))"),g.wait_for_timeout(100),g.locator('.installbar').count()==0)[-1])
-    test('오프라인에서도 앱이 열리고 법령 자료 유지',lambda:(g.evaluate("navigator.serviceWorker.ready.then(()=>1)"),g.reload(),g.wait_for_timeout(500),c.set_offline(True),g.reload(),g.wait_for_timeout(500),g.locator('#nav button').count()==11 and g.evaluate("LAW_DATA.checkedAt")==today.isoformat())[-1])
+    test('오프라인에서도 앱이 열리고 법령 자료 유지',lambda:(g.evaluate("navigator.serviceWorker.ready.then(()=>1)"),g.reload(),g.wait_for_timeout(500),c.set_offline(True),g.reload(),g.wait_for_timeout(500),g.locator('#nav button').count()==10 and g.evaluate("LAW_DATA.checkedAt")==today.isoformat())[-1])
     c.close();errs[:]=[e for e in errs if 'ERR_INTERNET_DISCONNECTED' not in e]
     c,g=phone(AND);test('설치 창이 안 나오는 브라우저: 직접 추가 방법 안내',lambda:(g.locator('[data-install=prompt]').is_visible(),g.click('[data-install=prompt]'),g.wait_for_timeout(100),'홈 화면에 추가' in g.inner_text('#installBody') and g.locator('[data-install=prompt]').count()==0)[-1]);c.close()
     c,g=phone(AND+' KAKAOTALK 25.1.0');test('카카오톡(안드로이드): Chrome으로 열기',lambda:g.get_attribute('#installBody a','href').startswith('intent://gurifire.github.io/hazmat/?install=1#Intent;') and (g.wait_for_timeout(600),g.evaluate('window.chromeMove===1&&$("#installDialog").open'))[-1]);c.close()
@@ -305,7 +305,7 @@ with sync_playwright() as p:
     for mode in ('dark','light'):test('모든 화면 글자 대비 4.5:1 이상(펼침 포함): '+mode,lambda mode=mode:contrast(mode))
     def menus():
         c2,h=page(360,780);h.click('#menu');Q="[...document.querySelectorAll('#nav button')].map(b=>b.innerText.trim().replace(/\\s+/g,' '))"
-        m=h.evaluate(Q);ok=h.evaluate("[...document.querySelectorAll('#nav button')].every(b=>b.offsetParent&&b.offsetHeight>=44)");c2.close();c3,k=page(1440,900);pc=k.evaluate(Q);c3.close();return m==pc and len(m)==11 and any("행정처분" in x for x in m) and ok
+        m=h.evaluate(Q);ok=h.evaluate("[...document.querySelectorAll('#nav button')].every(b=>b.offsetParent&&b.offsetHeight>=44)");c2.close();c3,k=page(1440,900);pc=k.evaluate(Q);c3.close();return m==pc and len(m)==10 and any("행정처분" in x for x in m) and ok
     def phonetop():
         r=[]
         for w in(320,360,412,720):
@@ -354,7 +354,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.51.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.51.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.52.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.52.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -459,14 +459,15 @@ with sync_playwright() as p:
             r+=[q.inner_text('#lfPos')=='1 / 2',q.evaluate(see)];q.click('[data-lf-go="1"]');r+=[q.inner_text('#lfPos')=='2 / 2',q.evaluate(see)];q.go_back();q.wait_for_timeout(300);r+=[not q.locator('#lawDialog').is_visible(),q.input_value('#lawSearch')=='인화방지망']
             q.fill('#lawSearch','방유제');q.wait_for_timeout(300);n=q.locator('.lf-card').count();q.locator('[data-lf-kind=별표]').click();r+=[0<q.locator('.lf-card').count()<n,q.evaluate(fit)]
             q.fill('#lawSearch','별표 17');q.wait_for_timeout(300);q.locator('.lf-card [data-lf]').first.click();q.wait_for_timeout(200);r+=[q.locator('.lf-table').count()>5,q.evaluate("(d=>d.scrollWidth<=d.clientWidth+1)(document.querySelector('#lawScroll'))"),q.evaluate("document.querySelector('#lawBody').getBoundingClientRect().bottom<=innerHeight")];q.keyboard.press('Escape')
+            q.evaluate("go('forms')");q.fill('#formSearch','인화방지망');q.wait_for_timeout(200);r+=[q.locator('#guideBody .lf-snip mark').count()>=1,q.evaluate(fit)];q.locator('#guideBody button.lf-snip').first.click();q.wait_for_timeout(200);r+=[q.inner_text('#lfPos')=='1 / 2',q.evaluate(see)];q.keyboard.press('Escape');q.wait_for_timeout(200);q.evaluate("go('lawfind')");q.wait_for_timeout(200)
             q.fill('#lawSearch','없는말');q.wait_for_timeout(300);r.append('결과가 없습니다' in q.inner_text('#lawFound'));c8.close()
         return all(r) or bool(print('법령 찾기',r))
     test('법령 찾기: 검색, 찾은 자리 이동, 종류 고르기, 표, 뒤로가기',lawfind)
     def manual():
         r=[]
         for w in (360,768,1280):
-            c8,q=page(w,780);q.evaluate("go('manual')");r+=[q.locator('.man').count()==11,q.locator('.man-sub').count()==32,q.locator('.man[open]').count()==0,'PPT로 받기' in q.inner_text('main')]
-            q.locator('[data-man=tasks]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=basic]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=facility]>summary').click();q.wait_for_timeout(1300);r+=[q.locator('.man[open]').count()==1,q.locator('.man-sub[open]').count()==1,q.evaluate("(t=>t>=40&&t<230)(document.querySelector('[data-sub=facility]').getBoundingClientRect().top)"),q.evaluate("(i=>i.complete&&i.naturalWidth>700)(document.querySelector('[data-sub=facility] img'))"),q.locator('[data-sub=facility] .man-pic i').count()==4]
+            c8,q=page(w,780);q.evaluate("go('manual')");r+=[q.locator('.man').count()==10,q.locator('.man-sub').count()==32,q.locator('.man[open]').count()==0,'PPT로 받기' in q.inner_text('main')]
+            q.locator('[data-man=cases]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=basic]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=facility]>summary').click();q.wait_for_timeout(1300);r+=[q.locator('.man[open]').count()==1,q.locator('.man-sub[open]').count()==1,q.evaluate("(t=>t>=40&&t<230)(document.querySelector('[data-sub=facility]').getBoundingClientRect().top)"),q.evaluate("(i=>i.complete&&i.naturalWidth>700)(document.querySelector('[data-sub=facility] img'))"),q.locator('[data-sub=facility] .man-pic i').count()==4]
             q.evaluate("document.querySelectorAll('.man,.man-sub').forEach(d=>d.open=true)");r.append(q.evaluate("document.documentElement.scrollWidth<=innerWidth"));q.locator('[data-sub=menu] [data-to=tools]').click();r.append(q.evaluate("state.view")=='tools');c8.close()
         return all(r) or bool(print('설명서',r))
     test('사용설명서: 그림·번호·메뉴 바로 가기',manual)

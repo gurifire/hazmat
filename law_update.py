@@ -194,6 +194,12 @@ def full_of(root, k):
         if no: out.setdefault(g(b, '별표구분')+' '+no+('의'+br if br else ''), {'t': g(b, '별표제목'), 'x': [b.findtext('별표내용') or '']})
     for i, x in enumerate(x for x in root.iter('부칙내용') if (x.text or '').strip()): out['부칙 '+str(i)] = {'t': '', 'x': [x.text]}
     return out
+def fetch_full(api, k, v):
+    kind = KIND.get(k, 'law')
+    q = {'target': 'eflaw', 'MST': v['seq'], 'efYd': v['ef'].replace('-', '')} if kind == 'law' else {'target': 'ordin', 'MST': v['seq']} if kind == 'ordin' else {'target': 'admrul', 'ID': v['seq']}
+    out = full_of(api.get('lawService.do', **q), k)
+    if len(out) < 2: raise Fail(k+' 전체 원문: 본문을 읽지 못함')
+    return out
 def save_full(api, base):
     d = SNAP/'full'; d.mkdir(parents=True, exist_ok=True)
     for k in FULL:
@@ -201,12 +207,30 @@ def save_full(api, base):
         if f.exists(): continue
         v = fixed[1] if fixed else versions(api, k).get(ef)
         if not v: print(k+' 전체 원문: 앱 기준 시행본을 찾지 못함'); continue
-        kind = KIND.get(k, 'law')
-        q = {'target': 'eflaw', 'MST': v['seq'], 'efYd': ef.replace('-', '')} if kind == 'law' else {'target': 'ordin', 'MST': v['seq']} if kind == 'ordin' else {'target': 'admrul', 'ID': v['seq']}
-        out = full_of(api.get('lawService.do', **q), k)
-        if len(out) < 2: print(k+' 전체 원문: 본문을 읽지 못함'); continue
+        out = fetch_full(api, k, v)
         for old in d.glob(k+'-*.json'): old.unlink()
         f.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding='utf-8')
+def law_texts(api, base, data):
+    """앱 기준 시행본 뒤의 시행본(시행예정 포함)마다 달라진 글. 앱은 시행일부터 이 글을 보여 주고 찾는다."""
+    import make_lawmore as M  # 원문을 읽기 좋게 바꾸는 규칙은 처음 만들 때와 같다
+    out, d = [], SNAP/'full'/'next'
+    for k in FULL:
+        if k in FIXED or k not in M.ALL: continue
+        prev = M.ALL[k][:2]; keep = set()
+        for v in sorted((v for e, v in versions(api, k).items() if e > base['dates'][k]), key=lambda v: v['ef']):
+            f = d/(k+'-'+v['ef']+'-'+v['seq']+'.json'); keep.add(f.name)
+            if not f.exists(): d.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(fetch_full(api, k, v), ensure_ascii=False, indent=0), encoding='utf-8')
+            cur = M.convert(k, json.loads(f.read_text(encoding='utf-8')))[:2]
+            out.append({'law': k, 'ef': v['ef'], 'parts': M.differ(prev[0], cur[0]), 'forms': M.differ(prev[1], cur[1])}); prev = cur
+        if d.exists():
+            for f in d.glob(k+'-*.json'):
+                if f.name not in keep: f.unlink()
+    # 민법·형사소송법은 앱에서 쓰는 조문만 담으므로 개정 내역의 새 조문을 쓴다
+    for k in NAMES:
+        if k in FULL: continue
+        for ef in data['versions'][k]:
+            if ef > base['dates'][k]: out.append({'law': k, 'ef': ef, 'parts': {c['part']: c.get('new', '') for c in data['changes'] if c['law'] == k and c['ef'] == ef and (c.get('new') or c.get('gone'))}, 'forms': {}})
+    return out
 
 def app_version():
     f = ROOT/'app.json'; return json.loads(f.read_text(encoding='utf-8'))['version'] if f.exists() else ''
@@ -292,6 +316,9 @@ def main():
         except Fail as e: print(name+' 고정본을 받지 못함: '+str(e))
     try: save_full(Api(oc), base)
     except Fail as e: print('전체 원문을 받지 못함, 다음에 다시 시도: '+str(e))
+    # 찾는 글은 판정과 따로 다룬다. 바꾸지 못하면 지난 자료를 그대로 두고 앱은 '최신 원문을 확인하라'고 알린다.
+    try: data['texts'] = law_texts(Api(oc), base, data) if (ROOT/'make_lawmore.py').exists() else old.get('texts', [])
+    except Exception as e: data['texts'] = old.get('texts', []); print('::warning::새 시행본의 찾기 글을 만들지 못해 기존 자료 유지: '+type(e).__name__+' '+str(e)[:200])
     strip = lambda d: {k: v for k, v in d.items() if k != 'checkedAt'}
     changed = strip(old) != strip(data)
     age = (dt.date.fromisoformat(today)-dt.date.fromisoformat(old['checkedAt'])).days if old.get('checkedAt') else 99

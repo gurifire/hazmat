@@ -4,12 +4,16 @@ const LF_ORDER=()=>['L','E','R',...(TODAY()<ORDINANCE_DAY?['O','N']:['N','O']),'
 const lfKey=s=>String(s).replace(/[\s·ㆍ]/g,'').toLowerCase();
 const lfName=k=>LAW_SHORT[k]||LAW[k].name;
 const lfNum=p=>{const m=p.match(/(\d+)(?:조)?(?:의(\d+))?/)||[];return ({제:0,부:1,별표:2,서식:3,별지:3}[p.match(/^(별표|서식|별지|제|부)/)?.[1]]??4)*1e6+Number(m[1]||0)*100+Number(m[2]||0)+(p.includes('부표')?.5:0)};
-let lfData=null;
+let lfData=null,lfDay='',lfFrom=null;
 // 조문·별표마다 한 줄(표는 한 칸)을 찾는 단위로 나누고, 어디에 있는 글인지(Ⅱ 제1호 가목) 적어 둔다.
 function lfBuild(){
- if(lfData)return lfData;lfData=[];
+ // 시행일이 지나거나 새 법령 자료를 받으면 다시 만든다. 그래서 시행일부터 새 글로 찾는다.
+ if(lfData&&lfDay===TODAY()&&lfFrom===LAW_DATA)return lfData;lfData=[];lfDay=TODAY();lfFrom=LAW_DATA;
  for(const k of LF_ORDER()){
-  const all={...LAW_TEXT[k],...LAW_MORE[k]},rows=Object.keys(all).map(p=>({k,p,text:all[p]})).concat(Object.entries(LAW_FORM[k]||{}).map(([p,text])=>({k,p,text,form:true}))).sort((a,b)=>lfNum(a.p)-lfNum(b.p));
+  const all={...LAW_TEXT[k],...LAW_MORE[k]},forms={...LAW_FORM[k]};
+  for(const x of textsNow(k)){Object.assign(all,x.parts);Object.assign(forms,x.forms)}
+  for(const o of [all,forms])for(const p in o)if(!o[p])delete o[p]; // 삭제된 조문
+  const rows=Object.keys(all).map(p=>({k,p,text:all[p]})).concat(Object.entries(forms).map(([p,text])=>({k,p,text,form:true}))).sort((a,b)=>lfNum(a.p)-lfNum(b.p));
   for(const r of rows){
    const [title,...lines]=r.text.split('\n'),units=[];let sec='',hang='',ho='',mok='';
    lines.forEach((l,i)=>{
@@ -47,7 +51,9 @@ function lfMark(s,words){let o='',at=0;for(const m of s.matchAll(lfRe(words))){o
 function lfSnip(s,words){const m=lfRe(words).exec(s),i=m?m.index:0,a=Math.max(0,i-34),b=Math.min(s.length,i+90);return (a?'… ':'')+lfMark(s.slice(a,b),words)+(b<s.length?' …':'')}
 const lfFiles=(k,p)=>{const [h,d]=LAW_DATA.files?.[k+'|'+p.replace(/ 부표$/,'')]||[0,0],b=(n,t)=>n?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+fileUrl(n)+'" aria-label="'+esc(lfName(k)+' '+p+' '+t+' 파일 받기')+'">'+t+'</a>':'';return b(h,'한글')+b(d,'PDF')};
 const lfUrl=(k,p)=>/^(별지|서식)/.test(p)&&!['L','E','R','QE'].includes(k)?LAW[k].url:lawLink(k,p.replace(/ 부표$/,''));
-const lfOld=k=>{const d=(LAW_DATA.versions[k]||[]).filter(x=>x>LAW[k].date&&x<=TODAY()).sort().pop();return d?'이 법령은 '+kday(d)+'에 개정 시행되었습니다. 앱에 담긴 글은 '+kday(LAW[k].date)+' 시행본이니 최신 원문을 함께 확인하세요.':''};
+const lfOld=k=>{const d=LAW[k].fixed?'':(LAW_DATA.versions[k]||[]).filter(x=>x>textDate(k)&&x<=TODAY()).sort().pop();return d?'이 법령은 '+kday(d)+'에 개정 시행되었습니다. 앱에 담긴 글은 '+kday(textDate(k))+' 시행본이니 최신 원문을 함께 확인하세요.':''};
+// 앞으로 바뀔 조문이면 언제 바뀌는지 알린다.
+const lfNext=(k,p)=>{const x=LAW_DATA.texts.find(x=>x.law===k&&x.ef>TODAY()&&(p in x.parts||p in x.forms));return x?kday(x.ef)+'에 '+(x.parts[p]===''?'삭제됩니다.':'바뀝니다. 그날부터 새 글로 보입니다.'):''};
 const lfWhen=k=>k==='O'?(TODAY()<ORDINANCE_DAY?'지금 시행 중':'종전 조례'):k==='N'&&TODAY()<ORDINANCE_DAY?kday(ORDINANCE_DAY)+' 시행':'';
 function lfCard({r,hits},words){
  const more=hits.length>2?'<span class="lf-more">모두 '+hits.length+'곳</span>':'',body=hits.slice(0,2).map(u=>'<span class="lf-snip">'+(u.at?'<i>'+esc(u.at)+'</i> ':'')+lfSnip(u.s,words)+'</span>').join('')+more,w=lfWhen(r.k);
@@ -73,7 +79,7 @@ function lfBrowse(){
 }
 function lawFindView(){
  const s=state.lawFind;
- main.innerHTML=head('법령 찾기','단어를 넣으면 그 말이 있는 조문·별표·서식을 찾아 줍니다. 누르면 그 부분이 열립니다.')+'<div class="card guide-pick"><label class="field">찾을 단어<input id="lawSearch" type="search" enterkeyhint="search" autocomplete="off" value="'+esc(s.q)+'" placeholder="예: 인화방지망, 통기관 지름, 별표 17"></label></div><div id="lawFound">'+lfResults()+'</div>'+note('앱 기준 시행본의 본칙·별표·서식에서 찾습니다. 오래된 부칙은 빠져 있습니다. 그림과 복잡한 표는 한글·PDF 파일로 확인하세요.');
+ main.innerHTML=head('법령 찾기','단어를 넣으면 그 말이 있는 조문·별표·서식을 찾아 줍니다. 누르면 그 부분이 열립니다.')+'<div class="card guide-pick"><label class="field">찾을 단어<input id="lawSearch" type="search" enterkeyhint="search" autocomplete="off" value="'+esc(s.q)+'" placeholder="예: 인화방지망, 통기관 지름, 별표 17"></label></div><div id="lawFound">'+lfResults()+'</div>'+note('오늘 시행 중인 본칙·별표·서식에서 찾습니다. 법이 바뀌면 시행일부터 새 글로 찾습니다. 오래된 부칙은 빠져 있습니다. 그림과 복잡한 표는 한글·PDF 파일로 확인하세요.');
  let t=0;$('#lawSearch').addEventListener('input',e=>{s.q=e.target.value;s.max=LF_PAGE;s.kind='';clearTimeout(t);t=setTimeout(()=>{const b=$('#lawFound');if(b)b.innerHTML=lfResults()},140)});
 }
 // 찾은 글을 여는 창. 찾은 말은 모두 색으로 표시하고 '다음'으로 옮겨 다닌다.
@@ -84,7 +90,7 @@ function lfReader(k,p,words){
   if(l[0]==='⊞')return '<div class="lf-table" data-i="'+i+'" tabindex="0" role="region" aria-label="표. 옆으로 밀어서 볼 수 있습니다"><table><tbody>'+JSON.parse(l.slice(1)).map(row=>'<tr>'+row.map(c=>'<td'+(c[1]>1?' colspan="'+c[1]+'"':'')+(c[2]>1?' rowspan="'+c[2]+'"':'')+(c[0].length<3?' class="mk"':'')+'>'+c[0].split('\n').map(m).join('<br>')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   let cls='hang';if(/^[Ⅰ-Ⅻ]+(?:의\d)?\. /.test(l)){cls='annex-sec';ho=''}else if('①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.includes(l[0])){hang='1';ho=''}else if(/^\d+(?:의\d+)?\. /.test(l)){cls='ho';ho='1'}else if(/^[가-하]\. /.test(l))cls='mok';else if(/^[\d가-하]+\) |^\(\d+\) /.test(l))cls='mok deep';else if(ho&&p.startsWith('제'))cls='ho';
   return '<p class="'+cls+(l.startsWith('(표) ')?' annex-table':'')+'" data-i="'+i+'">'+m(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('');
- return '<header class="lawhead"><div><p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(r.p==='부칙'?'부칙':r.p+(r.name?p.startsWith('제')?'('+r.name+')':' '+r.name:''))+'</h2></div><button type="button" class="btn small" data-action="law-text-close">닫기</button></header><div class="lawtext" id="lawScroll" tabindex="0">'+(lfOld(k)?note(lfOld(k),'warn'):'')+body+'<p class="muted">'+esc(kday(law.date)+' 시행본 기준. 글자는 원문과 같고 별표의 띄어쓰기와 줄은 읽기 좋게 나눴습니다.')+'</p></div><footer class="lawfoot lf-foot">'+(words.length?'<div class="lf-move"><button type="button" class="btn small" data-lf-go="-1" aria-label="이전 찾은 곳">↑</button><span id="lfPos" role="status"></span><button type="button" class="btn small" data-lf-go="1" aria-label="다음 찾은 곳">↓</button></div>':'')+'<div class="form-get">'+(p.startsWith('별표')?lfFiles(k,p):'')+'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+esc(lfUrl(k,p))+'">원문 ↗</a></div></footer>';
+ return '<header class="lawhead"><div><p class="lawtext-name">'+esc(law.name)+'</p><h2>'+esc(r.p==='부칙'?'부칙':r.p+(r.name?p.startsWith('제')?'('+r.name+')':' '+r.name:''))+'</h2></div><button type="button" class="btn small" data-action="law-text-close">닫기</button></header><div class="lawtext" id="lawScroll" tabindex="0">'+(lfOld(k)?note(lfOld(k),'warn'):'')+(lfNext(k,p)?note(lfNext(k,p)):'')+body+'<p class="muted">'+esc(kday(textDate(k))+' 시행본 기준. 글자는 원문과 같고 별표의 띄어쓰기와 줄은 읽기 좋게 나눴습니다.')+'</p></div><footer class="lawfoot lf-foot">'+(words.length?'<div class="lf-move"><button type="button" class="btn small" data-lf-go="-1" aria-label="이전 찾은 곳">↑</button><span id="lfPos" role="status"></span><button type="button" class="btn small" data-lf-go="1" aria-label="다음 찾은 곳">↓</button></div>':'')+'<div class="form-get">'+(p.startsWith('별표')?lfFiles(k,p):'')+'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+esc(lfUrl(k,p))+'">원문 ↗</a></div></footer>';
 }
 let lfAt=0;
 function lfGo(n,first){
@@ -93,14 +99,20 @@ function lfGo(n,first){
  const m=a[lfAt],y=m.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;box.scrollTop=Math.max(0,y-box.clientHeight*.3);
  const t=m.closest('.lf-table');if(t)t.scrollLeft=Math.max(0,m.getBoundingClientRect().left-t.getBoundingClientRect().left+t.scrollLeft-60);
 }
-function openLawFind(k,p,u){
- const {words}=lawFind(state.lawFind.q),d=$('#lawDialog');$('#lawBody').innerHTML=lfReader(k,p,words);if(!d.open)d.showModal();const box=$('#lawScroll');box.scrollTop=0;box.focus({preventScroll:true});
+function openLawFind(k,p,u,q=state.lawFind.q){
+ const words=q?lawFind(q).words:[],d=$('#lawDialog');$('#lawBody').innerHTML=lfReader(k,p,words);if(!d.open)d.showModal();const box=$('#lawScroll');box.scrollTop=0;box.focus({preventScroll:true});
  if(words.length){const a=[...box.querySelectorAll('mark')],i=u===''||u===undefined?-1:a.findIndex(x=>x.closest('[data-i]')?.dataset.i===String(u));lfGo(Math.max(0,i),true)}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-lf],[data-lf-kind],[data-lf-next],[data-lf-go]');if(!b)return;const s=state.lawFind,draw=()=>{$('#lawFound').innerHTML=lfResults()};
- if(b.dataset.lf){const [k,p]=b.dataset.lf.split('|');openLawFind(k,p,b.dataset.u)}
+ if(b.dataset.lf){const [k,p]=b.dataset.lf.split('|');openLawFind(k,p,b.dataset.u,b.dataset.lfQ)}
  else if(b.dataset.lfGo)lfGo(Number(b.dataset.lfGo));
  else if(b.dataset.lfKind!==undefined){s.kind=b.dataset.lfKind;s.max=LF_PAGE;draw()}
  else{s.max+=LF_PAGE;draw()}
 });
+// 별표·서식 화면의 검색 결과: 찾은 말이 있는 글을 한 줄 보여 준다. 별표는 누르면 그 자리가 열린다.
+function formSnip(k,p,q,words){
+ const r=lfBuild().find(r=>r.k===k&&r.p===p),u=r?.units.filter(u=>u.q.includes(lfKey(q))||words.length>1&&words.every(w=>u.q.includes(w)))||[];if(!u.length)return '';
+ const s=(u[0].at?'<i>'+esc(u[0].at)+'</i> ':'')+lfSnip(u[0].s,words)+(u.length>1?' <small>모두 '+u.length+'곳</small>':'');
+ return r.form?'<span class="lf-snip">'+s+'</span>':'<button type="button" class="lf-snip" data-lf="'+k+'|'+esc(p)+'" data-u="'+u[0].i+'" data-lf-q="'+esc(q)+'">'+s+'</button>';
+}

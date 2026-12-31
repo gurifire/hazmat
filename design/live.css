@@ -511,3 +511,5 @@ mark{background:#ffe08a;color:#201a08;border-radius:3px;padding:0 1px}mark.now{b
 .lf-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.lf-move{display:flex;align-items:center;gap:8px;font-size:15px}.lf-move .btn{min-width:46px;margin:0}#lfPos{min-width:52px;text-align:center}
 @media(max-width:720px){.lf-parts{columns:1}}
 #lawFound .form-count{margin-bottom:10px}
+/* 별표·서식 검색에서 찾은 글 */
+.form-list li>.lf-snip{flex:1 1 100%;margin:0;border:0;color:var(--ink);text-align:left;font:inherit;font-size:15px;line-height:1.6}button.lf-snip{cursor:pointer}.lf-snip small{color:var(--muted)}

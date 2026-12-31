@@ -335,6 +335,20 @@ test('법령 찾기: 단어·번호·두 낱말로 찾고, 없는 말은 결과�
  assert.equal(run("lfBuild().filter(r=>!r.form&&!lfReader(r.k,r.p,['위험물']).includes('lawhead')).length"),0);
  assert.ok(!run("lfMark('<b>위 험물</b>',['위험물'])").includes('<b>'));
 });
+test('법령 찾기: 새 시행본은 시행일부터 찾히고, 그 전에는 옛 글로 찾는다',()=>{
+ const F=q=>JSON.parse(run('JSON.stringify(lawFind('+JSON.stringify(q)+').list.map(x=>x.r.label))'));
+ const set=n=>run(`LAW_DATA=readLawData({schema:1,checkedAt:'2027-01-01',values:[],changes:[],versions:{R:['2026-07-01',dayAdd(TODAY(),${n})],Q:['2026-10-02',dayAdd(TODAY(),${n})]},texts:[{law:'R',ef:dayAdd(TODAY(),${n}),parts:{'제28조':'제28조(제조소의 기준)\\n새로생긴말을 적는다.','제29조':'','별표 8':'별표 8 지하탱크저장소\\n⊞[["나쁜표"]]','<b>':'x'},forms:{'서식 1':'설치허가신청서\\n새서식말'}},{law:'X',ef:'2027-05-01',parts:{}}]})`);
+ run('var kd=LAW_DATA');set(1);
+ assert.equal(F('새로생긴말').length,0);assert.ok(F('제29조').includes('규칙 제29조'));assert.match(run("lfReader('R','제28조',[])"),/에 바뀝니다/);assert.match(run("lfReader('R','제29조',[])"),/에 삭제됩니다/);assert.equal(run("lfOld('R')+lfOld('Q')"),'');
+ set(0);assert.deepEqual(F('새로생긴말'),['규칙 제28조']);assert.deepEqual(F('새서식말'),['규칙 서식 1']);assert.ok(!F('제29조').includes('규칙 제29조'));
+ assert.ok(run("lfReader('R','제28조',[])").includes(run("kday(TODAY())+' 시행본'")));assert.equal(run("lfOld('R')"),'');assert.match(run("lfOld('Q')"),/개정 시행/);
+ assert.ok(run("lfBuild().some(r=>r.k==='R'&&r.p==='별표 8'&&r.units.length>20)"),'모양이 어긋난 표는 버리고 옛 글을 둔다');assert.equal(run('LAW_DATA.texts.length'),1);
+ run('LAW_DATA=kd');assert.equal(F('새로생긴말').length,0);
+});
+test('별표·서식 검색: 찾은 말을 색으로 표시하고 별표는 그 자리로 연다',()=>{
+ const h=run("formGuideView('인화방지망')");assert.match(h,/<button type="button" class="lf-snip" data-lf="R\|별표 4"[^>]*>.*<mark>인화방지망<\/mark>/);
+ assert.match(run("formGuideView('선임신고서')"),/<mark>선임신고서<\/mark>/);assert.doesNotMatch(run("formGuideView('')"),/<mark>|lf-snip/);
+});
 test('업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거',()=>{
  const W=(k,d)=>JSON.parse(run("JSON.stringify(workFlows('"+k+"','"+d+"'))")),by=(a,id)=>a.find(x=>x.id===id),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n;
  for(const d of ['2026-12-31','2027-03-01'])for(const k of ['enforce','work'])for(const x of W(k,d)){assert.ok(nodes(x).every(n=>run("!!WORK_ICON['"+n[0]+"']")&&n[1]&&n[2]&&!/undefined|NaN|null/.test(n[2])),x.t);const h=run("wfBody(workFlows('"+k+"','"+d+"').find(x=>x.id==='"+x.id+"'))");assert.match(h,/class="refs">\s*<(?:a|button)/,x.t);assert.doesNotMatch(h,/undefined|결과 보고/)}
@@ -351,7 +365,7 @@ test('실무 편람: 시설 13종 검색에 전용·공통 별표와 서식이 �
   for(const x of ['R|별표 '+(i+3),'R|별표 17','R|별표 18','R|별표 1의2','R|서식 '+S[i],i===12?'R|서식 2':'R|서식 1',i===12?'R|서식 17':'R|서식 16',i===12?'R|서식 23':'R|서식 22','R|서식 19','R|서식 28','R|서식 29','R|서식 47','R|별표 2','E|별표 9'])assert.ok(has(x),i+' '+x);
   for(const [n,s] of Object.entries(S))if(s!==S[i])assert.ok(!has('R|서식 '+s),i+' 서식 '+s)}
  equalExpr("formSearch('주유').fac",['10']);equalExpr("formSearch('탱크로리').fac",['7']);equalExpr("formSearch('제조소등').fac.length",13);equalExpr("formSearch('주유취급소').groups[0][2][0][1]",'별표 13')});
-test('실무 편람: 내용 검색과 과태료',()=>{equalExpr("formSearch('누설검사관').groups.flatMap(g=>g[2].map(x=>x[1]))",['별표 8']);assert.match(run("formGuideView('방유제')"),/내용: Ⅸ 방유제/);assert.doesNotMatch(run("formGuideView('과태료')"),/규칙 별표 9</)});
+test('실무 편람: 내용 검색과 과태료',()=>{equalExpr("formSearch('누설검사관').groups.flatMap(g=>g[2].map(x=>x[1]))",['별표 8']);assert.match(run("formGuideView('방유제')"),/내용: Ⅸ <mark>방유제<\/mark>/);assert.doesNotMatch(run("formGuideView('과태료')"),/규칙 별표 9</)});
 test('실무 편람: 파일 번호가 있으면 받기 단추, 형식이 다르면 버림',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA=readLawData({schema:1,checkedAt:'2026-12-24',values:[],changes:[],files:{'R|서식 32':[111,222],'R|서식 1':['1\"',2],'X|서식 2':[1,2]}});try{return [formGuideView('서식 32'),Object.keys(LAW_DATA.files).length]}finally{LAW_DATA=k}})()");assert.match(r[0],/LSW\/flDownload\.do\?flSeq=111/);assert.match(r[0],/flSeq=222/);assert.equal(r[1],1)});
 test('기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA={...LAW_DATA,values:[{key:'prevent.1',from:'2027-01-01',v:20}]};try{return ['2026-12-31','2027-01-01'].map(d=>dutyGuide(d).find(x=>x.n==='예방규정 작성·제출').f['1'][1])}finally{LAW_DATA=k}})()");assert.equal(String(r),'10배 이상,20배 이상')});
 test('설치 요약: 옥외탱크 60만 L·3,000배',()=>{const t=need('3',[['31','200','600000']]);for(const r of [/소화난이도 Ⅰ/,/고정식 포소화설비/,/보유공지: 12m/,/660,000 L/,/피뢰침/])assert.match(t,r);assert.doesNotMatch(t,/속보/)});

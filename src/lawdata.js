@@ -3,7 +3,7 @@
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
 const LAW_EMBED=/*__LAW_EMBED__*/null;
-let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{}};
+let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{},texts:[]};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
 const formPart=source=>{const m=String(source||'').match(/제(\d+)호(?:의(\d+))?서식/);return m?'서식 '+m[1]+(m[2]?'의'+m[2]:''):''};
@@ -15,8 +15,17 @@ function readLawData(d){
  const changes=d.changes.map(x=>{if(!LAW[x.law]||!PART_RE.test(x.part)||!validDate(x.ef)||!['auto','hold','wording','notice'].includes(x.kind))throw Error('개정 내역 형식 오류');return {id:x.law+'|'+x.part+'|'+x.ef,law:x.law,part:x.part,title:str(x.title,80),ef:x.ef,no:str(x.no,60),kind:x.kind,old:str(x.old,20000),new:str(x.new,20000),gone:x.gone===true,keys:Array.isArray(x.keys)?x.keys.filter(k=>LAW_BASE.values[k]):[]}}).sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:0);
  const versions={};for(const k of Object.keys(LAW))if(Array.isArray(d.versions?.[k]))versions[k]=d.versions[k].filter(validDate).slice(0,50);
  const files={};for(const [k,a] of Object.entries(d.files||{}))if(/^[RE]\|(별표|서식) \d+(의\d+)?$/.test(k)&&Array.isArray(a)&&a.length===2&&a.every(n=>Number.isInteger(n)&&n>=0&&n<1e12))files[k]=a;
- return {schema:1,files,checkedAt:d.checkedAt,app:/^\d{1,3}(\.\d{1,3}){1,2}$/.test(d.app||'')?d.app:'',versions,values,changes};
+ return {schema:1,texts:readLawTexts(d.texts),files,checkedAt:d.checkedAt,app:/^\d{1,3}(\.\d{1,3}){1,2}$/.test(d.app||'')?d.app:'',versions,values,changes};
 }
+// 새 시행본에서 달라진 글. 모양이 어긋난 항목만 버린다(판정에는 쓰지 않는다).
+function readLawTexts(a){
+ const okTable=l=>{const t=JSON.parse(l.slice(1));return Array.isArray(t)&&t.length<999&&t.every(r=>Array.isArray(r)&&r.length&&r.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&[c[1],c[2]].every(n=>Number.isInteger(n)&&n>0&&n<999)))};
+ const pick=(o,re)=>{const x={};for(const [p,t] of Object.entries(o||{})){if(!re.test(p)||typeof t!=='string'||t.length>2e5)continue;try{if(t.split('\n').every(l=>l[0]!=='⊞'||okTable(l)))x[p]=t}catch(e){}}return x};
+ return (Array.isArray(a)?a.slice(0,200):[]).filter(x=>x&&LAW[x.law]&&!LAW[x.law].fixed&&validDate(x.ef)&&x.ef>LAW[x.law].date).map(x=>({law:x.law,ef:x.ef,parts:pick(x.parts,/^(제\d+조(의\d+)?|별표 \d+(의\d+)?( 부표)?)$/),forms:pick(x.forms,/^(서식|별지) \d+(의\d+)?$/)})).sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:0);
+}
+// 오늘 시행 중인 글의 시행일. 새 글을 아직 받지 못한 시행본은 치지 않는다.
+const textsNow=(k,t=TODAY())=>LAW_DATA.texts.filter(x=>x.law===k&&x.ef<=t);
+const textDate=k=>textsNow(k).at(-1)?.ef||LAW[k].date;
 function val(key,date){let v=LAW_BASE.values[key].v;const d=validDate(date)?date:TODAY();for(const x of LAW_DATA.values)if(x.key===key&&x.from<=d)v=x.v;return v}
 const lawDate=c=>validDate(c?.basis)?c.basis:TODAY();
 const num=n=>Number(n).toLocaleString('ko-KR');

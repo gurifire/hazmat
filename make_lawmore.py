@@ -230,9 +230,13 @@ def annex(text,title,label):
         part=[]
         for l in [x for x in ls if x.strip()]+[None]:
             if l is None or (part and re.match(r'^\s*[┌┏┍┎]',l)):
-                if part and label=='별표 17' and any('대상물 구분' in x for x in part):part=refit(part)
+                fit=None
+                if part and label=='별표 17' and any('대상물 구분' in x for x in part):
+                    marks=[[c.strip() for c in re.split('[│┃]',x)[-13:-1]] for x in part[6:] if '─' not in x and re.search('[○△]',x)]
+                    try:part=refit(part);fit=marks
+                    except Exception:pass
                 T,sure=(table(part) if part else None) or (None,False)
-                if T and label=='별표 17' and any('대상물 구분' in x for x in part):sure=True  # refit으로 맞추고 원문과 ○ 자리를 대조한 표(test_refs.py)
+                if T and fit:sure=[[c[0] for c in r[-12:]] for r in T if r][3:]==fit  # 폭을 맞춘 표는 ○ 자리가 원문 줄과 모두 같을 때만 표로 싣는다
                 if T and chars(''.join(part)) and Counter(chars(''.join(part)))==Counter(chars(''.join(c[0] for r in T for c in r))):
                     if sure:out.append('⊞'+json.dumps([r for r in T if r],ensure_ascii=False,separators=(',',':')))
                     else:
@@ -250,9 +254,13 @@ def article(k,label,v):
     m=re.match(r'(제\s*\d+\s*조(?:의\s*\d+)?\s*\([^)]*\))\s*(.*)',out[0])
     if m:out[:1]=[m.group(1)]+([m.group(2)] if m.group(2) else [])
     return out
-MORE={};FORM={};bad=[]
-for k,d in FULL.items():
-    items=dict(d)
+def safe_annex(x,t,label):
+    """새 시행본의 모양이 예상과 달라 바꾸지 못하면 표 없이 글만 싣는다"""
+    try:return annex(x,t,label)
+    except Exception:return ['▦']+[s for l in clean(x).split('\n') if re.search('[가-힣]{2}',s:=re.sub(r'\s+',' ',BOX.sub(' ',l)).strip()) and not s.startswith('■')],1
+def convert(k,d):
+    """한 시행본 전체 → ({조문·별표: 글}, {서식: 글}, 표를 못 살린 곳). 앱에 부표를 빼고 실은 별표는 본문과 부표를 나눈다"""
+    text={};form={};bad=[];items=dict(d)
     if any(p.startswith('본문') for p in d):  # 조례·훈령: 조문이 한 덩어리로 온다
         items={p:v for p,v in d.items() if not p.startswith('본문')}
         for p,v in d.items():
@@ -261,23 +269,31 @@ for k,d in FULL.items():
                     m=re.match(r'\s*제\s*(\d+)\s*조(?:의\s*(\d+))?\s*\(',seg)
                     if m:items.setdefault('제'+m.group(1)+'조'+('의'+m.group(2) if m.group(2) else ''),{'t':'','x':[seg]})
     for p,v in items.items():
-        if p.startswith('별표') and '[부표' in v['x'][0] and '부표는' in HAVE.get(k,{}).get(p,''):  # 앱에 실린 별표에서 뺐던 부표
-            x=v['x'][0];x=x[x.index('[부표'):];t,f=annex(x,'',p+' 부표')
+        x=v['x'][0]
+        if p.startswith('별표') and '[부표' in x and '부표는' in HAVE.get(k,{}).get(p,''):
+            y=x[x.index('[부표'):];x=x[:x.index('[부표')];t,f=safe_annex(y,'',p+' 부표')
             if f:bad.append((k,p+' 부표',f))
-            MORE.setdefault(k,{})[p+' 부표']=p+' 부표 '+v['t']+'\n'+'\n'.join(t)
-        if p.startswith('부칙') or p in HAVE.get(k,{}):continue
+            text[p+' 부표']=p+' 부표 '+v['t']+'\n'+'\n'.join(t)
+        if p.startswith('부칙'):continue
         if p.startswith('제'):
             t=article(k,p,v)
             if len(t)<2 and re.search(r'삭제',''.join(v['x'])):continue
-            MORE.setdefault(k,{})[p]='\n'.join(t)
+            text[p]='\n'.join(t)
         elif p.startswith('별표'):
-            t,f=annex(v['x'][0],v['t'],p);
+            t,f=safe_annex(x,v['t'],p)
             if f:bad.append((k,p,f))
-            MORE.setdefault(k,{})[p]=p+' '+v['t']+'\n'+'\n'.join(t)
+            text[p]=p+' '+v['t']+'\n'+'\n'.join(t)
         else:  # 서식·별지: 찾기에만 쓴다. 칸 글을 줄로 푼다.
-            L=[l for l in clean(re.sub(r'\?',' ',v['x'][0])).split('\n') if l.strip() and not l.startswith('■')]
+            L=[l for l in clean(re.sub(r'\?',' ',x)).split('\n') if l.strip() and not l.startswith('■')]
             S=[re.sub(r'\s+',' ',x).strip() for l in L for x in re.split('[\u2500-\u257f]+',l)]
-            FORM.setdefault(k,{})[p]=v['t']+'\n'+'\n'.join(x for x in S if x)
+            form[p]=v['t']+'\n'+'\n'.join(x for x in S if x)
+    return text,form,bad
+bare=lambda s:re.sub(r'[^가-힣A-Za-z0-9○△]','',re.sub(r'"[^"]*",\d+,\d+',lambda m:m.group(0).rsplit(',',2)[0],s))
+def differ(old,new):
+    """두 시행본에서 글자가 달라진 조문만. 없어진 조문은 빈 글"""
+    return {p:new.get(p,'') for p in [*old,*(q for q in new if q not in old)] if bare(old.get(p,''))!=bare(new.get(p,''))}
+ALL={k:convert(k,d) for k,d in FULL.items()};bad=[b for a in ALL.values() for b in a[2]]
+MORE={k:m for k,(t,_,_) in ALL.items() if (m:={p:x for p,x in t.items() if p not in HAVE.get(k,{})})};FORM={k:f for k,(_,f,_) in ALL.items() if f}
 if __name__=='__main__':
     enc=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('\u2028','')
     q='/* make_lawmore.py가 만든 파일. 직접 고치지 않는다. 「법령 찾기」에서만 쓴다. ⊞로 시작하는 줄은 표([글,가로 합침,세로 합침]). */\n'
