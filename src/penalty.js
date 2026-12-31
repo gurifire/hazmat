@@ -1,8 +1,9 @@
 /* 위반사항별 처분 기준과 업무 진행 순서. 행정처분: 규칙 별표 2, 과태료: 영 별표 9(개정 조례 제14조), 벌칙: 법 제33~37조.
    test_guide.py가 금액·정지일수·형량을 법령 원문과 대조한다. */
-// 순서와 이름은 처분 흐름도(work-flow.js)와 같다. 저장된 값('행정처분' 등)은 바꾸지 않는다.
-const PENALTY_KINDS=[['시정명령','시정명령'],['행정처분','사용정지·허가취소 (경고·업무정지 포함)'],['과태료','과태료'],['과징금','과징금 (사용정지 대신)'],['벌칙','벌칙(형사입건)']];
-const kindName=k=>({'행정처분':'사용정지·허가취소','벌칙':'벌칙(형사입건)'})[k]||k;
+// [저장값, 이름, 법적 종류, 근거]. 이름은 법 제12조·제13조·제33~39조와 처리규정 제13조의 용어이고 순서와 함께 처분 흐름도(work-flow.js)와 같다. 저장값은 바꾸지 않는다.
+const PENALTY_KINDS=[['행정처분','허가취소·사용정지 등','행정처분','법 제12조'],['과징금','과징금처분','행정처분','법 제13조'],['시정명령','시정명령','행정처분','법 제14조·제26조 등'],['과태료','과태료','행정벌','법 제39조'],['벌칙','벌칙','행정벌','법 제33~37조']];
+const kindName=k=>(PENALTY_KINDS.find(x=>x[0]===k)||[])[1]||k;
+const kindSelect=v=>'<label class="field">1. 처분 종류<select data-field="disposition"><option value="">선택하세요</option>'+['행정처분','행정벌'].map(g=>optionHead(g)+PENALTY_KINDS.filter(x=>x[2]===g).map(x=>'<option value="'+x[0]+'" '+(x[0]===v?'selected':'')+'>'+x[1]+' ('+x[3]+')</option>').join('')).join('')+'</select></label>';
 const SUR='과징금'; // 위반사항과 정지일수는 행정처분 자료를 같이 쓴다.
 const OLD_DISPOSITION={'제조소등 설치허가 취소':'행정처분','탱크시험자 등록취소':'행정처분','사용정지·기타 행정처분':'행정처분','형사벌·수사의뢰':'벌칙','미정':''};
 const COUNT=['1차 위반','2차 위반','3차 이상 위반'];
@@ -125,7 +126,7 @@ function surchargeText(c,R){
  const s=surcharge(c,R.days),base='이용자에게 심한 불편을 주거나 공익을 해칠 우려가 있으면 사용정지 대신 2억원 이하 과징금 가능.';
  return base+(s?'\n허가수량 기준: '+prettyNumber(fmt(s.N,2))+'배, 1일 '+won(s.day)+' × '+R.days+'일 = '+won(s.total)+'(자가발전·자가난방은 절반)':'\n시설 유형과 허가 배수를 입력하면 금액이 계산됩니다.')+'\n매출액 기준: 1일 평균매출액 × '+R.days+'일 × 0.0574';
 }
-const kindText=x=>x.kind==='벌칙'?'벌칙(형사입건) · '+x.name+': '+x.pen+'(법 '+x.ref.slice(2)+')':kindName(x.kind)+' · '+x.name+': '+(x.deg?x.deg.map((d,i)=>d+' '+(x.kind==='과태료'?manwon(x.step[i]):x.step[i])).join(' / '):x.step[0]);
+const kindText=x=>x.kind==='벌칙'?'벌칙 · '+x.name+': '+x.pen+'(법 '+x.ref.slice(2)+')':kindName(x.kind)+' · '+x.name+': '+(x.deg?x.deg.map((d,i)=>d+' '+(x.kind==='과태료'?manwon(x.step[i]):x.step[i])).join(' / '):x.step[0]);
 // 같은 위반으로 함께 할 조치. 벌칙·과태료에서는 반대쪽(행정처분·시정명령)도 찾아 보여 준다.
 const alsoList=V=>[...new Set([...V.also.map(violation),...VIOLATIONS.filter(x=>x.also.includes(V.k)&&(V.kind==='벌칙'||x.kind==='시정명령'))])];
 const alsoText=V=>alsoList(V).map(kindText).join('\n');
@@ -209,7 +210,7 @@ function penaltyItems(c,base){
  }else{
   put('사전통지','A:제21·22조','청문 대상 아님. 처분 내용과 근거를 미리 알리고 의견제출 기한은 10일 이상');
   const sur=V.g===G1&&R.days;
-  put('의견 검토','A:제27조·제27조의2'+(sur?';L:제13조;R:제26조·별표 3의2':''),['제출한 의견에 상당한 이유가 있으면 처분에 반영','기한까지 의견이 없으면 의견이 없는 것으로 봄',sur&&surchargeText(c,R),sur&&'과징금으로 대신하면 처분 종류를 "과징금"으로 바꿔 그 순서대로 진행']);
+  put('의견 검토','A:제27조·제27조의2'+(sur?';L:제13조;R:제26조·별표 3의2':''),['제출한 의견에 상당한 이유가 있으면 처분에 반영','기한까지 의견이 없으면 의견이 없는 것으로 봄',sur&&surchargeText(c,R),sur&&'과징금으로 대신하면 처분 종류를 "과징금처분"으로 바꿔 그 순서대로 진행']);
  }
  put('내부 결재: 처분 결정',V.ref+(R.cancel?';A:제35조의2':';A:제27조의2'),(R.cancel?'청문 결과를':'제출한 의견을')+' 반영해 처분 내용을 결정','in');
  put('처분서 교부','A:제23·24·26조',['문서로 처분하고 근거와 이유 제시','행정심판·행정소송 제기 가능 여부와 절차, 기간 안내']);
@@ -219,7 +220,7 @@ function penaltyItems(c,base){
 // 기본 정보 단계: 처분 종류 → 위반사항 → 차수(신고 상태) → 결과
 function penaltyFields(c){
  const opts=violationsFor(c),groups=[...new Set(opts.map(v=>v.g))],V=violation(c.violation),R=penaltyResult(c);
- return select('disposition','1. 처분 종류',c.disposition,PENALTY_KINDS)+
+ return kindSelect(c.disposition)+
  (c.disposition?'<label class="field wide">2. 위반사항<select data-field="violation"><option value="">선택하세요</option>'+groups.map(g=>(groups.length>1?optionHead(g):'')+opts.filter(v=>v.g===g).map(v=>'<option value="'+v.k+'" '+(v.k===c.violation?'selected':'')+'>'+esc(v.name)+'</option>').join('')).join('')+'</select></label>':'')+
  (R&&V.deg?select('degree',V.deg[0]===COUNT[0]?'3. 위반 차수 (최근 '+(V.kind==='과태료'?'1':'2')+'년)':'3. 신고·신청 상태',c.degree,V.deg.map((d,i)=>[String(i+1),d])):'')+
  (R&&V.kind==='시정명령'?field('due','3. 명령 이행기한 (선택)',c.due||'','date'):'')+

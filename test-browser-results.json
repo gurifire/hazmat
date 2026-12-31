@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 199,
-  "total": 199,
+  "passed": 200,
+  "total": 200,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -473,6 +473,10 @@
     },
     {
       "name": "접이식 목록을 누르면 제목이 화면 위로 이동",
+      "pass": true
+    },
+    {
+      "name": "목록을 펼칠 때 누른 자리에서 튀지 않고 출발",
       "pass": true
     },
     {

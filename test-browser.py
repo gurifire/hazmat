@@ -71,7 +71,7 @@ with sync_playwright() as p:
         g.select_option('[data-field=facility]','10');g.fill('[data-field=manualRatio]','250');ok=ok and '24,000,000원' in g.inner_text('#penaltyBox')
         g.select_option('[data-field=disposition]','과태료');ok=ok and J("active().violation+active().degree")=='';g.select_option('[data-field=violation]','f4');g.select_option('[data-field=degree]','2');ok=ok and '350만원' in g.inner_text('#penaltyBox')
         test('처분 검토: 종류→위반→차수 선택, 금액·과징금 표시',lambda:ok)
-        J("window._k=[active().disposition,active().violation,active().degree]");g.select_option('[data-field=disposition]','과징금');g.select_option('[data-field=violation]','a4');g.select_option('[data-field=degree]','1');s1='과징금' in g.inner_text('#penaltyBox') and g.evaluate("[...document.querySelectorAll('[data-field=disposition] option')].map(o=>o.value).join()")==',시정명령,행정처분,과태료,과징금,벌칙';test('처분 종류에 과징금 선택',lambda:s1);g.select_option('[data-field=disposition]','과태료');g.select_option('[data-field=violation]','f4');g.select_option('[data-field=degree]','2')
+        J("window._k=[active().disposition,active().violation,active().degree]");g.select_option('[data-field=disposition]','과징금');g.select_option('[data-field=violation]','a4');g.select_option('[data-field=degree]','1');s1='과징금' in g.inner_text('#penaltyBox') and g.evaluate("[...document.querySelectorAll('[data-field=disposition] option')].filter(o=>!o.disabled).map(o=>o.value).join()")==',행정처분,과징금,시정명령,과태료,벌칙';test('처분 종류에 과징금 선택',lambda:s1);g.select_option('[data-field=disposition]','과태료');g.select_option('[data-field=violation]','f4');g.select_option('[data-field=degree]','2')
         g.click('main .step[data-step="2"]')
         for i in range(5):g.locator('.checkconfirm').nth(i).click()
         g.locator('[data-checknote]').first.fill('현장사진 3매');n=J("progress(active()).done")
@@ -162,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.43' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.44' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.43.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.44.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -344,7 +344,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.43.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.43.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.44.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.44.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -448,6 +448,17 @@ with sync_playwright() as p:
             q.evaluate("state.guide.tab='std';state.guide.facility='3';go('guide')");q.locator('.guide-part summary').nth(3).click();q.wait_for_timeout(1400);r.append(q.evaluate("(t=>t>=40&&t<200)(document.querySelectorAll('.guide-part')[3].getBoundingClientRect().top)"));q.locator('.guide-part summary').nth(4).click();q.wait_for_timeout(900);r.append(q.locator('.guide-part[open]').count()==2);c8.close()
         return all(r) or bool(print('목록 이동',r))
     test('접이식 목록을 누르면 제목이 화면 위로 이동',opened)
+    def steady():
+        JS="""async([open,sel,pos])=>{[...document.querySelectorAll('.flow-stage')].forEach((d,i)=>d.open=i===open);const t=document.querySelector(sel);scrollTo({top:scrollY+t.getBoundingClientRect().top-pos,behavior:'instant'});await new Promise(r=>setTimeout(r,100));let q=t.getBoundingClientRect().top,j=0;t.click();const t0=performance.now();while(performance.now()-t0<1400){await new Promise(requestAnimationFrame);const y=t.getBoundingClientRect().top;j=Math.max(j,Math.abs(y-q));q=y}return j}"""
+        r=[]
+        for w in (390,1280):
+            c8,q=page(w,800);q.evaluate("state.guide.tab='duty';state.guide.flow='fac';state.guide.facility='3';go('guide')")
+            for a in ([0,'#flow3 summary',500],[2,'#flow4 summary',600],[4,'#flow0 summary',500],[4,'[data-flow="1"]',300]):r.append(q.evaluate(JS,a))
+            q.evaluate("state.guide.flow='work';go('guide')")
+            for a in ([3,'[data-wf=usepart] summary',500],[7,'[data-wf=closure] summary',600]):r.append(q.evaluate(JS,a))
+            q.evaluate("go('enforce')");r.append(q.evaluate(JS,[1,'[data-wf=crime] summary',500]));c8.close()
+        return all(x<150 for x in r) or bool(print('튐',r))
+    test('목록을 펼칠 때 누른 자리에서 튀지 않고 출발',steady)
     # 뒤로가기
     c,g=page(360,780);J=g.evaluate;V=lambda:J("state.view+(state.view==='case'?state.step:'')")
     def back(n=1):

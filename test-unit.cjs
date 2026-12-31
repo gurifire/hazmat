@@ -57,8 +57,8 @@ test('처분 업무 진행 순서: 종류별 순서와 시정명령',()=>{const 
   const got=JSON.parse(run("JSON.stringify(checklist({..."+PEN(v[1],v[0],g)+",basis:'2027-03-01'}).map(v=>[v.title,v.who]))"));assert.deepEqual(got,want,v[0]+' '+g);
  }
  assert.deepEqual(Q('과징금','a4','1'),F('surcharge'));
- assert.deepEqual(JSON.parse(run("JSON.stringify(PENALTY_KINDS.map(x=>x[0]))")),['시정명령','행정처분','과태료','과징금','벌칙']);
- for(const [k,x] of [[0,'order'],[1,'stop'],[2,'fine'],[3,'surcharge'],[4,'crime']])assert.ok(run("PENALTY_KINDS["+k+"][1]").startsWith(W.find(y=>y.id===x).t));assert.deepEqual(W.map(x=>x.id),['all','order','stop','fine','surcharge','crime']);
+ assert.deepEqual(JSON.parse(run("JSON.stringify(PENALTY_KINDS.map(x=>x[0]))")),['행정처분','과징금','시정명령','과태료','벌칙']);
+ for(const [k,x] of [[0,'stop'],[1,'surcharge'],[2,'order'],[3,'fine'],[4,'crime']])assert.deepEqual([W.find(y=>y.id===x).t,W.find(y=>y.id===x).g],JSON.parse(run("JSON.stringify(PENALTY_KINDS["+k+"].slice(1,3))")));assert.deepEqual(W.map(x=>x.id),['all','stop','surcharge','order','fine','crime']);
  const X=(v,g,x)=>run("penaltyBox("+PEN('과징금',v,g,x)+")");assert.match(X('a4','2',"facility:'3',manualRatio:'5000'"),/과징금 54,000,000원/);assert.match(X('a4','3'),/과징금 대상 아님/);assert.match(X('a4','1'),/2억원 이하 과징금/);assert.ok(run("violationsFor({disposition:'과징금',basis:'2026-12-31'}).every(v=>v.g===G1)"));
  equalExpr("(c=>[c.disposition,c.violation,c.degree])(sanitizeCase({...makeCase('enforce'),disposition:'과징금',violation:'a4',degree:'2'}))",['과징금','a4','2']);
  const h=run("checklist("+PEN('시정명령','m1','',"due:'2026-12-30'")+").map(v=>v.hint).join('\\n')");assert.match(h,/1,500만원 이하 벌금\(법 제36조제5호\)/);assert.match(h,/사용정지 30일/);assert.match(h,/2027\. 1\. 6\.까지 확인/);

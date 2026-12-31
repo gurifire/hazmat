@@ -83,13 +83,26 @@ function flowView(fac){
  (s[0]==='done'&&MANAGER_EASY[fac]?'<h4>기능사·교육이수자·소방경력자도 안전관리자 가능</h4><p>'+esc(easyCond(MANAGER_EASY[fac]).replace(/제4류만/g,'제4류 위험물만'))+(/배/.test(MANAGER_EASY[fac])?'인 경우':'')+'</p>':'')+(s[0]==='done'&&ex?'<h4>예외</h4><p>'+esc(easyCond(ex))+'</p>':'')+'</details>').join('')+
  refRow(fac?'R:별표 '+f(fac).annex+'·별표 17;E:제15~18조·별표 6':'E:제6조·제8조·제15~18조;R:별표 17');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-flow]');const d=b&&$('#flow'+b.dataset.flow);if(d){d.open=true;showOpened(d)}});
-// 접이식 목록을 열면 어디서나 그 제목이 화면 위로 오게 움직인다. 흐름도는 연 것만 남기고 나머지를 접는다.
-function showOpened(d){
- if(d.classList.contains('flow-stage'))document.querySelectorAll('.flow-stage').forEach(x=>{if(x!==d)x.open=false});
- // 입력·결과 안의 작은 접이식은 펼친 내용이 이미 다 보이면 움직이지 않는다.
- const r=d.getBoundingClientRect();if(!d.matches('.flow-stage,.guide-part,.technical-panel,.reference-details')&&r.top>=90&&r.bottom<=innerHeight)return;
- glideTo(d,180,GLIDE_MS);
-}
 const GLIDE_MS=1000; // 접이식 목록을 열 때 이동 시간
-document.addEventListener('click',e=>{const s=e.target.closest('summary'),d=s?.parentElement;if(!d||d.open||e.target.closest('a,button'))return;setTimeout(()=>{if(d.open)showOpened(d)})});
+let glideEnd=0;
+// 접이식 목록 d를 열고 그 제목을 화면 위로 옮긴다. 흐름도는 연 것만 남기고 나머지를 접는다.
+// 위쪽 목록이 접히면 화면이 밀리므로, 누른 것(at)이 보이던 자리를 그대로 지킨 뒤 거기서 출발한다.
+function openAndGlide(d,at){
+ const e=document.documentElement,b=document.body,y=at.getBoundingClientRect().top,docTop=x=>x.getBoundingClientRect().top+scrollY;
+ clearTimeout(glideEnd);b.style.minHeight='';e.style.overflowAnchor=b.style.overflowAnchor='none';
+ if(d.classList.contains('flow-stage'))document.querySelectorAll('.flow-stage').forEach(x=>{if(x!==d)x.open=false});
+ d.open=true;
+ const max=Math.max(0,e.scrollHeight-innerHeight),from=Math.max(0,docTop(at)-y),r=d.getBoundingClientRect(),top=docTop(d)-from;
+ // 접힌 만큼 문서가 짧아져 제자리를 지킬 수 없으면 이동하는 동안만 아래를 늘려 둔다.
+ if(from>max)b.style.minHeight=from+innerHeight+'px';
+ scrollTo({top:from,behavior:'instant'});
+ // 입력·결과 안의 작은 접이식은 펼친 내용이 이미 다 보이면 움직이지 않는다.
+ const stay=from<=max&&!d.matches('.flow-stage,.guide-part,.technical-panel,.reference-details')&&top>=90&&top+r.height<=innerHeight;
+ if(!stay){const to=Math.max(0,Math.min(max,docTop(d)-180));glideTo(d,docTop(d)-to,GLIDE_MS)}
+ glideEnd=setTimeout(()=>{b.style.minHeight='';e.style.overflowAnchor=b.style.overflowAnchor=''},GLIDE_MS+150);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-flow]'),s=e.target.closest('summary'),d=b?$('#flow'+b.dataset.flow):s?.parentElement;
+ if(!d||!b&&(d.open||e.target.closest('a,button')))return;
+ e.preventDefault();openAndGlide(d,b||s);
+});

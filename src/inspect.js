@@ -213,7 +213,7 @@ function sanctions(c){
   let ks=low?[]:sanctionKeys(c,a).split(' ').filter(Boolean);
   ks=ks.flatMap(k=>{const V=violation(k);return V.kind==='행정처분'?[k,...V.also]:[k]}).filter(k=>c.permitMode!=='exempt'||violation(k).kind!=='행정처분');
   if(!ks.length)free.push(a.title);for(const k of ks)by.set(k,[...(by.get(k)||[]),a.title])}
- const order=['시정명령','행정처분','과태료','벌칙'];
+ const order=['행정처분','시정명령','과태료','벌칙'];
  return {low,free,list:[...by].map(([k,from])=>({V:violation(k),from})).sort((a,b)=>order.indexOf(a.V.kind)-order.indexOf(b.V.kind))};
 }
 const sanctionSteps=V=>V.deg?V.deg.map((d,i)=>d+': '+(V.kind==='과태료'?manwon(V.step[i]):V.step[i])):[V.step[0]];
