@@ -18,11 +18,15 @@ for mode,p in palettes.items():
 style=(src/'style.css').read_text()+'\n'+'\n'.join(tokens)+'\n'+(design/'live.css').read_text()
 d=ds[0];areas=' '.join('"'+r+'"' for r in d['areas']);cols=' '.join('minmax(0,'+str(c)+'fr)' for c in d['cols']);layout=d['layout']
 style+=f'\n@media(min-width:1060px){{body[data-layout="{layout}"] .desk{{grid-template-columns:{cols};grid-template-areas:{areas}}}}}'
-data='\n'.join((src/x).read_text() for x in ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','work-flow.js'])
+data='\n'.join((src/x).read_text() for x in ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','work-flow.js','manual.js'])
 meta=json.loads((root/'app.json').read_text());FILE=meta['name'].replace(' ','_')+'_V'+meta['version']+'.html'
 assert f"APP_VERSION='{meta['version']}'" in (src/'data.js').read_text(),'app.json과 src/data.js의 버전이 다릅니다'
 lf=root/'hazmat-law.json';law=json.loads(lf.read_text()) if lf.exists() else None
 if law and law.get('app')!=meta['version']:law['app']=meta['version'];lf.write_text(json.dumps(law,ensure_ascii=False,indent=1))
+man=root/'manual';short=lambda f:json.dumps(json.loads((man/f).read_text()),ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+from urllib.parse import quote
+for k,v in {'/*__MANUAL__*/{parts:[],quick:[]}':short('content.json'),'/*__MANUAL_POS__*/{}':short('shots.json'),'/*__MANUAL_PPT__*/':meta['url']+'manual/'+quote(meta['name']+'_사용설명서.pptx')}.items():
+ assert data.count(k)==1,k;data=data.replace(k,v)
 # 점검 자료가 있을 때만 내장
 data=data.replace('/*__LAW_EMBED__*/null',json.dumps(law,ensure_ascii=False).replace('</','<\\/'))
 app=(src/'app.js').read_text().replace('/*__LAW_REMOTE__*/',meta['url']+'hazmat-law.json');motion=(design/'motion.js').read_text();studio=(design/'live.js').read_text()+'\n'+(design/'strip.js').read_text()+'\n'+(design/'nav.js').read_text()+'\n'+(design/'install.js').read_text().replace('{{QR}}',(design/'qr.svg').read_text().strip())
@@ -47,9 +51,11 @@ def counter(page,allow,tag):
   assert page.count(a)==1,a;page=page.replace(a,b)
  return page
 pc=(design/'counter.js').read_text().replace('{{TRACK_DB}}',TRACK_DB)
-out=root/FILE;out.write_text(counter(html,"'sha256-"+b64encode(sha256(pc.encode()).digest()).decode()+"'",'<script>'+pc+'</script>'))
+pics=json.dumps({f.stem:'data:image/webp;base64,'+b64encode(f.read_bytes()).decode() for f in sorted((man/'shots').glob('*.webp'))})
+assert html.count('/*__PICS__*/{}')==1
+out=root/FILE;out.write_text(counter(html.replace('/*__PICS__*/{}',pics),"'sha256-"+b64encode(sha256(pc.encode()).digest()).decode()+"'",'<script>'+pc+'</script>'))
 (root/'design/palette.json').write_text(json.dumps(palettes,ensure_ascii=False,indent=2))
-(root/'index.html').write_text(counter(html,TRACK,'<script async src="'+TRACK+'"></script>'))  # GitHub Pages 첫 화면
+(root/'index.html').write_text(counter(html.replace('/*__PICS__*/{}','{}'),TRACK,'<script async src="'+TRACK+'"></script>'))  # GitHub Pages 첫 화면
 print(out, out.stat().st_size)
 (root/'sw.js').write_text(fill((src/'sw.template.js').read_text()))
 (root/'app.webmanifest').write_text(json.dumps({'id':'./','name':meta['name'],'short_name':meta['short_name'],'description':meta['tagline'],'lang':'ko','start_url':'./','scope':'./','display':'standalone','related_applications':[{'platform':'webapp','url':meta['url']+'app.webmanifest'}],'background_color':'#101113','theme_color':'#101113','icons':[{'src':f'icons/icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in (192,512) for p in ('any','maskable')]},ensure_ascii=False,indent=1))
