@@ -472,3 +472,4 @@ body{--exempt:var(--blue)}
 details.wf{margin:0 0 12px}.wf>.refs{gap:2px 14px;min-height:0;padding:0}
 #guideBody details.wf{margin:0}
 body[data-appearance=light] :is(.wf,.wf-legend){--in:#1f5fa8;--sb:#23713f;--gw:#5d6570}
+details{scroll-margin-top:90px}.flow-what{color:var(--muted);font-size:15px;line-height:1.5;word-break:keep-all}.flow-tip{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:15px;line-height:1.6;word-break:keep-all}.flow-stage li{line-height:1.5}

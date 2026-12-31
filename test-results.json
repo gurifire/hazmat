@@ -650,6 +650,10 @@
       "pass": true
     },
     {
+      "name": "시설별 업무흐름도: 조건을 풀어 쓰고 모든 업무에 설명",
+      "pass": true
+    },
+    {
       "name": "업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거",
       "pass": true
     },
@@ -778,7 +782,7 @@
       "pass": true
     }
   ],
-  "passed": 194,
-  "total": 194,
+  "passed": 195,
+  "total": 195,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

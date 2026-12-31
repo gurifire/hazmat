@@ -297,18 +297,22 @@ test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치
  for(const [id,duty] of [['prevention','예방규정 작성·제출'],['technology','한국소방산업기술원 기술검토'],['evaluation','예방규정 이행실태 평가']])for(let i=1;i<14;i++){
   const r=run("(()=>{const g=dutyGuide('2026-12-24').find(x=>x.n==='"+duty+"').f['"+i+"'],n=g?g[0]:null,at=q=>dutyStatus({...makeCase('install'),facility:'"+i+"',samePlace:'yes',gen:'other',materials:[{mid:'31',d:'200',q:String(q),confirm:true}]},'"+id+"');if(n===null)return [at(200*5000),'no'];const lim=n>=1e9?n-1e9:200*n;return n===0?[at(200),'yes']:[at(lim)+at(lim-1),'yesno']})()");
   assert.equal(r[0],r[1],duty+' '+i)}});
-test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("flowView('7')");assert.match(h,/용량·수량 한도<\/b><span class="flow-cond">알킬알루미늄등 1,900L 미만/);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
+test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("flowView('7')");assert.match(h,/용량·수량 한도<\/b><span class="flow-what">[^<]+<\/span><span class="flow-cond">알킬알루미늄등 1,900L 미만/);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
 test('시설별 업무흐름도: 모든 업무가 빠짐없이 한 단계에만 들어감',()=>{
  for(let i=0;i<14;i++){const [names,h]=JSON.parse(run("(()=>{const i='"+(i||'')+"';return JSON.stringify([dutyGuide(TODAY()).filter(x=>!i||x.f[i]).map(x=>x.n),flowView(i)])})()"));
   for(const n of names)if(n!=='설치허가, 변경허가, 완공검사')assert.equal(h.split('<b>'+n).length-1>=1&&h.split('<li><b>'+n+(h.includes('<li><b>'+n+'</b>')?'</b>':'')).length-1,1,i+' '+n);
   for(const n of ['설치허가 신청','완공검사 신청','위치·구조·설비 변경허가','지위승계 신고','용도폐지 신고'])assert.ok(h.includes(n))}
  const g=run("flowView('10')");assert.match(g,/별표 13/);assert.doesNotMatch(g,/별표 (?:7|9|10|14)<|기술검토서/);for(let i=1;i<14;i++){const v=run("flowView('"+i+"')"),n=['2','8','11','12'].includes(String(i))?4:5;assert.equal(v.split('class="flow-node"').length-1,n,'단계 '+i);assert.equal(v.split('<details').length-1,n);assert.equal(v.includes('탱크안전성능검사'),n===5);assert.doesNotMatch(v,/해당 없음|사용 준비/);assert.ok(v.includes('<i>'+n+'</i>')&&!v.includes('<i>'+(n+1)+'</i>'))};assert.match(run("flowView('13')"),/피뢰설비[^]*?별표 4/)});
+test('시설별 업무흐름도: 조건을 풀어 쓰고 모든 업무에 설명',()=>{
+ assert.equal(run("dutyGuide(TODAY()).filter(x=>x.n!=='설치허가, 변경허가, 완공검사'&&!flowWhat(x.n)).length"),0);
+ for(let i=0;i<14;i++){const h=run("flowView('"+(i||'')+"')").replace(/<p class="flow-tip">.*?<\/p>/g,'');for(const m of h.matchAll(/.{8}[\d,]+배/g))assert.match(m[0],/지정수량의|제1석유류/,i+' '+m[0]);assert.doesNotMatch(h,/전부 해당/)}
+ assert.match(run("flowView('9')"),/경보설비<\/b>[^]*?지정수량의 10배 이상이면 해당/)});
 test('업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거',()=>{
  const W=(k,d)=>JSON.parse(run("JSON.stringify(workFlows('"+k+"','"+d+"'))")),by=(a,id)=>a.find(x=>x.id===id),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n;
  for(const d of ['2026-12-31','2027-03-01'])for(const k of ['enforce','work'])for(const x of W(k,d)){assert.ok(nodes(x).every(n=>run("!!WORK_ICON['"+n[0]+"']")&&n[1]&&n[2]&&!/undefined|NaN|null/.test(n[2])),x.t);const h=run("wfBody(workFlows('"+k+"','"+d+"').find(x=>x.id==='"+x.id+"'))");assert.match(h,/class="refs">\s*<(?:a|button)/,x.t);assert.doesNotMatch(h,/undefined|결과 보고/)}
  const e=W('enforce','2026-12-31');for(const id of ['fine','surcharge','crime']){const n=by(e,id).n,i=n.findIndex(x=>x[1]==='처분 요청');assert.equal(n[i-1][3],'in');assert.ok(!n[i][3]);assert.ok(n.slice(i+1).every(x=>/^sb/.test(x[3])))}
  assert.ok(by(e,'stop').b[1][1].some(x=>x[1]==='청문 요청 및 청문 통지'&&/법무담당관/.test(x[2])));
- const w=W('work','2026-12-31');assert.equal(by(w,'install').n[4][2],'처리 5일, 기술검토서 3일');assert.equal(by(w,'temporary').n.at(-1)[2],'90일 이내');assert.equal(by(w,'closure').n[0][2],'폐지일부터 14일 이내');
+ const w=W('work','2026-12-31');for(const t of ['변경허가·변경신고','안전관리자 선임·해임'])assert.ok(w.some(x=>x.t===t));assert.equal(by(w,'install').n[4][2],'처리 5일, 기술검토서 3일');assert.equal(by(w,'temporary').n.at(-1)[2],'90일 이내');assert.equal(by(w,'closure').n[0][2],'폐지일부터 14일 이내');
  assert.ok(by(w,'minor').n.some(x=>x[1]==='시정보완 명령'));assert.ok(!by(W('work','2027-02-17'),'minor').n.some(x=>/시정보완|사전통지/.test(x[1])));
  assert.match(run("flowView('5')"),/탱크를 묻기 전에 신청/);assert.match(run("flowView('10')"),/지하탱크는 묻기 전/);assert.doesNotMatch(run("flowView('2')"),/묻기 전/)});
 test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
