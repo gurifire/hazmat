@@ -35,17 +35,6 @@ const O2='제2석유류·제3석유류·제4석유류·동식물유류';
 const MANAGER_EASY={'1':'제4류만 5배 이하','2':'제4류만 5배 이하, 또는 알코올류·'+O2+'만 40배 이하','3':'제4류만 5배 이하, 또는 '+O2+'만 40배 이하','4':'제4류만 5배 이하, 또는 '+O2+'만','5':'제4류만 40배 이하, 또는 제1석유류·알코올류·'+O2+'만 250배 이하','6':'제4류만','8':'제4류만 40배 이하','10':'모든 주유취급소','11':'제4류만 5배 이하, 또는 제1석유류·알코올류·'+O2+'만','13':'보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외) 50배 이하(제1석유류·알코올류 10배 이하), 제4류만 10배 이하, '+O2+'만 20배 이하, 농어촌 자가발전시설'};
 const guideHold=(r,D)=>holdsFor(r,D).length?' <span class="needs-open">개정, 원문 확인</span>':'';
 const refRow=r=>'<section class="guide-row"><h3>원문</h3><div class="refs">'+refs(r)+'</div></section>';
-function dutyGuideView(fac){
- const D=TODAY(),V=k=>val(k,D),all=dutyGuide(D);
- if(!fac)return '<div class="guide-list">'+all.map(x=>{const g=new Map();for(const i of ALL_FAC)if(x.f[i]){const [o,t]=x.f[i];if(!g.has(t))g.set(t,{o,f:[]});g.get(t).f.push(f(i).name)}
-  return '<section class="guide-row"><h3>'+esc(x.n)+guideHold(x.r,D)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v.f.length>=12?'모든 시설'+(v.f.length<13?'('+ALL_FAC.filter(i=>!x.f[i]).map(i=>f(i).name).join(', ')+' 제외)':''):v.f.join(', '))+'</dd></div>').join('')+'</dl></section>'}).join('')+refRow('E:제6조·제8조·제15~18조;R:별표 17')+'</div>';
- const g=new Map();for(const x of all)if(x.f[fac]){const [o,t]=x.f[fac],lim=o===1e12,k=lim?x.n:t;if(!g.has(k))g.set(k,{o,a:[]});g.get(k).a.push(esc(lim?t:x.n)+guideHold(x.r,D))}
- const ex=fac==='13'?'예방규정은 보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외)만 '+V('prevent.exMax')+'배 이하(제1석유류·알코올류 '+V('prevent.exLimited')+'배 이하) 취급하면 제외. 자체소방대는 보일러 소비 등 일부 제외':'';
- return '<div class="guide-list"><section class="guide-row guide-glance"><h3>'+esc(f(fac).name)+'</h3><dl>'+[...g].sort((a,b)=>a[1].o-b[1].o).map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd>'+v.a.join(' / ')+'</dd></div>').join('')+
- (ex?'<div><dt>예외</dt><dd>'+esc(ex)+'</dd></div>':'')+
- (MANAGER_EASY[fac]?'<div><dt>기능사·교육이수자·소방경력자도 안전관리자 가능</dt><dd>'+esc(MANAGER_EASY[fac])+'</dd></div>':'')+'</dl></section>'+
- refRow('R:별표 '+f(fac).annex+'·별표 17;E:제15~18조·별표 6')+'</div>';
-}
 function parseGuide(raw){const G={};let c,p;for(const l of raw.split('\n')){if(!l)continue;if(l[0]==='@'){c=G[l.slice(1)]=[];continue}const i=l.indexOf('|');if(l[0]==='='){p={k:l.slice(1,i),t:l.slice(i+1),a:[]};c.push(p)}else (p&&c.length?p.a:c).push([l.slice(0,i),l.slice(i+1)])}return G}
 const GUIDE=parseGuide(GUIDE_TEXT+GUIDE_TEXT2),FIRE=(()=>{const G={};let c;for(const l of FIRE_TEXT.split('\n')){if(!l)continue;if(l[0]==='@')c=G[l.slice(1)]=[];else{const i=l.indexOf('|');c.push([l.slice(0,i),l.slice(i+1)])}}return G})();
 const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl>'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl></details>').join('');
@@ -129,10 +118,10 @@ function formGuideView(raw){
 function guideView(){
  const s=state.guide,tab=s.tab,fac=s.facility;
  const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 주유취급소, 방유제, 과태료, 서식 32"></label>':
- '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설(업무별로 보기)</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?''+optionHead('모든 시설 공통')+'<option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option>':'')+'</select></label>';
+ '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?''+optionHead('모든 시설 공통')+'<option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option>':'')+'</select></label>';
  main.innerHTML=head('실무 편람','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "위험물 업무판단"을 쓰세요.')+
- '<div class="tooltabs guide-tabs">'+[['duty','시설별 업무'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
- '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?dutyGuideView(fac==='0'?'':fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
+ '<div class="tooltabs guide-tabs">'+[['duty','시설별 업무흐름도'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
+ '<div class="card guide-pick">'+pick+'</div><div id="guideBody">'+(tab==='duty'?flowView(fac==='0'?'':fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
  $('#guideFacility')?.addEventListener('change',e=>{s.facility=e.target.value;render()});
  $('#formSearch')?.addEventListener('input',e=>{s.q=e.target.value;$('#guideBody').innerHTML=formGuideView(s.q)});
 }

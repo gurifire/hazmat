@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=__dirname, nodes=new Map(), listeners={};
 function node(sel){if(!nodes.has(sel))nodes.set(sel,{innerHTML:'',textContent:'',style:{},value:'',classList:{remove(){},toggle(){}},addEventListener(){},querySelectorAll(){return[]}});return nodes.get(sel)}
 const ctx=vm.createContext({console,TextEncoder,TextDecoder,Intl,Date,Math,JSON,Number,String,Array,Object,Map,Set,RegExp,BigInt,Blob,URL,Error,parseInt,parseFloat,confirm:()=>true,setTimeout:()=>0,clearTimeout(){},document:{querySelector:node,addEventListener:(k,f)=>listeners[k]=f},window:{addEventListener(){},scrollTo(){},print(){}},});
-for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
+for(const file of ['materials.js','lawbase.js','data.js','lawdata.js','lawtext.js','lawtext-law.js','lawtext-ord.js','lawtext-annex.js','deadline.js','criteria.js','needs.js','hints.js','penalty.js','mix.js','minor.js','xlsx.js','compare.js','hwpx.js','inspect.js','guide-text.js','guide-text2.js','guide.js','guide-flow.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8'),ctx,{filename:file});
 const run=(s)=>vm.runInContext(s,ctx);
 const results=[];
 function test(name,fn){try{fn();results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}}
@@ -245,7 +245,7 @@ test('탱크 기초·지반 및 용접부 100만L 경계',()=>equalExpr("[st(oc(
 test('대상에서 비대상으로 바뀌면 저장된 정기점검 기한 무효화',()=>{run("var z=oc(3000000,{eventType:'6',eventDate:'2026-12-23'});z.materials[0].q='30000';syncTiming(z)");equalExpr("[z.eventType,z.eventDate,deadlineFor(z)]",['','',''])});
 test('임시저장 검토에서 소방검사로 넘길 때 허가시설로 오인하지 않음',()=>{run("var tt=makeCase('temporary');tt.facility='2';var ti=makeCase('inspection');copyDutyContext(tt,ti)");equalExpr("[ti.permitMode,legalDuties(ti).map(x=>x.id)]",['temp',['tempManager','tempPeriod','tempStorage']])});
 test('기술기준 통합: 허가시설은 설치·구조 기준 한 곳, 임시저장은 준용 목록 유지',()=>{equalExpr("technicalPanel(oc(30000))",'');for(let n=1;n<14;n++)assert.equal((run("needsBlock({...makeCase('install'),facility:'"+n+"'})").match(/함께 볼 위치·구조 기준/g)||[]).length,1);assert.match(run("technicalPanel({...oc(30000),facility:'8',permitMode:'temp'})"),/별표 11/)});
-test('기준·서식: 다른 시설 이야기와 상세 설명이 섞이지 않음',()=>{for(let n=1;n<14;n++){const h=run("dutyGuideView('"+n+"')");assert.doesNotMatch(h,/검토 시작/);if(n!==7)assert.doesNotMatch(h,/이동탱크저장소/)}assert.doesNotMatch(run("standardGuideView('7')"),/모든 시설 공통|수평거리 25m/);assert.match(run("standardGuideView('0')"),/모든 시설 공통/)});
+test('기준·서식: 다른 시설 이야기와 상세 설명이 섞이지 않음',()=>{for(let n=1;n<14;n++){const h=run("flowView('"+n+"')");assert.doesNotMatch(h,/검토 시작/);if(n!==7)assert.doesNotMatch(h,/이동탱크저장소/)}assert.doesNotMatch(run("standardGuideView('7')"),/모든 시설 공통|수평거리 25m/);assert.match(run("standardGuideView('0')"),/모든 시설 공통/)});
 test('검토함: 연 검토가 있으면 이어서 하기, 없으면 숨김',()=>{run("var kc=state.cases,ka=state.active;state.cases=[];state.active=null;go('cases')");assert.doesNotMatch(node('#main').innerHTML,/이어서 하기/);run("newCase('install');go('cases')");assert.match(node('#main').innerHTML,/이어서 하기/);run("state.cases=kc;state.active=ka")});
 test('동일 연계 업무 중복 제거 및 정기점검·정기검사 통합 버튼',()=>{let a=JSON.parse(JSON.stringify(run("routeTasks(oc(3000000))")));assert.equal(a.length,new Set(a.map(x=>x.id)).size);assert.equal(a.filter(x=>x.id==='periodic').length,1);assert.ok(a.find(x=>x.id==='periodic').reasons.length>=2);});
 test('수량 갱신에 필요한 법정대상 및 업무 후보 연동',()=>{equalExpr("[routeTasks(oc(30000)).some(x=>x.id==='periodic'),routeTasks(oc(3000000)).some(x=>x.id==='periodic')]",[false,true]);});
@@ -293,11 +293,16 @@ test('소량위험물: 배수 경계, 저장 방식별 항목, 종전·개정 �
  run("var mf="+C(500)+";checklist(mf).forEach(a=>mf.checks[a.id]={status:'ok',note:''})");equalExpr("[blockers(mf).length,nextSteps(mf).length]",[0,1]);run("mf.checks[checklist(mf)[1].id].status='fix'");assert.match(run("resultBody(mf)"),/시정보완 명령/);assert.match(run("resultBody(mf)"),/1차 50만원/);
  assert.ok(run("routeTasks({...oc(100),facility:''}).some(x=>x.id==='minor')"));assert.ok(!run("routeTasks(oc(3000000)).some(x=>x.id==='minor')"))});
 test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치',()=>{
- for(let i=0;i<14;i++)for(const v of ['dutyGuideView(i?String(i):"")','standardGuideView(String(i||1))']){const h=run('((i)=>'+v+')('+i+')');assert.ok(h.length>800);assert.doesNotMatch(h,/undefined|NaN|null/)}
+ for(let i=0;i<14;i++)for(const v of ['flowView(i?String(i):"")','standardGuideView(String(i||1))']){const h=run('((i)=>'+v+')('+i+')');assert.ok(h.length>800);assert.doesNotMatch(h,/undefined|NaN|null/)}
  for(const [id,duty] of [['prevention','예방규정 작성·제출'],['technology','한국소방산업기술원 기술검토'],['evaluation','예방규정 이행실태 평가']])for(let i=1;i<14;i++){
   const r=run("(()=>{const g=dutyGuide('2026-12-24').find(x=>x.n==='"+duty+"').f['"+i+"'],n=g?g[0]:null,at=q=>dutyStatus({...makeCase('install'),facility:'"+i+"',samePlace:'yes',gen:'other',materials:[{mid:'31',d:'200',q:String(q),confirm:true}]},'"+id+"');if(n===null)return [at(200*5000),'no'];const lim=n>=1e9?n-1e9:200*n;return n===0?[at(200),'yes']:[at(lim)+at(lim-1),'yesno']})()");
   assert.equal(r[0],r[1],duty+' '+i)}});
-test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("dutyGuideView('7')");assert.match(h,/<dt>용량·수량 한도<\/dt><dd>알킬알루미늄등 1,900L 미만/);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
+test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("flowView('7')");assert.match(h,/용량·수량 한도<\/b><span class="flow-cond">알킬알루미늄등 1,900L 미만/);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
+test('시설별 업무흐름도: 모든 업무가 빠짐없이 한 단계에만 들어감',()=>{
+ for(let i=0;i<14;i++){const [names,h]=JSON.parse(run("(()=>{const i='"+(i||'')+"';return JSON.stringify([dutyGuide(TODAY()).filter(x=>!i||x.f[i]).map(x=>x.n),flowView(i)])})()"));
+  for(const n of names)if(n!=='설치허가, 변경허가, 완공검사')assert.equal(h.split('<b>'+n).length-1>=1&&h.split('<li><b>'+n+(h.includes('<li><b>'+n+'</b>')?'</b>':'')).length-1,1,i+' '+n);
+  for(const n of ['설치허가 신청','완공검사 신청','위치·구조·설비 변경허가','지위승계 신고','용도폐지 신고'])assert.ok(h.includes(n))}
+ const g=run("flowView('10')");assert.match(g,/별표 13/);assert.doesNotMatch(g,/별표 (?:7|9|10|14)<|기술검토서/);assert.match(run("flowView('2')"),/flow-node off/);assert.match(run("flowView('13')"),/피뢰설비[^]*?별표 4/)});
 test('기준·서식: 별표·서식 찾기와 공식 링크',()=>{const h=run("formGuideView('과태료')");assert.match(h,/별표 9/);assert.doesNotMatch(h,/서식 32/);assert.match(run("formGuideView('서식 32')"),/선임신고서/);assert.match(run("formGuideView('zzz')"),/찾는 별표/);
  for(const m of run("formGuideView('')").matchAll(/href="([^"]+)"/g))assert.match(m[1],/^https:\/\/www\.law\.go\.kr\//)});
 test('실무 편람: 시설 13종 검색에 전용·공통 별표와 서식이 모두 나옴',()=>{
