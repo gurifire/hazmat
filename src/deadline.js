@@ -52,11 +52,13 @@ function filingCalc(index,date,midnight=false,extra=''){
  for(let i=0;i<30;i++){const h=calendarCheck(result,extra);if(h.error)return {error:h.error,base};if(!h.closed)return {event:date,date:result,base,prior,skipped,rule:filingText(index,date),ref:d[2],midnight:!!midnight};skipped.push(result+' '+h.name);result=dayAdd(result,prior?-1:1)}
  return {error:'연속 휴일 범위 확인 필요',base};
 }
-function validReceipt(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&validDate(s.slice(0,10))&&Number(s.slice(11,13))<24&&Number(s.slice(14,16))<60}
+function validReceipt(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&validDate(s.slice(0,10))&&(Number(s.slice(11,13))<24&&Number(s.slice(14,16))<60||s.endsWith('T24:00'))}
+// 24:00은 고른 그대로 저장하고, 계산은 다음 날 0시로 한다.
+function receiptDay(s){s=String(s||'');const d=s.slice(0,10);return s.endsWith('T24:00')&&validDate(d)?dayAdd(d,1):d}
 function hm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function processingCalc(receipt,days,extra='',opts={}){
  if(!validReceipt(receipt))return {error:'정식 접수 일시를 입력하세요.'};if(!Number.isInteger(days)||days<0||days>365)return {error:'공식 처리기간을 확인하세요.'};if(!extrasValid(extra))return {error:'추가 휴일 입력 형식을 확인하세요.'};
- let date=receipt.slice(0,10),min=Number(receipt.slice(11,13))*60+Number(receipt.slice(14,16)),skipped=[];
+ let date=receiptDay(receipt),min=Number(receipt.slice(11,13))%24*60+Number(receipt.slice(14,16)),skipped=[];
  let remaining=days===0?180:days<=5?days*480:days;const hourly=days<=5;
  // Approved adjustment is not automatically inferred from calendar dates; user enters verified net exclusions/extension in same unit.
  let delta=Number(opts.adjust||0);
@@ -76,7 +78,7 @@ const procDays=(p,date)=>LAW_BASE.values['proc.'+p.id]?val('proc.'+p.id,date):p.
 function procedureDays(p,manual,actual,date){if(!p)return null;if(typeof p.days==='string'){let n=Number(actual),add=p.days==='actual10'?10:5;return /^\d{1,3}$/.test(String(actual))&&n>=1&&n+add<=365?n+add:null}if(p.days!==null)return procDays(p,date);return /^\d{1,3}$/.test(String(manual))&&Number(manual)>=0&&Number(manual)<=365?Number(manual):null}
 function processLabel(p,date){return !p?'조건 선택 필요':p.days===0?'즉시 (3근무시간)':typeof p.days==='number'?'유기 · '+procDays(p,date)+'일':p.days==='actual10'?'유기 · 실제검사기간 + 10일':p.days==='actual5'?'유기 · 실제검사기간 + 5일':'공식 기간 확인 필요'}
 function selectedProc(o,task){let p=PROCESS.find(x=>x.id===o.procId&&(!task||x.task===task));if(!p&&task&&o.procId===undefined)p=PROCESS.find(x=>x.id===defaultProc(task,o.facility));if(p&&task&&['install','change'].includes(task)){if(o.facility==='12')p=PROCESS.find(x=>x.id===task+'Transfer');else if(p.id.endsWith('Transfer'))p=null;}return p}
-function processResult(o,task){const p=selectedProc(o,task);const days=procedureDays(p,o.manualDays,o.actualDays,String(o.receipt||'').slice(0,10));
+function processResult(o,task){const p=selectedProc(o,task);const days=procedureDays(p,o.manualDays,o.actualDays,receiptDay(o.receipt));
  if(!p)return {error:'민원 세부 유형을 선택하세요.'};
  if(typeof p.days==='string'&&days===null)return {error:p.detail+' — 관서에서 공식 확인한 실제검사기간(일)을 입력하세요.'};
  if(days===null)return {error:'처리기간 공식 근거 확인 후 직접 입력하세요.'};

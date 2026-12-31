@@ -390,6 +390,10 @@
       "pass": true
     },
     {
+      "name": "접수 24:00은 다음 날 0시와 같은 처리기한",
+      "pass": true
+    },
+    {
       "name": "신고와 처리기한 별도 저장 및 표시",
       "pass": true
     },
@@ -762,7 +766,7 @@
       "pass": true
     }
   ],
-  "passed": 190,
-  "total": 190,
+  "passed": 191,
+  "total": 191,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
