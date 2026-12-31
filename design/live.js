@@ -1,11 +1,11 @@
 /* Fixed final release: one Tankfield animation, D01 layout, no comparison UI. */
 let colorMode=prefs().appearance==='light'?'light':'dark';
 function art(d){return '<div class="motion-art" aria-hidden="true"><canvas data-motion-art="m01" width="310" height="270"></canvas></div>'}
+// 순서: 먼저 알아보기(업무 안내·설명서) → 검토하기(검토·판단·계산) → 처분 → 서식·법령
 const FIELD_MENU=[
- ['home','◈','홈'],
- // 순서: 일을 처리하는 메뉴 → 계산·판단 → 찾아보기
- ['tasks','＋','새 검토'],['cases','▤','검토함'],['enforce','!','행정처분'],
- ['calc','∑','위험물 업무판단'],['tools','◷','실무 계산기'],['guide','▦','업무 안내'],['sources','§','법령·개정 내역'],['manual','?','사용설명서']
+ ['home','◈','홈'],['guide','▦','업무 안내'],['manual','?','사용설명서'],
+ ['tasks','＋','새 검토'],['cases','▤','검토함'],['calc','∑','위험물 업무판단'],['tools','◷','실무 계산기'],
+ ['enforce','!','행정처분'],['forms','▥','별표·서식'],['sources','§','법령·개정 내역']
 ];
 renderNav=function(){
  const current=['report','case'].includes(state.view)?'cases':state.view;
@@ -14,7 +14,7 @@ renderNav=function(){
 }
 home=function(){
  const d=TANKFIELD_BASE;
- const tiles=[['calc','∑','위험물 업무판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','실무 계산기','신고·처리기한, 지정수량 배수, 임시저장 종료일'],['guide','▦','업무 안내','업무흐름도, 시설별 기준, 별표·서식 받기'],['sources','§','법령·개정 내역','법령 원문, 개정 및 검증 자료'],['manual','?','사용설명서','처음이면 여기부터 보세요']];
+ const tiles=[['guide','▦','업무 안내','업무 순서와 시설별 기준'],['manual','?','사용설명서','처음이면 여기부터 보세요'],['calc','∑','위험물 업무판단','품목별 지정수량과 시설 의무 확인'],['tools','◷','실무 계산기','신고·처리기한, 지정수량 배수, 임시저장 종료일'],['forms','▥','별표·서식','신청서·신고서를 한글이나 PDF로 받기'],['sources','§','법령·개정 내역','법령 원문, 개정 및 검증 자료']];
  main.innerHTML=lawAlert()+lateAlert()+'<div class="desk"><section class="hero"><div class="hero-copy"><h1><span>수량과 시설만 넣으면</span><span>위험물 기준이 한눈에</span></h1><p>지정수량 배수와 법정의무, 설치할 설비, 처리기한을 법령 근거와 함께 보여줍니다.</p>'+button('새 검토 시작','new-menu','primary')+'</div>'+art(d)+'</section><section class="stats desk-status" aria-label="검토 현황">'+CASE_FILTERS.slice(1).map(([k,label])=>'<button type="button" class="stat '+(['fix','soon'].includes(k)?'warn':'')+'" data-action="case-filter" data-filter="'+k+'" aria-label="'+label+' '+caseCount(k)+'건, 검토함 보기"><span>'+label+'</span><strong>'+caseCount(k)+'</strong><span class="stat-arrow" aria-hidden="true">↗</span></button>').join('')+'</section><section class="desk-actions"><div class="sectionhead"><h2>판단 지원</h2></div><div class="desk-tiles">'+tiles.map(([v,i,t,desc])=>'<button class="tile" data-view="'+v+'"><span class="ticon" aria-hidden="true">'+i+'</span><div><strong>'+t+'</strong><p>'+desc+'</p></div><span class="go" aria-hidden="true">›</span></button>').join('')+'</div></section><section class="desk-records"><div class="sectionhead"><h2>최근 검토</h2>'+button('검토함 열기','case-list','small')+'</div>'+caseList([...state.cases].reverse().slice(0,3),false)+'</section></div>';
 }
 // 흐름도 머리가 고정될 높이: 위 띠가 고정된 휴대폰은 그 아래, 그 밖은 화면 맨 위(상태 표시줄 아래)

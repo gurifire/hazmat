@@ -1,4 +1,4 @@
-/* 실무 편람: ① 수량·용량별 업무 ② 시설별 위치·구조·설비, 소화설비 ③ 업무별 별표·서식
+/* 실무 편람: ① 수량·용량별 업무 ② 시설별 위치·구조·설비, 소화설비 ③ 업무별 별표·서식(별도 메뉴)
    ①의 기준값은 val()로 읽으므로 법령 개정이 자동 반영된다. ②의 문장은 guide-text*.js(원문 요약). */
 const ALL_FAC=FACILITIES.map(x=>x.id),facMap=(ids,v)=>Object.fromEntries(ids.map(i=>[i,v]));
 // 조건: [정렬값, 표시문]. 시설별로 언제 그 업무가 생기는지.
@@ -116,12 +116,16 @@ function formGuideView(raw){
  (local?'<details class="guide-row form-group"'+(s?' open':'')+'><summary><b>임시저장·취급(경기도 조례)</b></summary><p class="muted">별지 서식은 조례 전문에서 엽니다. 2027. 2. 17.부터 전부개정 조례를 적용합니다.</p><div class="refs">'+refs('O:제11조;N:제10조')+'</div></details>':''))||'<div class="empty">찾는 별표·서식이 없습니다.</div>';
 }
 function guideView(){
- const s=state.guide,tab=s.tab,fac=s.facility;
- const pick=tab==='form'?'<label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 주유취급소, 방유제, 과태료, 서식 32"></label>':
- '<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?''+optionHead('모든 시설 공통')+'<option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option>':'')+'</select></label>';
+ const s=state.guide,tab=s.tab==='std'?'std':'duty',fac=s.facility;
+ const pick='<label class="field">제조소등<select id="guideFacility">'+(tab==='duty'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='duty'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+(tab==='std'?''+optionHead('모든 시설 공통')+'<option value="0" '+(fac==='0'?'selected':'')+'>소화설비 설치기준·적응성</option>':'')+'</select></label>';
  main.innerHTML=head('업무 안내','입력 없이 바로 찾아보는 요약입니다. 수량을 넣어 판정하려면 "위험물 업무판단"을 쓰세요.')+
- '<div class="tooltabs guide-tabs">'+[['duty','업무흐름도'],['std','시설별 기준'],['form','별표·서식']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
- (tab==='duty'?'<div class="wf-mode" role="group" aria-label="흐름도 종류">'+[['fac','시설별'],['work','업무별']].map(([k,t])=>button(t,'guide-flow',(s.flow||'fac')===k?'on':'','data-flow-mode="'+k+'" aria-pressed="'+((s.flow||'fac')===k)+'"')).join('')+'</div>':'')+(tab==='duty'&&s.flow==='work'?'':'<div class="card guide-pick">'+pick+'</div>')+'<div id="guideBody">'+(tab==='duty'&&s.flow==='work'?wfList('work'):tab==='duty'?flowView(fac==='0'?'':fac):tab==='std'?standardGuideView(fac||'1'):formGuideView(s.q))+'</div>';
+ '<div class="tooltabs guide-tabs">'+[['duty','업무흐름도'],['std','시설별 기준']].map(([k,t])=>button(t,'guide-tab',tab===k?'on':'','data-tab="'+k+'"')).join('')+'</div>'+
+ (tab==='duty'?'<div class="wf-mode" role="group" aria-label="흐름도 종류">'+[['fac','시설별'],['work','업무별']].map(([k,t])=>button(t,'guide-flow',(s.flow||'fac')===k?'on':'','data-flow-mode="'+k+'" aria-pressed="'+((s.flow||'fac')===k)+'"')).join('')+'</div>':'')+(tab==='duty'&&s.flow==='work'?'':'<div class="card guide-pick">'+pick+'</div>')+'<div id="guideBody">'+(tab==='duty'&&s.flow==='work'?wfList('work'):tab==='duty'?flowView(fac==='0'?'':fac):standardGuideView(fac||'1'))+'</div>';
  $('#guideFacility')?.addEventListener('change',e=>{s.facility=e.target.value;render()});
- $('#formSearch')?.addEventListener('input',e=>{s.q=e.target.value;$('#guideBody').innerHTML=formGuideView(s.q)});
+}
+// 별표·서식 메뉴
+function formsView(){
+ const s=state.guide;
+ main.innerHTML=head('별표·서식','법령 별표와 신청서·신고서를 한글이나 PDF로 받습니다.')+'<div class="card guide-pick"><label class="field">별표·서식 찾기<input id="formSearch" value="'+esc(s.q||'')+'" placeholder="예: 주유취급소, 방유제, 과태료, 서식 32"></label></div><div id="guideBody">'+formGuideView(s.q)+'</div>';
+ $('#formSearch').addEventListener('input',e=>{s.q=e.target.value;$('#guideBody').innerHTML=formGuideView(s.q)});
 }

@@ -91,13 +91,15 @@ function openAndGlide(d,at){
  const e=document.documentElement,b=document.body,y=at.getBoundingClientRect().top,docTop=x=>x.getBoundingClientRect().top+scrollY;
  clearTimeout(glideEnd);b.style.minHeight='';e.style.overflowAnchor=b.style.overflowAnchor='none';
  if(d.classList.contains('flow-stage'))document.querySelectorAll('.flow-stage').forEach(x=>{if(x!==d)x.open=false});
+ // 설명서의 가지는 같은 메뉴 안에서 하나만 편다.
+ if(d.classList.contains('man-sub'))for(const x of d.parentElement.children)if(x!==d)x.open=false;
  d.open=true;
  const max=Math.max(0,e.scrollHeight-innerHeight),from=Math.max(0,docTop(at)-y),r=d.getBoundingClientRect(),top=docTop(d)-from;
  // 접힌 만큼 문서가 짧아져 제자리를 지킬 수 없으면 이동하는 동안만 아래를 늘려 둔다.
  if(from>max)b.style.minHeight=from+innerHeight+'px';
  scrollTo({top:from,behavior:'instant'});
  // 입력·결과 안의 작은 접이식은 펼친 내용이 이미 다 보이면 움직이지 않는다.
- const stay=from<=max&&!d.matches('.flow-stage,.guide-part,.form-group,.technical-panel,.reference-details')&&top>=90&&top+r.height<=innerHeight;
+ const stay=from<=max&&!d.matches('.flow-stage,.man-sub,.guide-part,.form-group,.technical-panel,.reference-details')&&top>=90&&top+r.height<=innerHeight;
  const head=d.closest('.wf-wrap')?.querySelector('.wf-head'),off=head?(parseFloat(getComputedStyle(head).top)||0)+head.offsetHeight+14:180; // 고정된 머리 바로 아래로
  if(!stay){const to=Math.max(0,Math.min(max,docTop(d)-off));glideTo(d,docTop(d)-to,GLIDE_MS)}
  glideEnd=setTimeout(()=>{b.style.minHeight='';e.style.overflowAnchor=b.style.overflowAnchor=''},GLIDE_MS+150);

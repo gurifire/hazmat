@@ -21,8 +21,11 @@ S={
 'flow':("go('enforce');document.querySelectorAll('.wf').forEach(d=>d.open=d.dataset.wf==='fine')",'[data-wf=order]',['.wf-legend','[data-wf=fine] summary b']),
 'calc':("state.standalone=blankCalc();Object.assign(state.standalone,{facility:'2',permitMode:'permitted',materials:[{mid:'34',d:'1000',q:'20000',confirm:true}]});go('calc')",'.ratio-display',['.ratio-display .bigvalue','.assessment-panel [data-field=facility]']),
 'tools':("state.tools='deadline';state.toolValues={...state.toolValues,deadline:'2',date:'2027-01-04'};go('tools')",None,['[data-action=tool-tab]','[data-tool=date]','.deadline-panel .bigvalue']),
-'guide':("state.guide={...state.guide,tab:'duty',flow:'fac',facility:'2'};go('guide')",'.guide-tabs',['[data-action=guide-tab]','[data-flow-mode=work]','.flow-node']),
-'forms':("state.guide={...state.guide,tab:'form',q:'안전관리자 선임신고서'};go('guide')",'.guide-tabs',['#formSearch','.form-get .btn:nth-child(1)','.form-get .btn:nth-child(2)','.form-get .directlink,.form-get a:last-child']),
+'guide':("state.guide={...state.guide,tab:'duty',flow:'fac',facility:'2'};go('guide')",'.guide-tabs',['[data-action=guide-tab]','#guideFacility','.flow-node']),
+'work':("state.guide={...state.guide,tab:'duty',flow:'work'};go('guide');document.querySelectorAll('.wf').forEach(d=>d.open=d.dataset.wf==='install')",None,['[data-flow-mode=work]','.wf-legend','[data-wf=install] summary b']),
+'std':("state.guide={...state.guide,tab:'std',facility:'10'};go('guide');document.querySelectorAll('.guide-part')[1].open=true",'.guide-tabs',['[data-tab=std]','.guide-part:nth-of-type(2) summary','[data-action=guide-open]']),
+'forms':("state.guide={...state.guide,q:'안전관리자 선임신고서'};go('forms')",None,['#formSearch','.form-get .btn:nth-child(1)','.form-get .btn:nth-child(2)','.form-get .directlink,.form-get a:last-child']),
+'group':("state.guide={...state.guide,q:''};go('forms');document.querySelector('.form-group').open=true",None,['.form-group summary','.guide-key']),
 'law':("go('sources')",'.card .card:nth-of-type(2),main .tag.warn',['main .tag.warn','#lawCompare h2']),
 }
 ids=[c['id'] for p in C['parts'] for c in p['chapters'] if 'steps' in c and c.get('img')!='qr'];assert set(ids)==set(S),set(ids)^set(S)

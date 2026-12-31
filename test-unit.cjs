@@ -321,6 +321,7 @@ test('별표·서식 파일 번호: 한글은 PDF 바로 앞 번호',()=>{const 
 test('사용설명서: 화면 이름이 메뉴와 같고, 번호와 그림이 모두 있음',()=>{
  const M=JSON.parse(fs.readFileSync(path.join(root,'manual/content.json'),'utf8')),pos=JSON.parse(fs.readFileSync(path.join(root,'manual/shots.json'),'utf8')),menu=Object.fromEntries([...fs.readFileSync(path.join(root,'design/live.js'),'utf8').split('const FIELD_MENU=')[1].split('];')[0].matchAll(/\['(\w+)','.','([^']+)'\]/g)].map(m=>[m[1],m[2]]));
  const ch=M.parts.flatMap(p=>p.chapters);assert.equal(new Set(ch.map(c=>c.id)).size,ch.length);for(const [t,,to] of ch.find(c=>c.id==='menu').table)assert.equal(menu[to],t);assert.equal(ch.find(c=>c.id==='menu').table.length,Object.keys(menu).length-1);
+ assert.deepEqual(M.parts.map(p=>[p.menu,p.t]),Object.entries(menu),'설명서 순서·이름은 메뉴와 같아야 한다');
  for(const c of ch){const h=run('manualBody('+JSON.stringify(c)+')');assert.doesNotMatch(h,/undefined|NaN/);if(c.steps&&c.img!=='qr'){assert.equal(pos[c.id].length,c.steps.length,c.id);assert.ok(fs.existsSync(path.join(root,'manual/shots/'+c.id+'.webp')));for(const [x,y] of pos[c.id])assert.ok(x>=0&&x<=100&&y>=0&&y<=99,c.id)}if(c.go)assert.ok(menu[c.go])}
  const v=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')).version;assert.ok(fs.statSync(path.join(root,'manual/위험물어봐_사용설명서.pptx')).size>5e5);assert.equal(fs.readFileSync(path.join(root,'manual/version.txt'),'utf8').trim(),v,'앱 버전을 올리면 make_shots.py와 make_ppt.cjs를 다시 실행')});
 test('업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거',()=>{
