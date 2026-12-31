@@ -654,6 +654,14 @@
       "pass": true
     },
     {
+      "name": "결과의 이어지는 일: 결재 단계가 흐름도와 같고, 배수는 풀어 쓴다",
+      "pass": true
+    },
+    {
+      "name": "별표·서식 파일 번호: 한글은 PDF 바로 앞 번호",
+      "pass": true
+    },
+    {
       "name": "업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거",
       "pass": true
     },
@@ -782,7 +790,7 @@
       "pass": true
     }
   ],
-  "passed": 195,
-  "total": 195,
+  "passed": 197,
+  "total": 197,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

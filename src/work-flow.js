@@ -44,7 +44,7 @@ function workFlows(kind,D=TODAY()){
   :{id:'minor',g:'점검·신고',t:'소량위험물 점검',r:'L:제4조;O:제3조·제14조·제15조;A:제21·22조',n:[['calc','배수 확인','지정수량 미만'],site('공지·표지·소화기'),sign('점검 결과·조치계획'),preU,hear,sign('명령 내용·이행기한'),['doc','시정보완 명령','조례 기준 위반'],['find','이행 확인','고친 내용 확인'],['send','처분 요청','미이행 과태료, 사법담당자에게']]},
   {id:'periodic',g:'점검·신고',t:'정기점검 결과',n:[['cal','점검 실시','연 1회 이상','gw'],['doc','결과 접수','점검일부터 '+day(6)+' 이내'],['find','내용 확인','부적합·수리 여부'],site('부적합이 남아 있을 때'),sign('확인 결과·조치계획'),['warn','조치','위반이 있으면 처분']]},
   {id:'brigade',g:'점검·신고',t:'자체소방대',n:[['calc','대상 확인','제4류 '+val('brigade',D).toLocaleString('ko-KR')+'배 이상 등'],site('영 별표 8 차량·인원'),sign('확인 결과·조치계획'),['send','처분 요청','미설치 벌칙, 사법담당자에게']]},
-  {id:'manager',g:'점검·신고',t:'안전관리자 선임·해임',n:[['swap','해임·퇴직',day(4)+' 계산 시작','gw'],['man','대리자 지정','바로 선임 못 할 때','gw'],['ok','다시 선임',day(4)+' 이내','gw'],['doc','선임신고 접수','선임일부터 '+day(5)+' 이내'],['find','자격·중복 확인','민원정보시스템'],['end','대장 정리','즉시 처리']]},
+  {id:'manager',g:'점검·신고',t:'안전관리자 선임·해임',n:[['swap','해임·퇴직',day(4)+' 계산 시작','gw'],['man','대리자 지정','바로 선임 못 할 때','gw'],['ok','다시 선임',day(4)+' 이내','gw'],['doc','선임신고 접수','선임일부터 '+day(5)+' 이내'],['find','자격·중복 확인','민원정보시스템'],sign('받는 관서만'),['end','대장 정리','즉시 처리']]},
   {id:'education',g:'점검·신고',t:'안전교육',r:T('education').ref+';A:제21·22조',n:[['man','대상 확인','안전관리자·운반자 등'],['find','이수 확인','교육 주기'],sign('미이수자 조치계획'),pre,hear,sign('제한 결정'),['stop','업무 제한 통지','교육받을 때까지']]},
   {id:'prevention',g:'점검·신고',t:'예방규정',n:[['doc','제출 접수','사용 시작 전, 변경 시'],['find','내용 검토','규칙 제63조 사항'],site(),sign('수리·반려'),['ok','수리 통보',p('prevention')]]},
   {id:'succession',g:'점검·신고',t:'지위승계',n:[['doc','승계신고 접수','승계일부터 '+day(1)+' 이내'],['find','사실관계 확인','승계 증명서류'],sign('신고 수리'),['ok','확인증 정정·교부','즉시 처리']]},
@@ -58,6 +58,7 @@ function wfBody(x){
 }
 function wfList(kind){
  const a=workFlows(kind),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n,used=new Set(a.flatMap(nodes).map(n=>n[3]||''));let g='';
- return '<div class="wf-legend">'+Object.entries(WORK_WHO).filter(([k])=>used.has(k)).map(([k,t])=>'<span><i class="'+k+'"></i>'+t+'</span>').join('')+'</div>'+
- a.map((x,i)=>{const h=x.g&&x.g!==g?'<h2 class="wf-g">'+esc(g=x.g)+'</h2>':'';return h+'<details class="guide-row flow-stage wf" data-wf="'+x.id+'"'+(kind==='enforce'&&!i?' open':'')+'><summary><span><b>'+esc(x.t)+'</b><small>'+(x.list?'처분 종류 한눈에 보기':x.b?x.b.map(b=>b[0]).join(' / '):x.n.length+'단계')+'</small></span></summary>'+wfBody(x)+'</details>'}).join('');
+ const head=kind==='enforce'?'<h2>처분 흐름도</h2>':'<h2>업무별 흐름도</h2>';
+ return '<div class="wf-wrap"><div class="wf-head">'+head+'<div class="wf-legend">'+Object.entries(WORK_WHO).filter(([k])=>used.has(k)).map(([k,t])=>'<span><i class="'+k+'"></i>'+t+'</span>').join('')+'</div></div>'+
+ a.map((x,i)=>{const h=x.g&&x.g!==g?'<h2 class="wf-g">'+esc(g=x.g)+'</h2>':'';return h+'<details class="guide-row flow-stage wf" data-wf="'+x.id+'"'+(kind==='enforce'&&!i?' open':'')+'><summary><span><b>'+esc(x.t)+'</b><small>'+(x.list?'처분 종류 한눈에 보기':x.b?x.b.map(b=>b[0]).join(' / '):x.n.length+'단계')+'</small></span></summary>'+wfBody(x)+'</details>'}).join('')+'</div>';
 }

@@ -217,7 +217,7 @@ function preventionDuty(c,id,dr){
  return ['unknown',n+'~'+v('exMax')+'배 구간: 제4류 품명·제1석유류/알코올류 배수와 취급형태 예외 확인 필요'];
 }
 // 개정으로 조문 구조가 바뀐 의무는 시행일부터 자동 판정하지 않는다.
-function legalDuties(c,facId=c.facility){const D=lawDate(c);return legalDutiesRaw(c,facId).map(d=>{const h=holdsFor(d.ref,D);return h.length&&['yes','no'].includes(d.status)&&d.id!=='maintenance'?{...d,status:'unknown',why:'개정으로 판정 보류: '+holdText(h)+'. 원문을 확인하세요. (개정 전 기준으로는 '+DUTY_TEXT[d.status]+')'}:d})}
+function legalDuties(c,facId=c.facility){const D=lawDate(c);return legalDutiesRaw(c,facId).map(d=>({...d,why:plainRatio(d.why)})).map(d=>{const h=holdsFor(d.ref,D);return h.length&&['yes','no'].includes(d.status)&&d.id!=='maintenance'?{...d,status:'unknown',why:'개정으로 판정 보류: '+holdText(h)+'. 원문을 확인하세요. (개정 전 기준으로는 '+DUTY_TEXT[d.status]+')'}:d})}
 function legalDutiesRaw(c,facId=c.facility){
  const x=f(facId);if(!x||isIllegal(c)||isSmall(c))return [];
  const D=lawDate(c),V=k=>val(k,D),temp=isTemp(c)||c.permitMode==='temp',dr=dutyRatio(c);

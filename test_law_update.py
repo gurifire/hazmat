@@ -42,14 +42,17 @@ def law_xml(arts,annex):
 FORMS={('서식',b['part'].split()[1]):(b['label'],f"처리기간 │ {b['v']}일") for k,b in BASE['values'].items() if k.startswith('proc.')}
 class Fake:
     """versions: {법령: {시행일: (조문, 별표)}}"""
+    hear='20'
     def __init__(s,extra=None,drop=()):
         s.v={k:{BASE['dates'][k]:(ART.get(k,{'1':('목적','목적'),'2':('정의','정의'),'19':('처리기간','5일 이하는 시간 단위로 계산한다.')}),{('별표','1'):('위험물 및 지정수량',annex1())} if k=='E' else FORMS if k=='R' else {})} for k in U.NAMES}
         for k,vs in (extra or {}).items():s.v[k].update(vs)
         for k in drop:s.v[k].pop(BASE['dates'][k])
     def get(s,path,**p):
         if path=='lawSearch.do':
+            if p['query']==U.WATCH[0][0]:return ET.fromstring('<R><law><자치법규명>'+p['query']+'</자치법규명><자치법규일련번호>1999999</자치법규일련번호><시행일자>20230101</시행일자><공포일자>20230101</공포일자></law></R>')
             k=next(k for k,n in U.NAMES.items() if n==p['query']);t,row,name,seq=U.FIELDS[U.KIND.get(k,'law')]
             return ET.fromstring('<R>'+''.join(f'<{row[3:]}><{name}>{U.NAMES[k]}</{name}><{seq}>{list(U.NAMES).index(k)*1000+i}</{seq}><시행일자>{e.replace("-","")}</시행일자><공포일자>20260101</공포일자></{row[3:]}>' for i,e in enumerate(sorted(s.v[k])))+'</R>')
+        if p.get('MST')=='1999999':return ET.fromstring('<L><조문><조><조내용>제1조(목적) 목적</조내용></조><조><조내용>제4조(요청) 청문을 실시하려는 날의 '+Fake.hear+'일 전까지 요청</조내용></조></조문></L>')
         if p.get('MST')=='1914049':return ET.fromstring('<L><조문><조><조내용>제1조(목적) 목적</조내용></조><조><조내용>제11조(임시저장) 종전</조내용></조></조문></L>')
         n=int(p.get('MST') or p.get('ID'));k=list(U.NAMES)[n//1000];a,b=s.v[k][sorted(s.v[k])[n%1000]]
         if U.KIND.get(k)=='ordin':return ET.fromstring('<L><조문>'+''.join(f'<조><조내용>제{x}조({t}) {escape(c)}</조내용></조>' for x,(t,c) in a.items())+'</조문></L>')
@@ -112,8 +115,9 @@ class Files(Fake):
         if path=='lawService.do' and p.get('target')=='eflaw':
             Files.n+=1
             for i,b in enumerate(r.iter('별표단위')):
-                for tag,v in (('별표서식파일링크',f'/LSW/flDownload.do?flSeq={100+i}'),('별표서식PDF파일링크',f'/LSW/flDownload.do?flSeq={500+i}')):ET.SubElement(b,tag).text=v
+                for tag,v in (('별표서식파일링크',f'/LSW/flDownload.do?flSeq={100+i}'),('별표서식PDF파일링크',f'/LSW/flDownload.do?flSeq={500+i}'),('별표서식이미지파일링크',f'/LSW/flDownload.do?flSeq={700+i}'),('별표서식이미지파일링크',f'/LSW/flDownload.do?flSeq={900+i}')):ET.SubElement(b,tag).text=v
         return r
+n0=U.watch(Fake(),'2026-12-31');Fake.hear='15';n9=U.watch(Fake(),'2026-12-31');Fake.hear='20';test('청문 조례: 20일 문구가 없어지면 알림',n0==[] and len(n9)==1 and '제4조' in n9[0])
 fs,of=U.form_files(Files(),{},'2026-12-24');n1=Files.n;fs2,_=U.form_files(Files(),{'files':fs,'filesOf':of},'2026-12-24')
-test('별표·서식 파일 번호: 한글·PDF 구분, 시행본이 같으면 다시 읽지 않음',fs['E|별표 1']==[100,500] and 'R|서식 22' in fs and fs2==fs and Files.n==n1)
+test('별표·서식 파일 번호: 한글·PDF·이미지 구분, 시행본이 같으면 다시 읽지 않음',fs['E|별표 1']==[100,500] and 'R|서식 22' in fs and fs2==fs and Files.n==n1)
 ok=sum(x['pass'] for x in res);(R0/'test-law-results.json').write_text(json.dumps({'passed':ok,'total':len(res),'results':res},ensure_ascii=False,indent=2));print(ok,'/',len(res));sys.exit(ok!=len(res))

@@ -18,7 +18,7 @@ ROOT = Path(os.environ.get('HAZMAT_ROOT') or Path(__file__).resolve().parent)
 OUT, STATUS, SNAP = ROOT/'hazmat-law.json', ROOT/'law-status.json', ROOT/'law_snapshots'
 NAMES = {'L': '위험물안전관리법', 'E': '위험물안전관리법 시행령', 'R': '위험물안전관리법 시행규칙', 'N': '경기도 위험물안전관리 조례',
          'P': '위험물 예방행정 처리규정', 'A': '행정절차법', 'M': '민원 처리에 관한 법률', 'ME': '민원 처리에 관한 법률 시행령',
-         'B': '행정기본법', 'C': '민법'}
+         'B': '행정기본법', 'C': '민법', 'Q': '질서위반행위규제법', 'QE': '질서위반행위규제법 시행령', 'J': '형사소송법'}
 KIND = {'N': 'ordin', 'O': 'ordin', 'P': 'admrul'}
 # 개정을 추적하지 않는 고정본: 체크리스트 숫자를 원문과 대조하려고 한 번만 받아 둔다.
 FIXED = {'O': ('경기도 위험물안전관리 조례(종전)', {'ef': '2024-03-20', 'seq': '1914049'})}
@@ -27,6 +27,8 @@ LOGIC = {('L', p) for p in ('제5조', '제6조', '제10조', '제11조', '제11
         {('E', p) for p in ('제6조', '제8조', '제15조', '제16조', '제17조', '제18조', '별표 1')} | \
         {('R', p) for p in ('제64조', '제65조', '제70조', '제73조', '별표 24')} | {('M', '제19조'), ('ME', '제19조')} | \
         {('R', '서식 '+n) for n in ('1', '2', '16', '17', '19', '20', '22', '27', '28', '29', '29의2', '32', '39', '45')}
+# 앱에 원문이 없지만 기한을 안내하는 조례. 시행 중인 본문에 그 문구가 있는지만 본다.
+WATCH = [('경기도 청문실시에 관한 조례', '제4조', '20일전까지', '처분 흐름도와 청문 단계의 "청문 20일 전까지"')]
 class Fail(Exception): pass
 
 # ---------- 숫자 읽기 (공백을 모두 뺀 글자에서) ----------
@@ -117,16 +119,16 @@ class Api:
 def ymd(s):
     s = re.sub(r'\D', '', s or ''); return s[:4]+'-'+s[4:6]+'-'+s[6:8] if len(s) == 8 else ''
 FIELDS = {'law': ('eflaw', './/law', '법령명한글', '법령일련번호'), 'ordin': ('ordin', './/law', '자치법규명', '자치법규일련번호'), 'admrul': ('admrul', './/admrul', '행정규칙명', '행정규칙일련번호')}
-def versions(api, k):
-    target, row, name, seq = FIELDS[KIND.get(k, 'law')]
-    p = {'target': target, 'query': NAMES[k], 'display': 100}
+def versions(api, k, full=None):
+    target, row, name, seq = FIELDS['ordin' if full else KIND.get(k, 'law')]; full = full or NAMES[k]
+    p = {'target': target, 'query': full, 'display': 100}
     if target == 'eflaw': p['sort'] = 'efdes'
     best = {}
     for r in api.get('lawSearch.do', **p).findall(row):
-        if re.sub(r'\s', '', r.findtext(name) or '') != NAMES[k].replace(' ', ''): continue
+        if re.sub(r'\s', '', r.findtext(name) or '') != full.replace(' ', ''): continue
         v = {'ef': ymd(r.findtext('시행일자')), 'seq': (r.findtext(seq) or '').strip(), 'pub': ymd(r.findtext('공포일자') or r.findtext('발령일자')), 'no': (r.findtext('공포번호') or r.findtext('발령번호') or '').strip()}
         if v['ef'] and v['seq'] and (v['ef'] not in best or (v['pub'], int(v['seq'])) > (best[v['ef']]['pub'], int(best[v['ef']]['seq']))): best[v['ef']] = v
-    if not best: raise Fail(NAMES[k]+': 목록에서 법령을 찾지 못함')
+    if not best: raise Fail(full+': 목록에서 법령을 찾지 못함')
     return best
 def tidy(lines):
     """신구대비표에 쓸 띄어쓰기가 살아 있는 조문. 첫 줄은 제목, 다음부터 항·호·목이 한 줄씩"""
@@ -213,6 +215,15 @@ def analyse(api, base, refs, today):
             prev = cur
     return data, notes
 
+def watch(api, today):
+    notes = []
+    for name, part, words, where in WATCH:
+        try:
+            v = max((v for e, v in versions(api, '', name).items() if e <= today), key=lambda x: x['ef'])
+            x = parts_of(api.get('lawService.do', target='ordin', MST=v['seq']), 'N').get(part, {}).get('x', '')
+            if words not in x: notes.append(f'{name} {part}: 시행 중인 본문({v["ef"]})에 "{words}"이 없음. 앱의 {where} 확인 필요')
+        except (Fail, ValueError) as e: print(name+' 확인 실패: '+str(e))
+    return notes
 def form_files(api, old, today):
     """시행 중인 시행규칙·시행령의 별표·서식 파일 번호(한글, PDF). 시행본이 같으면 다시 읽지 않는다."""
     files, of = {}, {}
@@ -225,9 +236,10 @@ def form_files(api, old, today):
         for b in api.get('lawService.do', target='eflaw', MST=v['seq'], efYd=v['ef'].replace('-', '')).iter('별표단위'):
             no, br = (b.findtext('별표번호') or '').strip().lstrip('0'), (b.findtext('별표가지번호') or '').strip().lstrip('0')
             cls = (b.findtext('별표구분') or '').strip(); got = [0, 0]
-            for x in b:
-                m = re.search(r'flSeq=(\d+)', x.text or '')
-                if m: got[1 if 'PDF' in x.tag.upper() else 0] = int(m.group(1))
+            # 한 별표에 한글, PDF, 쪽별 이미지 링크가 함께 있다. 이미지(별표서식이미지파일링크)는 쓰지 않는다.
+            for i, tag in enumerate(('별표서식파일링크', '별표서식PDF파일링크')):
+                m = re.search(r'flSeq=(\d+)', b.findtext(tag) or '')
+                if m: got[i] = int(m.group(1))
             key = k+'|'+cls+' '+no+('의'+br if br else '')
             if cls in ('별표', '서식') and no and any(got) and key not in files: files[key] = got
     return files, of
@@ -243,6 +255,7 @@ def main():
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     try: data['files'], data['filesOf'] = form_files(Api(oc), old, today)
     except Fail as e: data['files'], data['filesOf'] = old.get('files', {}), old.get('filesOf', {}); print('서식 파일 번호를 읽지 못해 기존 자료 유지: '+str(e))
+    notes += watch(Api(oc), today)
     for k, (name, v) in FIXED.items():
         try: load_parts(Api(oc), k, v)
         except Fail as e: print(name+' 고정본을 받지 못함: '+str(e))

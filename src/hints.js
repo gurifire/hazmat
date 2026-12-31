@@ -359,6 +359,8 @@ function exemptNote(c,v,r){
  const law=(era(c)==='개정'?'N':'O')+':제12조',days=r.ref.includes('L:제5조제2항')?'. 승인기간 '+val('temp',lawDate(c))+'일은 특례 대상 아님':'';
  return {...r,ref:r.ref.split(';').includes(law)?r.ref:r.ref+';'+law,hint:(r.hint?r.hint+'\n':'')+EXEMPT+' ('+refText(law)+'): 기준에 맞지 않을 때 확인'+days};
 }
+// "10배 이상"처럼 배수만 적은 기준은 "지정수량의 10배 이상"으로 풀어 쓴다(한 줄에 한 번). 용적·압력 등 다른 값의 배수와 소수는 그대로 둔다.
+const plainRatio=s=>typeof s!=='string'?s:s.split('\n').map(l=>/지정수량/.test(l)?l:l.replace(/(^|[^\d.,])((?:\d[\d,]*)배 (?:이상|미만|초과|이하))/g,(m,a,b,i)=>/[의] ?$/.test(l.slice(0,i)+a)?m:a+'\u0001'+b).replace('\u0001','지정수량의 ').replace(/\u0001/g,'')).join('\n');
 function applyHints(c,list){
  const X=hintContext(c),find=(a,t)=>a?.find(r=>t.startsWith(r[0])||t.includes(r[0]))?.[1],out=[];
  for(const v of list){
@@ -372,6 +374,7 @@ function applyHints(c,list){
   if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);else if(v.rx)r.ref=v.rx;
   if(v.nx)r.ref=r.ref.replace(/N:제10조(?!제)/,'N:제10조'+v.nx);
   if(r.hint&&hintStale(r.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
+  r.hint=plainRatio(r.hint);
   out.push(exemptNote(c,v,r));
  }
  return out;

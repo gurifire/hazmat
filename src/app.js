@@ -190,7 +190,7 @@ function caseList(cases=state.cases,manage=true){
   return '<div class="listentry"><div><h3>'+esc(c.label)+' · '+esc(T(c.task).name)+'</h3>'+(brief?'<div class="case-brief">'+esc(brief)+'</div>':'')+'<div class="sub">'+p.done+'/'+p.total+' 확인 · 기준일 '+esc(c.basis?kday(c.basis):'미정')+'</div>'+caseDues(c).map(([k,d])=>{const l=!done&&isLate(d);return '<div class="sub'+(l?' late':'')+'">'+k+' '+esc(dueText(d))+(l?' · 지남':'')+'</div>'}).join('')+'</div><div class="row">'+badge(c.status,done?'good':'blue')+button('열기','open-case','small','data-id="'+esc(c.id)+'"')+(manage?button('삭제','delete-case','small danger','data-id="'+esc(c.id)+'"'):'')+'</div></div>'}).join('')+'</div>'}
 function tasks(){main.innerHTML=head('새 검토','민원·검사·안전관리 업무 유형별 확인 목록을 만듭니다.')+'<div class="card"><label class="field">업무 검색<input id="taskSearch" value="'+esc(state.filter)+'" placeholder="예: 임시저장, 지위승계, 예방규정"></label><div class="tooltabs topgap">'+['전체',...GROUPS].map(g=>button(g,'group',state.group===g?'small on':'small','data-group="'+esc(g)+'"')).join('')+'</div></div><div id="taskResults"></div>';taskResults();$('#taskSearch').addEventListener('input',e=>{state.filter=e.target.value;taskResults()})}
 function taskCard(t){return '<button class="tile taskcard" data-action="new-case" data-id="'+t.id+'"><strong>'+esc(t.name)+'</strong><p>'+esc(t.desc)+'</p>'+taskPeriodText(t.id)+'<span class="go">검토 시작 →</span></button>'}
-function enforceView(){main.innerHTML=head('행정처분','위반사항의 처분 근거와 절차를 검토하고, 처분별 법령 원문을 확인합니다.')+'<div class="grid taskgrid">'+['enforce','inspection'].map(id=>taskCard(T(id))).join('')+'</div><h2 class="wf-g">처분 흐름도</h2>'+wfList('enforce')+'<div class="topgap">'+enforceReference()+'</div>'}
+function enforceView(){main.innerHTML=head('행정처분','위반사항의 처분 근거와 절차를 검토하고, 처분별 법령 원문을 확인합니다.')+'<div class="grid taskgrid">'+['enforce','inspection'].map(id=>taskCard(T(id))).join('')+'</div>'+wfList('enforce')+'<div class="topgap">'+enforceReference()+'</div>'}
 function taskResults(){const q=state.filter.trim().toLowerCase();let any=0;$('#taskResults').innerHTML=GROUPS.filter(g=>state.group==='전체'||state.group===g).map(g=>{const a=TASKS.filter(t=>t.group===g&&(!q||(t.name+t.desc+t.ref).toLowerCase().includes(q)));any+=a.length;if(!a.length)return '';return '<section class="taskgroups"><h2>'+g+' <small>'+a.length+'</small></h2><div class="grid taskgrid">'+a.map(taskCard).join('')+'</div></section>'}).join('');if(!any)$('#taskResults').innerHTML='<div class="empty topgap">검색 결과가 없습니다.</div>'}
 function casePanels(c,t,status=true){const p=progress(c);return (!status?'':'<section class="card"><div class="row spread"><h2>검토 현황</h2><span id="recordStatus">'+badge(c.status,c.status==='검토 기록 완료'?'good':'blue')+'</span></div><div class="bigvalue" id="pvalue">'+p.pct+'%</div><div class="progress topgap"><div id="pbar" style="width:'+p.pct+'%"></div></div><div class="topgap"><div class="metric"><span>'+(c.task==='enforce'?'완료한 단계':'확인 완료')+' / 전체</span><b id="pdone">'+p.done+' / '+p.total+'</b></div>'+(c.task==='enforce'?'':'<div class="metric"><span>'+stName(c,'fix')+'</span><b id="pfix">'+p.fix+'</b></div><div class="metric"><span>'+stName(c,'unknown')+'</span><b id="punknown">'+p.unknown+'</b></div>')+'</div></section>')+'<section class="card"><h2>적용 근거</h2><p class="muted" id="basisMessage">'+esc(dateMessage(c))+'</p><p id="basisLabel">기준일 <b>'+esc(c.basis||'미정')+'</b> · '+era(c)+' 조례</p><div id="basisRefs">'+refs(legalRefs(c,t))+'</div>'+note('근거 링크의 시행일·별표·부칙은 별도 확인해야 합니다.','warn')+'</section>'} 
 const STEP_GUIDE=(c,t)=>state.step===0?'모르는 칸은 비워 둬도 됩니다.':state.step===1?'넣으면 배수와 의무를 바로 계산합니다.':state.step===2?isSite(c)?'서류를 먼저 보고 현장을 확인하세요.':'하나씩 확인하세요. 자동 저장됩니다.':'남은 항목을 확인하고 인쇄하세요.';
@@ -348,26 +348,28 @@ function resultLeft(c){
  return {need,fix,unknown,reason,none,list:[...fix.map(x=>[x,stName(c,'fix'),'bad']),...unknown.map(x=>[x,stName(c,'unknown'),'warn']),...reason.map(x=>[x,'사유 필요','warn']),...none.map(x=>[x,step?'남음':'미확인','warn'])]};
 }
 // 검토를 마친 뒤 이어지는 일. [할 일, 근거]
+const inPay=(x,r)=>['내부 결재: '+x,r],sysIn=(r='P:제9조')=>['소방민원정보시스템에 입력',r],toJudge=(x,r)=>['처분 요청(사법담당자에게): '+x,r];
+// 순서와 이름은 업무별 흐름도(work-flow.js)와 맞춘다. 내부 결재의 근거는 서식에 인쇄된 처리절차.
 const NEXT_STEPS={
  minor:[['소방검사로 확인한 건이면 결과를 소방민원정보시스템에 입력','P:제9조']],
- minorFixO:[['기준에 맞지 않으면 시정보완 명령','O:제14조제2항'],['명령을 따르지 않으면 과태료: 1차 50만원, 2차 100만원, 3차 이상 200만원','O:제15조'],['같은 수준으로 안전하다고 인정되면 기준을 적용하지 않을 수 있음(기준의 특례)','O:제12조']],
- minorFixN:[['저장·취급 기준 위반이면 과태료: 1차 50만원, 2차 100만원, 3차 이상 200만원','N:제14조제1항'],['시설·설비가 기준에 맞지 않으면 기준에 맞게 유지·관리하도록 보완 요구','N:제11조'],['같은 수준으로 안전하다고 인정되면 기준을 적용하지 않을 수 있음(기준의 특례)','N:제12조']],
- install:[['허가 취지를 문서로 통지하고 소방민원정보시스템에 입력','P:제2조'],['공사를 마치면 완공검사를 받아야 사용할 수 있음을 안내','L:제9조']],
- change:[['허가를 통지할 때 변경공사 중에는 위험물을 저장·취급할 수 없고, 가사용 승인을 신청할 수 있음을 함께 알림','P:제3조'],['소방민원정보시스템에 입력','P:제9조']],
- tanktest:[['검사 결과 기준에 적합하면 탱크검사합격확인증 교부','R:제18조'],['소방민원정보시스템에 입력','P:제9조']],
- complete:[['합격하면 완공검사합격확인증 교부','P:제2조;R:제19조'],['소방민원정보시스템에 입력','P:제8조']],
- usepart:[['가사용 승인 여부를 통지','P:제3조'],['소방민원정보시스템에 입력','P:제9조']],
- quantity:[['신고를 수리하고 소방민원정보시스템에 입력','P:제9조']],
- succession:[['승계한 날부터 30일을 넘겨 신고했으면 과태료 대상인지 확인','P:제5조;L:제10조·제39조'],['소방민원정보시스템에 입력','P:제9조']],
- closure:[['신고서 사본에 수리 사실을 표시해 신고인에게 통보','R:제23조'],['소방민원정보시스템에 입력','P:제9조']],
- pause:[['신고서 사본에 수리 사실을 표시해 신고인에게 통보','R:제23조의2'],['소방민원정보시스템에 입력','P:제9조']],
- resume:[['신고를 수리하고 소방민원정보시스템에 입력','P:제9조']],
- temporaryO:[['별지 제2호서식의 신고증명서 교부','O:제11조제2항'],['소방민원정보시스템에 입력','P:제9조']],
- temporaryN:[['신청서 사본에 승인 사실을 표시해 신청인에게 통보','N:제10조제2항'],['소방민원정보시스템에 입력','P:제9조']],
- manager:[['다른 제조소등에 이미 선임돼 있는지 소방민원정보시스템에서 먼저 확인','P:제8조'],['선임신고 내용을 소방민원정보시스템에 입력','P:제8조']],
- prevention:[['제출 처리 후 소방민원정보시스템에 입력','P:제9조']],periodic:[['점검 결과 처리 후 소방민원정보시스템에 입력','P:제9조']],
- inspection:[['소방검사서 작성(별지 제47호서식)','R:제76조'],['위법은 아니지만 사고 예방에 지장을 줄 우려가 있으면 행정지도','P:제13조제3항'],['검사 결과를 소방민원정보시스템에 입력','P:제9조']],
- inspectionFix:[['소방검사서를 작성하고 위반이 있으면 현장에서 사본 교부(주행 중인 이동탱크 제외)','R:제76조'],['위법사항이면 형사입건, 과태료, 행정명령 중 해당하는 조치를 모두 진행','P:제13조제1항'],['검사 결과를 소방민원정보시스템에 입력','P:제9조']]
+ minorFixO:[inPay('점검 결과·조치계획','P:제13조'),['사전통지와 의견 검토. 의견제출 기한은 10일 이상, 긴급하면 생략 가능','A:제21·22조'],inPay('명령 내용·이행기한','O:제14조제2항'),['기준에 맞지 않으면 시정보완 명령을 하고 이행 여부 확인','O:제14조제2항'],toJudge('명령을 따르지 않으면 과태료 1차 50만원, 2차 100만원, 3차 이상 200만원','O:제15조'),['같은 수준으로 안전하다고 인정되면 기준을 적용하지 않을 수 있음(기준의 특례)','O:제12조']],
+ minorFixN:[inPay('점검 결과·조치계획','P:제13조'),['시설·설비가 기준에 맞지 않으면 기준에 맞게 유지·관리하도록 보완 요구','N:제11조'],toJudge('저장·취급 기준 위반이면 과태료 1차 50만원, 2차 100만원, 3차 이상 200만원','N:제14조제1항'),['고친 내용 확인','N:제11조'],['같은 수준으로 안전하다고 인정되면 기준을 적용하지 않을 수 있음(기준의 특례)','N:제12조']],
+ install:[inPay('허가 여부','R:서식 1'),['허가 취지를 문서로 통지하고 소방민원정보시스템에 입력','P:제2조'],['공사를 마치면 완공검사를 받아야 사용할 수 있음을 안내. 지하탱크는 묻기 전에 신청','L:제9조;R:제20조']],
+ change:[inPay('허가 여부','R:서식 16'),['허가를 통지할 때 변경공사 중에는 위험물을 저장·취급할 수 없고, 가사용 승인을 신청할 수 있음을 함께 알림','P:제3조'],sysIn()],
+ tanktest:[inPay('검사 결과','R:서식 20'),['검사 결과 기준에 적합하면 탱크검사합격확인증 교부','R:제18조'],sysIn()],
+ complete:[inPay('검사 결과','R:서식 22'),['합격하면 완공검사합격확인증 교부','P:제2조;R:제19조'],sysIn('P:제8조')],
+ usepart:[inPay('승인 여부','R:서식 27'),['가사용 승인 여부를 통지','P:제3조'],sysIn()],
+ quantity:[inPay('신고 수리','R:서식 19'),['완공검사합격확인증을 정정해 교부','R:서식 19'],sysIn()],
+ succession:[['승계한 날부터 30일을 넘겨 신고했으면 과태료 대상인지 확인','P:제5조;L:제10조·제39조'],inPay('신고 수리','R:서식 28'),['완공검사합격확인증을 정정해 교부','R:서식 28'],sysIn()],
+ closure:[inPay('신고 수리','R:서식 29'),['신고서 사본에 수리 사실을 표시해 신고인에게 통보','R:제23조'],sysIn()],
+ pause:[inPay('신고 수리','R:서식 29의2'),['신고서 사본에 수리 사실을 표시해 신고인에게 통보','R:제23조의2'],sysIn()],
+ resume:[inPay('신고 수리','R:서식 29의2'),['신고를 수리했음을 신고인에게 알림','R:서식 29의2'],sysIn()],
+ temporaryO:[inPay('승인 여부','O:제11조'),['별지 제2호서식의 신고증명서 교부','O:제11조제2항'],sysIn()],
+ temporaryN:[inPay('승인 여부','N:제10조'),['신청서 사본에 승인 사실을 표시해 신청인에게 통보','N:제10조제2항'],sysIn()],
+ manager:[['다른 제조소등에 이미 선임돼 있는지 소방민원정보시스템에서 먼저 확인','P:제8조'],inPay('신고 수리(받는 관서만)','R:서식 32'),['선임신고 내용을 소방민원정보시스템에 입력','P:제8조']],
+ prevention:[inPay('수리·반려','R:서식 39'),['수리 결과 통보 후 소방민원정보시스템에 입력','P:제9조']],periodic:[inPay('확인 결과·조치계획','P:제9조'),['점검 결과 처리 후 소방민원정보시스템에 입력','P:제9조']],
+ inspection:[['소방검사서 작성(별지 제47호서식)','R:제76조'],inPay('검사 결과·조치계획','P:제13조'),['위법은 아니지만 사고 예방에 지장을 줄 우려가 있으면 행정지도','P:제13조제3항'],['검사 결과를 소방민원정보시스템에 입력','P:제9조']],
+ inspectionFix:[['소방검사서를 작성하고 위반이 있으면 현장에서 사본 교부(주행 중인 이동탱크 제외)','R:제76조'],inPay('검사 결과·조치계획','P:제13조'),['위법사항이면 형사입건, 과태료, 행정명령 중 해당하는 조치를 모두 진행','P:제13조제1항'],toJudge('과태료·과징금·벌칙','P:제13조;L:제13조'),['시정명령·사용정지·허가취소는 사전통지 또는 청문을 거쳐 처분','A:제21·22조;L:제29조'],['검사 결과를 소방민원정보시스템에 입력','P:제9조']]
 };
 function nextSteps(c){const W=resultLeft(c);if(c.task==='inspection'&&!isSmall(c)&&W.fix.length)return NEXT_STEPS.inspectionFix;if((isMinor(c)||isSmall(c))&&W.fix.length)return NEXT_STEPS['minorFix'+(era(c)==='개정'?'N':'O')];if(W.list.length||W.need.length)return [];return NEXT_STEPS[isTemp(c)?'temporary'+(era(c)==='개정'?'N':'O'):c.task]||[]}
 const plainTitle=t=>t.replace(/\s*(여부 확인|여부 검토|확인|검토|대조)$/,'');
