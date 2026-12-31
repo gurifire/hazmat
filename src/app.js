@@ -107,16 +107,15 @@ function openLawText(key,part){const d=$('#lawDialog');$('#lawBody').innerHTML=l
  box.scrollTop=hit&&(part.startsWith('별표')||hit.offsetTop+hit.offsetHeight>box.clientHeight)?hit.offsetTop-8:0;box.focus({preventScroll:true})}
 
 function field(key,label,value='',type='text',attrs=''){return '<label class="field">'+esc(label)+'<input type="'+type+'" data-field="'+esc(key)+'" value="'+esc(value)+'" '+attrs+'></label>'}
-// 접수 일시. 기기 기본 시각 창은 오전·오후로 나올 수 있어 날짜와 00~24시, 분을 따로 고른다. 24시는 00분만 있다.
-function dtParts(v){return validReceipt(v)?[v.slice(0,10),v.slice(11,13),v.slice(14,16)]:['','','00']}
-function dtJoin(d,h,m){return validDate(d)&&h&&m?d+'T'+h+':'+(h==='24'?'00':m):''}
+// 접수 일시. 기기 기본 시각 창은 오전·오후로 나올 수 있어 날짜와 00~23시, 분을 따로 고른다.
+function dtParts(v){return validReceipt(v)?[receiptDay(v),v.slice(11,13).replace('24','00'),v.slice(14,16)]:['','','00']}
+function dtJoin(d,h,m){return validDate(d)&&h&&m?d+'T'+h+':'+m:''}
 function dtField(label,attr,value){
  const [d,h,m]=dtParts(value),opt=(from,to,cur,u)=>Array.from({length:to-from+1},(_,i)=>String(i+from).padStart(2,'0')).map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+u+'</option>').join('');
- return '<div class="dt-field wide" role="group" aria-label="'+esc(label)+'"><span>'+esc(label)+'</span><div class="dt-row"><input type="date" data-dt="d" aria-label="접수 날짜" value="'+d+'"><select data-dt="h" aria-label="접수 시 (00~24시)"><option value="">시</option>'+opt(0,24,h,'시')+'</select><select data-dt="m" aria-label="접수 분">'+opt(0,59,m,'분')+'</select></div><input type="hidden" '+attr+' value="'+esc(value||'')+'"></div>';
+ return '<div class="dt-field wide" role="group" aria-label="'+esc(label)+'"><span>'+esc(label)+'</span><div class="dt-row"><input type="date" data-dt="d" aria-label="접수 날짜" value="'+d+'"><select data-dt="h" aria-label="접수 시 (00~23시)"><option value="">시</option>'+opt(0,23,h,'시')+'</select><select data-dt="m" aria-label="접수 분">'+opt(0,59,m,'분')+'</select></div><input type="hidden" '+attr+' value="'+esc(value||'')+'"></div>';
 }
 document.addEventListener('change',e=>{
  const k=e.target.dataset?.dt;if(!k)return;const box=e.target.closest('.dt-field'),out=box.querySelector('input[type=hidden]'),v=dtJoin(...['d','h','m'].map(x=>box.querySelector('[data-dt='+x+']').value));
- if(v.endsWith('T24:00'))box.querySelector('[data-dt=m]').value='00';
  if(v===out.value)return;out.value=v;for(const t of ['input','change'])out.dispatchEvent(new Event(t,{bubbles:true}));
  if(!box.isConnected)$('[data-dt='+k+']')?.focus();
 });

@@ -53,7 +53,7 @@ function filingCalc(index,date,midnight=false,extra=''){
  return {error:'연속 휴일 범위 확인 필요',base};
 }
 function validReceipt(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&validDate(s.slice(0,10))&&(Number(s.slice(11,13))<24&&Number(s.slice(14,16))<60||s.endsWith('T24:00'))}
-// 24:00은 고른 그대로 저장하고, 계산은 다음 날 0시로 한다.
+// V4.36에서 24:00으로 저장한 건은 다음 날 0시로 읽는다.
 function receiptDay(s){s=String(s||'');const d=s.slice(0,10);return s.endsWith('T24:00')&&validDate(d)?dayAdd(d,1):d}
 function hm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function processingCalc(receipt,days,extra='',opts={}){

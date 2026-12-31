@@ -422,6 +422,6 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 @media screen and (min-width:721px){.cmp-view{height:auto!important}.cmp-track{transform:none!important}}
 @media print{.strip{display:none}.cmp-view{height:auto!important}.cmp-track{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.strip,.strip *,.strip *::after,.cmp-view,.cmp-track,.cmp-track>.cmp-row,#lawCompare.arrived{transition:none!important;animation:none!important}}
-/* 접수 일시: 날짜 + 시(00~24) + 분 */
+/* 접수 일시: 날짜 + 시(00~23) + 분 */
 .dt-field{display:grid;gap:7px;min-width:0;font-size:14px;font-weight:700;line-height:1.56;grid-column:1/-1}.dt-row{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px;gap:8px;max-width:460px}.dt-row>*{min-width:0;width:100%}
 @media(max-width:400px){.dt-row{grid-template-columns:minmax(0,1fr) 76px 76px;gap:6px}.dt-row>*{padding-left:8px!important;padding-right:4px!important}}
