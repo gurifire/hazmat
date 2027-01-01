@@ -588,5 +588,15 @@ test('원문 대조(V4.68): 이동탱크 저장 온도, 개정 조례 제3류 �
  assert.match(T,/표지·게시판·금연표지\|.*N:제10조제3항제4호/);assert.match(T,/안전거리 및 예외\|.*N:제10조제3항제2호/);
  assert.match(run("(()=>{const c=makeCase('minor');c.basis='2027-03-02';c.minorPlace='in';c.minorBuilt='new';c.samePlace='yes';c.materials=[{mid:'19',d:'10',q:'1',confirm:true}];return checklist(c).map(x=>x.hint).join('\\n')})()"),/문·창 유리는 망입유리나 방화유리/);
 });
+test('시설 조건 「모름」: 판정은 고르지 않은 것과 같고, 달라질 수 있는 결과를 따로 표시',()=>{
+ const mk=(f,m,cond,x='')=>"(()=>{const c=makeCase('inspection');c.permitMode='permitted';c.facility='"+f+"';c.samePlace='yes';c.materials=["+JSON.stringify({mid:m[0],d:m[1],q:m[2],confirm:true})+"];c.cond="+JSON.stringify(cond)+";"+x+"})()";
+ const by=(f,m,cond)=>JSON.parse(run(mk(f,m,cond,'return JSON.stringify(needsAlt(c,facilityNeeds(c)).by)'))),g=['34','1000','20000'];
+ const a=by('1',g,{floor:'unk',high:'unk',tank:'no'});assert.match(a['소화설비'][0].join(),/연면적 1,000㎡ 이상 또는 지반면에서 6m 이상 높이에 취급설비,소화난이도 Ⅰ\. /);assert.deepEqual(a['경보설비'],[['연면적 500㎡ 이상','자동화재탐지설비']]);
+ assert.deepEqual(by('1',g,{floor:'1200',high:'unk'}),{});assert.match(JSON.stringify(by('1',['34','1000','3000'],{floor:'unk'})['경보설비']),/의무는 아니지만 자동화재탐지설비를 설치할지 검토/);
+ assert.match(JSON.stringify(by('1',g,{tank:'unk'})),/충수·수압/);assert.match(by('10',['31','200','20000'],{indoor:'unk',upper:'unk'})['피난설비'][0][0],/옥내주유취급소 또는 2층 이상/);
+ assert.equal(run(mk('1',g,{floor:'unk',high:'unk'},"const d={...c,cond:{}};return JSON.stringify(facilityNeeds(c).rows)===JSON.stringify(facilityNeeds(d).rows)&&condMiss(c).length===1")),true);
+ const L=JSON.parse(run(mk('10',['31','200','20000'],{indoor:'unk'},"return JSON.stringify(siteItems(c).filter(x=>/모름 ·/.test(x.hint)).map(x=>x.title+': '+x.hint))"))).join('\n');assert.match(L,/피난설비: 모름 · 옥내주유취급소에 해당하면: 유도등/);assert.match(L,/경보설비: .*\n모름 · 옥내주유취급소에 해당하면: 자동화재탐지설비/);
+ equalExpr("sanitizeCase({...makeCase('inspection'),facility:'13',cond:{spt:'hyd',gasType:'ship',third:'w',floor:'unk',mixed:'open',bad:'<b>'}}).cond",{spt:'hyd',gasType:'ship',third:'w',floor:'unk',mixed:'open'});
+});
 const obj={method:'Node VM: 원천 로직·데이터·마크업 생성 테스트 (실제 화면 렌더링 아님)',results,passed:results.filter(r=>r.pass).length,total:results.length,browser:'실제 브라우저 검증은 별도 test-browser-results.json 참조'};
 console.log(JSON.stringify(obj,null,2));fs.writeFileSync(path.join(root,'test-results.json'),JSON.stringify(obj,null,2));if(obj.passed!==obj.total)process.exitCode=1;

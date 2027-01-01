@@ -167,7 +167,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.69' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.70' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -251,7 +251,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.69.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.70.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -371,7 +371,7 @@ with sync_playwright() as p:
     def homelogo():
         r=[]
         for vw,sels in ((390,['.top-logo','.crumb']),(1280,['.brand'])):
-            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.69.html').as_uri())
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.70.html').as_uri())
             for s in sels:x.evaluate("go('guide')");x.click(s);r.append(x.evaluate("state.view")=='home')
             x.evaluate("go('forms')");x.focus(sels[-1]);x.keyboard.press('Enter');r.append(x.evaluate("state.view")=='home');x.close()
         return all(r) or bool(print(r))
@@ -379,12 +379,12 @@ with sync_playwright() as p:
     def toastmid():
         r=[]
         for vw in (320,390,1280):
-            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.69.html').as_uri())
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.70.html').as_uri())
             for s in ('뒤로가기를 한 번 더 누르면 종료됩니다.','복사하지 못했습니다. 문장을 길게 눌러 직접 복사하세요. 그래도 안 되면 다시 시도하세요.'):r.append(x.evaluate("s=>{toast(s);const q=$('#toast').getBoundingClientRect();return Math.abs(q.left-(innerWidth-q.right))<2&&q.left>=12}",s))
             x.close()
         return all(r) or bool(print(r))
     test('안내문: 화면 가운데',toastmid)
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.69.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.69.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.70.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.70.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -502,11 +502,21 @@ with sync_playwright() as p:
     def manual():
         r=[]
         for w in (360,768,1280):
-            c8,q=page(w,780);q.evaluate("go('manual')");r+=[q.locator('.man').count()==9,q.locator('.man-sub').count()==34,q.locator('.man[open]').count()==0,'PPT로 받기' in q.inner_text('main')]
+            c8,q=page(w,780);q.evaluate("go('manual')");r+=[q.locator('.man').count()==9,q.locator('.man-sub').count()==35,q.locator('.man[open]').count()==0,'PPT로 받기' in q.inner_text('main')]
             q.locator('[data-man=cases]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=basic]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=facility]>summary').click();q.wait_for_timeout(1300);r+=[q.locator('.man[open]').count()==1,q.locator('.man-sub[open]').count()==1,q.evaluate("(t=>t>=40&&t<230)(document.querySelector('[data-sub=facility]').getBoundingClientRect().top)"),q.evaluate("(i=>i.complete&&i.naturalWidth>700)(document.querySelector('[data-sub=facility] img'))"),q.locator('[data-sub=facility] .man-pic i').count()==4]
             q.evaluate("document.querySelectorAll('.man,.man-sub').forEach(d=>d.open=true)");r.append(q.evaluate("document.documentElement.scrollWidth<=innerWidth"));q.locator('[data-sub=menu] [data-to=tools]').click();r.append(q.evaluate("state.view")=='tools');c8.close()
         return all(r) or bool(print('설명서',r))
     test('사용설명서: 그림·번호·메뉴 바로 가기',manual)
+    def unknown():
+        r=[]
+        for w in (360,1280):
+            cx,q=page(w,900);q.evaluate("newCase('install');Object.assign(active(),{facility:'1',materials:[{mid:'34',d:'1000',q:'20000',confirm:true}]});state.step=1;render()")
+            r.append(q.locator('.unk').count()==0);q.click('[data-cond=high][data-v=unk]');q.click('[data-cond=floor][data-v=unk]');q.wait_for_timeout(100)
+            s=q.locator('.needs').first.inner_text();r+=[q.locator('[data-cond][data-v=unk].on').count()==2,'모름: 확인하면 달라질 수 있음' in s,'연면적 500㎡ 이상에 해당하면' in s,q.evaluate("document.documentElement.scrollWidth<=innerWidth")]
+            q.evaluate("state.step=2;render()");r.append('모름 · 연면적 500㎡ 이상에 해당하면' in q.inner_text('main'))
+            q.evaluate("state.step=1;render()");q.fill('input[data-cond=floor]','1200');q.wait_for_timeout(100);r+=['연면적 500㎡ 이상에 해당하면' not in q.locator('.needs').first.inner_text(),'on' not in (q.get_attribute('[data-cond=floor][data-v=unk]','class') or '')];cx.close()
+        return all(r) or bool(print('모름',r))
+    test('시설 조건 「모름」: 결과·체크리스트에 달라질 수 있는 기준 표시',unknown)
     def opened():
         r=[]
         for w in (360,1280):

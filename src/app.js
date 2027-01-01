@@ -81,7 +81,7 @@ function richBody(v,on=''){
  return v.split(/(?<=[가-힣)\]ⅠⅡⅢ])\. (?=\S)/).map(x=>'<span>'+esc(x)+'</span>').join('');
 }
 function richLine(s,on=''){
- const m=s.match(/^((?:(?!\. |: ).){2,46}): (.+)$/);
+ const m=s.match(/^(모름 · .+?에 해당하면): (.+)$/)||s.match(/^((?:(?!\. |: ).){2,46}): (.+)$/);
  return m?'<div class="rl"><b>'+esc(m[1])+'</b><div>'+richBody(m[2],on)+'</div></div>':'<div class="rl"><div>'+richBody(s,on)+'</div></div>';
 }
 // 기준 설명. 특례 줄은 위 내용과 구분되게 따로 띄운다.
@@ -550,7 +550,7 @@ function txtReport(c){let x=resultSummary(c);return [T(c.task).name+' 검토 기
 const scrub=(s,n)=>typeof s==='string'?s.slice(0,n):'';
 function sanitizeCase(raw,standalone=false,legacy=false){if(raw&&Object.hasOwn(OLD_DISPOSITION,raw.disposition||'-'))raw={...raw,disposition:OLD_DISPOSITION[raw.disposition]};if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('잘못된 검토 건');if(!standalone&&!T(raw.task))throw Error('지원하지 않는 업무 유형');let c=standalone?{id:'standalone',materials:[],samePlace:'',checks:{}}:makeCase(raw.task);if(!standalone&&/^[a-z0-9]{8,40}$/.test(raw.id||''))c.id=raw.id;if(!standalone){for(const [k,n] of Object.entries({label:50,facts:1000,notes:1000,previousQty:30,period:3,extension:20,exception:20,disposition:50,actualDays:3,manualDays:3,manualRef:250,adjust:4,holidays:500,procId:40})){c[k]=scrub(raw[k],n)}if(MINOR_PLACES.some(p=>p[0]===raw.minorPlace))c.minorPlace=raw.minorPlace;if(['old','new'].includes(raw.minorBuilt))c.minorBuilt=raw.minorBuilt;c.minorTank=scrub(raw.minorTank,10);c.minorOther=scrub(raw.minorOther,60);c.minorWork=worksOf({minorWork:scrub(raw.minorWork,80)}).join(',');for(const k of ['basis','start','previousDate','eventDate','created','due'])c[k]=validDate(raw[k])?raw[k]:'';c.facility=facilityOptions(c).some(a=>a[0]===raw.facility)?raw.facility:'';if(!PENALTY_KINDS.some(k=>k[0]===c.disposition))c.disposition='';if(violationsFor(c).some(v=>v.k===raw.violation)){c.violation=raw.violation;c.degree=['1','2','3','4'].includes(raw.degree)?raw.degree:''}c.midnight=raw.midnight==='yes'?'yes':'no';c.receipt=validReceipt(raw.receipt)?raw.receipt:'';c.eventType=typeof raw.eventType==='string'&&/^\d$/.test(raw.eventType)&&DEADLINES[Number(raw.eventType)]?raw.eventType:'';c.status='진행 중'}for(const k of ['manualRatio','liquid','siteIV'])c[k]=scrub(raw[k],20);
  c.buried=['yes','no','unknown'].includes(raw.buried)?raw.buried:'';
- c.cond=Object.fromEntries(Object.entries(raw.cond&&typeof raw.cond==='object'&&!Array.isArray(raw.cond)?raw.cond:{}).filter(([k,v])=>/^[a-z0-9]{2,8}$/.test(k)&&typeof v==='string'&&(['yes','no','open','sep'].includes(v)||/^[\d.,]{1,12}$/.test(v))).slice(0,30));
+ c.cond=Object.fromEntries(Object.entries(raw.cond&&typeof raw.cond==='object'&&!Array.isArray(raw.cond)?raw.cond:{}).filter(([k,v])=>/^[a-zA-Z0-9]{2,8}$/.test(k)&&typeof v==='string'&&(/^[a-z]{1,8}$/.test(v)||/^[\d.,]{1,12}$/.test(v))).slice(0,30));
  c.gen=['burner','fill','hydraulic','mine','other','unknown'].includes(raw.gen)?raw.gen:'';
  c.permitMode=['permitted','exempt','temp','unknown'].includes(raw.permitMode)||['none','minor'].includes(raw.permitMode)&&c.task==='inspection'?raw.permitMode:'permitted';
  if(standalone&&validDate(raw.basis))c.basis=raw.basis;if(standalone)c.facility=FACILITIES.some(x=>x.id===raw.facility)?raw.facility:'';

@@ -12,6 +12,7 @@ S={
 'tasks':("go('tasks')",'.card',['#taskSearch','[data-group="허가·검사"]','[data-id=install]']),
 'basic':(NEW('install',"procId:'installNormal',receipt:'2027-01-04T10:00'")+"state.step=0;render()",'#workbody .card',['[data-field=label]','[data-field=basis]','[data-field=procId]','[data-dt=d]']),
 'facility':(NEW('install',"facility:'2',materials:[m]")+"state.step=1;render()",'#workbody .card',['[data-mat=mid]','[data-mat=q]','[data-action=pack-add]','.ratio-display .bigvalue']),
+'cond':(NEW('install',"facility:'1',materials:[m],cond:{floor:'300',high:'unk',tank:'no'}")+"state.step=1;render()",'.conds',['[data-cond=floor]','[data-cond=high]','[data-cond=high][data-v=unk]','.unk b']),
 'check':(NEW('install',"facility:'2',materials:[m]")+"state.step=2;render()",'#workbody h3',['.check .checktitle','.check .ref','.check .checkconfirm','.check .check-toggle']),
 'result':(NEW('install',"facility:'2',materials:[m]")+"checklist(active()).forEach(a=>active().checks[a.id]={status:'ok',note:''});active().procId='installNormal';active().receipt='2027-01-04T10:00';state.step=3;render()",'[data-action=copy-keys]',['.result-h h3','[data-action=finish]','[data-action=report]','[data-action=report-xlsx]']),
 'cases':("state.cases=[];"+NEW('install')+NEW('closure').replace('연습용 옥내저장소','연습용 지하탱크').replace('const m','var m2').replace('newCase','newCase')+"active().status='진행 중';openCases()",None,['.resume .primary','[data-filter=fix]','[data-action=open-case]']),

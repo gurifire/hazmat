@@ -139,7 +139,8 @@ const SITE_ITEMS={
 const DUTY_DOC={prevention:['예방규정 제출','L:제17조;E:제15조;R:제63조','점검·예방'],periodic:['정기점검','L:제18조;R:제64·68·69조','점검·예방'],regular:['정기검사(정밀·중간) 이력','E:제17조;R:제70조','점검·예방'],structure:['구조안전점검 이력','R:제65조·제68조','점검·예방'],
  evaluation:['예방규정 이행실태 평가','L:제17조제4항;E:제15조제2항','점검·예방'],brigade:['자체소방대 편성과 장비','E:제18조·별표 8;R:제73~75조','선임·교육'],education:['안전교육 이수','L:제28조;R:별표 24','선임·교육'],transport:['위험물운송자 자격','L:제20조제2항·제21조;E:제19조;R:별표 21','선임·교육']};
 // 이 건에서 확인할 항목. checklist()가 만드는 것과 같은 모양(id, title, hint, ref, group)에 단계(stage)와 실측(ms)을 더한다.
-function siteItems(c){
+const siteItems=c=>withUnk(c,siteList);
+function siteList(c){
  const X=hintContext(c),out=[],D=X.D,put=(stage,group,title,ref,h,ms,fact)=>{const hint=hintOf(h,X);if(hint===null)return;const v={title,ref:'',kind:'I'};
   const r={...v,id:criterionKey('site'+stage+'·'+group,v),stage,group,gid:'site',ref:hintAnnex(hintOf(ref,X),hint),hint:hint||'',ms:hintOf(ms,X)||null};if(fact)r.fact=true;if(stage&&DEEP_TITLES.has(title))r.deep=true;if(r.hint&&hintStale(r.ref,D)){r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;r.ms=null}out.push(r)};
  const duties=legalDuties(c),find=k=>TASK_HINTS.inspection.find(r=>r[0]===k)[1];

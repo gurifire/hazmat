@@ -864,9 +864,13 @@
     {
       "name": "원문 대조(V4.68): 이동탱크 저장 온도, 개정 조례 제3류 유리·임시저장 근거",
       "pass": true
+    },
+    {
+      "name": "시설 조건 「모름」: 판정은 고르지 않은 것과 같고, 달라질 수 있는 결과를 따로 표시",
+      "pass": true
     }
   ],
-  "passed": 216,
-  "total": 216,
+  "passed": 217,
+  "total": 217,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

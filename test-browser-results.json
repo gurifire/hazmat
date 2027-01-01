@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 206,
-  "total": 206,
+  "passed": 207,
+  "total": 207,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -493,6 +493,10 @@
     },
     {
       "name": "사용설명서: 그림·번호·메뉴 바로 가기",
+      "pass": true
+    },
+    {
+      "name": "시설 조건 「모름」: 결과·체크리스트에 달라질 수 있는 기준 표시",
       "pass": true
     },
     {

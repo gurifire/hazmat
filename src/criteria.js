@@ -155,6 +155,10 @@ function taskItems(c,t){
 function checklist(c){
  const t=T(c.task);if(!t)return [];
  if(isSite(c))return siteItems(c).filter(a=>!a.deep||siteMarked(c.checks[a.id]));
+ return withUnk(c,taskList);
+}
+function taskList(c){
+ const t=T(c.task);
  let groups=[];
  groups.push(['task',isTemp(c)?'임시승인 · 조례 기준':c.task==='enforce'&&violation(c.violation)?violation(c.violation).name:isMinor(c)?'지정수량 미만 · 조례 기준':'업무별 검토',(isTemp(c)&&era(c)==='미정'?[]:mixCheck(c)).concat(taskItems(c,t))]);
  if(t.facility&&c.facility&&(!isTemp(c)||era(c)!=='미정')&&['install','change','complete','inspection','temporary','tanktest','usepart','quantity'].includes(c.task)){
@@ -191,6 +195,7 @@ function dutyMiss(c,ds=legalDuties(c)){
   else if(d.id==='prevention'||d.id==='evaluation')out.add('일반취급소 취급형태');
   else if(d.id==='periodic')out.add('지하 매설 취급탱크 여부');
   else if(d.id==='brigade')out.add(c.facility==='13'&&(!c.gen||c.gen==='unknown')?'일반취급소 취급형태':'사업소 제4류 합계 배수');
+  else if(d.id==='tankBasic'&&condRaw(c,'tank')==='unk'){}
   else if(d.id==='tankBasic')out.add('지정수량 이상인 액체위험물 취급탱크');
   else out.add('탱크 1기 용량')}
  return [...out]}

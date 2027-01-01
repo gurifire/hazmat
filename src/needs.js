@@ -25,7 +25,9 @@ const hydroxDist=n=>(Math.ceil(51.1*Math.cbrt(Number(n.n)/Number(n.d))*10)/10).t
 const gapRow=(id,N)=>GAP[id].find(r=>!r[0]||cmp(N,integer(r[0]))<=0);
 const upTo1=v=>{const n=(v.n*10n+v.d-1n)/v.d;return prettyNumber(String(n/10n))+(n%10n?'.'+n%10n:'')};
 // ----- 시설 조건: 품목·수량만으로 알 수 없어 사용자가 고르는 것 -----
-const YN=[['yes','예'],['no','아니오']],condOf=(c,k)=>c.cond?.[k]||(k==='spt'&&c.cond?.chem==='yes'?'chem':'');
+const YN=[['yes','예'],['no','아니오']],condRaw=(c,k)=>c.cond?.[k]||(k==='spt'&&c.cond?.chem==='yes'?'chem':'');
+// 「모름」(unk)은 판정할 때 고르지 않은 것과 같게 보고, 달라질 수 있는 결과를 altCases로 따로 보여 준다.
+const condOf=(c,k)=>{const v=condRaw(c,k);return v==='unk'?'':v},NO_UNK=['gasType','spt'];
 const needsBase=c=>{const dr=dutyRatio(c),N=dr.total,items=dr.r?dr.r.items:[],M=items.map(i=>i.m),all=fn=>M.length>0&&M.every(fn),some=fn=>M.some(fn),ge=n=>N!==null&&cmp(N,integer(n))>=0,over=n=>N!==null&&cmp(N,integer(n))>0,vol=['3','4','5','9'].includes(c.facility)?liquidVolume(c,dr).value:null;
  return {dr,N,items,M,all,some,ge,over,vol,volGe:n=>vol!==null&&cmp(vol,integer(n))>=0,six:all(isG('제6류')),hi:all(M_FLASH70)}};
 // 별표 17 Ⅰ제1호가목 옥내저장소: 인화성고체 외의 제2류 또는 인화점 70℃ 이상의 제4류만 저장하면 연면적·복합건축물 기준에서 뺀다
@@ -90,20 +92,65 @@ function fireGrade(c,B=needsBase(c)){
  return r('Ⅲ','시설 유형 전체');
 }
 // 아직 고르지 않은 조건. 결과에는 해당 없음으로 반영되므로 이름을 알려 준다.
-const condMiss=c=>[...(needsBase(c).N===null?['최대수량']:[]),...condsFor(c).filter(x=>!condOf(c,x.k)&&x.k!=='proof').map(x=>x.label.replace(/ \(㎡\)$/,''))];
+const condMiss=c=>[...(needsBase(c).N===null?['최대수량']:[]),...condsFor(c).filter(x=>!condRaw(c,x.k)&&x.k!=='proof').map(x=>x.label.replace(/ \(㎡\)$/,''))];
 const missText=a=>a.length?'<p class="cond-miss"><b>아직 넣지 않은 조건</b><span>'+a.map(esc).join(', ')+'</span><small>해당 없음으로 보고 판정했습니다. 해당하면 「해당하는 조건 고르기」에서 고르세요.</small></p>':'';
 // 시설 조건 입력. 시설에 필요한 것만 나온다.
 const condShow=c=>!!f(c.facility)&&!isMinor(c)&&!isSmall(c)&&!isIllegal(c)&&(isTemp(c)||c.permitMode==='temp'?isTemp(c):!inTask(c)||TASK_NEEDS.includes(c.task));
 function condFields(c){
  const L=condShow(c)?condsFor(c):[];if(!L.length)return '';
- return '<section class="conds wide" aria-label="시설 조건"><h3>해당하는 조건 고르기</h3><p class="muted">고른 조건에 맞는 기준만 아래에 나옵니다.</p>'+L.map(({k,label,opts})=>{const v=condOf(c,k),id='cond-'+k;
-  return '<div class="cond"><span id="'+id+'">'+esc(label)+'</span>'+(opts===null?'<input type="text" inputmode="decimal" maxlength="12" aria-labelledby="'+id+'" data-cond="'+k+'" value="'+esc(v)+'" placeholder="예: 300">':opts===YN?'<div class="seg" role="group" aria-labelledby="'+id+'">'+YN.map(([a,t])=>'<button type="button" data-cond="'+k+'" data-v="'+a+'" aria-pressed="'+(v===a)+'" class="'+(v===a?'on':'')+'">'+t+'</button>').join('')+'</div>':'<select aria-labelledby="'+id+'" data-cond="'+k+'"><option value="">선택하세요</option>'+opts.map(([a,t])=>'<option value="'+a+'"'+(a===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>')+'</div>'}).join('')+'</section>';
+ return '<section class="conds wide" aria-label="시설 조건"><h3>해당하는 조건 고르기</h3><p class="muted">고른 조건에 맞는 기준만 아래에 나옵니다.</p>'+L.map(({k,label,opts})=>{const v=condRaw(c,k),id='cond-'+k,unk=v==='unk',dk='<button type="button" data-cond="'+k+'" data-v="unk" aria-pressed="'+unk+'" class="'+(unk?'on':'')+'">모름</button>';
+  return '<div class="cond'+(opts===YN?' yn':'')+'"><span id="'+id+'">'+esc(label)+'</span>'+(opts===null?'<div class="seg"><input type="text" inputmode="decimal" maxlength="12" aria-labelledby="'+id+'" data-cond="'+k+'" value="'+esc(unk?'':v)+'" placeholder="예: 300">'+dk+'</div>':opts===YN?'<div class="seg" role="group" aria-labelledby="'+id+'">'+YN.map(([a,t])=>'<button type="button" data-cond="'+k+'" data-v="'+a+'" aria-pressed="'+(v===a)+'" class="'+(v===a?'on':'')+'">'+t+'</button>').join('')+dk+'</div>':'<select aria-labelledby="'+id+'" data-cond="'+k+'"><option value="">선택하세요</option>'+opts.map(([a,t])=>'<option value="'+a+'"'+(a===v?' selected':'')+'>'+esc(t)+'</option>').join('')+(NO_UNK.includes(k)?'':'<option value="unk"'+(unk?' selected':'')+'>모름</option>')+'</select>')+'</div>'}).join('')+'</section>';
 }
 function setCond(c,k,v){const o={...c.cond};if(v)o[k]=v;else delete o[k];c.cond=o;syncTiming(c);resetChecks(c)}
 function bindConds(c){main.querySelectorAll('[data-cond]').forEach(el=>{const k=el.dataset.cond;
- if(el.tagName==='BUTTON')el.addEventListener('click',()=>{setCond(c,k,condOf(c,k)===el.dataset.v?'':el.dataset.v);render();main.querySelector('[data-cond="'+k+'"][data-v="'+el.dataset.v+'"]')?.focus({preventScroll:true})});
+ if(el.tagName==='BUTTON')el.addEventListener('click',()=>{setCond(c,k,condRaw(c,k)===el.dataset.v?'':el.dataset.v);render();main.querySelector('[data-cond="'+k+'"][data-v="'+el.dataset.v+'"]')?.focus({preventScroll:true})});
  else if(el.tagName==='SELECT')el.addEventListener('change',()=>{setCond(c,k,el.value);render()});
- else{el.addEventListener('input',()=>{setCond(c,k,el.value.trim());refreshBasic(c)});el.addEventListener('change',()=>{const n=condsFor(c).length;if(n!==main.querySelectorAll('.cond').length)render()})}})}
+ else{el.addEventListener('input',()=>{setCond(c,k,el.value.trim());const u=el.nextElementSibling;u?.classList.remove('on');u?.setAttribute('aria-pressed','false');refreshBasic(c)});el.addEventListener('change',()=>{const n=condsFor(c).length;if(n!==main.querySelectorAll('.cond').length)render()})}})}
+// ----- 「모름」으로 고른 조건: 확인하면 결과가 어떻게 달라지는지 그 조건을 대신 넣어 다시 판정해 본다 -----
+// 이 조건들은 고르지 않으면 두 경우의 기준이 결과에 이미 함께 나온다.
+const UNK_BOTH=['proof','infl','up','third'];
+const UNK_WHEN={'mixed|open':'다른 용도 부분과 내화구조로 구획하지 않은 건축물','mixed|sep':'다른 용도 부분과 내화구조로 개구부 없이 구획한 건축물','multi|open':'단층이 아니고 내화구조로 구획하지 않은 건축물의 탱크전용실','multi|sep':'단층이 아니고 내화구조로 개구부 없이 구획한 건축물의 탱크전용실','f21|no':'인화성고체의 인화점이 21℃ 이상'};
+const UNK_ANY={mixed:'다른 용도 부분이 함께 있는 건축물',multi:'단층이 아닌 건축물의 탱크전용실'};
+// 구획한 경우와 하지 않은 경우의 결과가 같으면 하나로 줄여 적는다.
+const unkWhen=w=>[...new Set(w.map(x=>UNK_ANY[x.k]&&['open','sep'].every(o=>w.some(y=>y.when===UNK_WHEN[x.k+'|'+o]))?UNK_ANY[x.k]:x.when))].join(' 또는 ');
+const unkList=c=>condShow(c)?condsFor(c).filter(x=>condRaw(c,x.k)==='unk'):[];
+const altMemo=new Map();
+function altCases(c){
+ const U=unkList(c);if(!U.length)return [];
+ const known=Object.fromEntries(Object.entries(c.cond||{}).filter(([,v])=>v!=='unk')),out=[],add=(k,v,when,more={})=>out.push({k,when,c:{...c,cond:{...known,[k]:v,...more}}});
+ for(const {k,label,opts} of U){if(UNK_BOTH.includes(k))continue;
+  if(k==='floor'){if(c.facility==='2'){add(k,'150.1','연면적 150㎡ 초과');add(k,'500','연면적 500㎡ 이상')}else for(const n of [500,600,1000])add(k,String(n),'연면적 '+num(n)+'㎡ 이상')}
+  else if(k==='sulf')for(const n of [5,100])add(k,String(n),'덩어리 황 면적 합계 '+n+'㎡ 이상');
+  else if(opts===YN){const v=k==='f21'?'no':'yes';add(k,v,UNK_WHEN[k+'|'+v]||label)}
+  else for(const [v] of opts)if(UNK_WHEN[k+'|'+v])add(k,v,UNK_WHEN[k+'|'+v]);
+  // 단층인지 모르면 인화점 조건은 아직 물을 수 없으므로 함께 해당하는 경우를 따로 본다.
+  if(k==='multi'&&c.facility==='4'){const B=needsBase(c);if(B.some(NEEDS_ID([34,35]))&&B.ge(5))add(k,'open','단층이 아니고 내화구조로 구획하지 않은 건축물에 인화점 38℃ 이상 70℃ 미만을 5배 이상 저장',{f38:'yes'})}
+ }
+ return out}
+// 괄호 속 판정 이유는 조건과 겹치므로 떼고, 이유만 다른 줄은 같은 결과로 본다.
+const unkTidy=l=>l.replace(/(소화난이도 [ⅠⅡⅢ])\([^)]*\)/,'$1').replace(/(자동화재탐지설비)\((?:지정수량|연면적|옥내|다른|처마|단층|100배).*\)$/,'$1').replace(/의무 대상 아님\(.*?\)\. 다만 별표 17의 기준\(.*\)에는 해당하므로, 의무는 아니어도 /,'의무는 아니지만 ').replace(/\. 소규모 특례\(별표 5 Ⅳ\) 별도/,'').replace(/\. 벽·기둥·바닥·보·지붕이 내화구조이고.*$/,'');
+// base와 alts=[{k,when,text}]를 견줘 새로 나오는 줄만 [조건들, 줄]로 묶는다.
+function unkDiff(base,alts){
+ const has=new Set(String(base||'').split('\n').map(unkTidy)),M=new Map();
+ for(const a of alts)for(const l of String(a.text||'').split('\n').map(unkTidy)){if(!l||has.has(l))continue;const w=M.get(l)||M.set(l,[]).get(l);if(!w.some(x=>x.k===a.k&&a.k!=='mixed'&&a.k!=='multi'))w.push(a)}
+ return [...M].map(([l,w])=>[unkWhen(w),l])}
+// 설치 기준 표의 줄 이름 → 달라질 수 있는 결과
+function needsAlt(c,n){
+ const A=altCases(c);if(!A.length)return {by:{},extra:[]};
+ const R=A.map(a=>({...a,rows:Object.fromEntries((facilityNeeds(a.c)?.rows||[]).map(r=>[r.k,r.v])),duty:legalDuties(a.c)})),keys=[...new Set([...n.rows.map(r=>r.k),...R.flatMap(a=>Object.keys(a.rows))])],by={},base=legalDuties(c);
+ for(const k of keys){const d=unkDiff(n.rows.find(r=>r.k===k)?.v,R.map(a=>({...a,text:a.rows[k]})));if(d.length)by[k]=d}
+ for(const d of base)if(d.status!=='yes'){const w=R.filter(a=>a.duty.find(y=>y.id===d.id)?.status==='yes');if(w.length)by[d.name]=[[unkWhen(w),w[0].duty.find(y=>y.id===d.id).why]]}
+ return {by,extra:Object.keys(by).filter(k=>!n.rows.some(r=>r.k===k&&!r.open))}}
+const unkBox=d=>'<div class="unk"><b>모름: 확인하면 달라질 수 있음</b>'+d.map(([w,l])=>'<div><strong>'+esc(w)+'에 해당하면</strong>'+richBody(plainRatio(l))+'</div>').join('')+'</div>';
+// 체크리스트: 같은 항목의 설명을 견줘 달라질 수 있는 줄을 덧붙인다. 그 조건에서만 생기는 항목도 넣는다.
+function withUnk(c,make){
+ const L=make(c),A=altCases(c);if(!A.length)return L;
+ const key=JSON.stringify([c.task,c.inspectV,c.basis,c.permitMode,c.facility,c.cond,c.materials,c.samePlace,c.buried,c.gen,c.liquid,c.siteIV,c.manualRatio,c.start,c.period,c.extension,c.previousQty,c.exception,c.eventDate,c.eventType]);
+ let R=altMemo.get(key);if(!R){if(altMemo.size>20)altMemo.clear();R=A.map(a=>({k:a.k,when:a.when,list:make(a.c).map(x=>({...x,ms:null}))}));altMemo.set(key,R)}
+ const ids=new Set(L.map(x=>x.id)),out=L.slice(),note=(base,id)=>unkDiff(base,R.map(a=>({...a,text:a.list.find(x=>x.id===id)?.hint}))).filter(([,l])=>!l.startsWith(EXEMPT)).map(([w,l])=>'모름 · '+w+'에 해당하면: '+l);
+ for(let i=0;i<out.length;i++){const N=note(out[i].hint,out[i].id);if(!N.length)continue;const h=(out[i].hint||'').split('\n'),e=h.at(-1).startsWith(EXEMPT)?[h.pop()]:[];out[i]={...out[i],hint:[...h,...N,...e].filter(Boolean).join('\n')}}
+ for(const a of R)a.list.forEach((x,i)=>{if(ids.has(x.id))return;ids.add(x.id);const N=note('',x.id);if(!N.length)return;const prev=a.list.slice(0,i).reverse().find(y=>out.some(z=>z.id===y.id)),at=prev?out.findIndex(z=>z.id===prev.id)+1:0;out.splice(at,0,{...x,hint:N.join('\n')})});
+ return out}
 // 별표 16 특례 유형: [값, 이름, 배수 한도(미만), 품명 조건, 구조 기준]
 const SP_BOX='벽·기둥·바닥·보와 지붕(상층이 있으면 상층 바닥) 내화구조, 다른 부분과 두께 70mm 이상 철근콘크리트조 등으로 구획, 지하층·창 금지, 60분 이상 방화문, 스며들지 않는 바닥과 집유설비, 채광·조명·환기설비, 증기·미분 배출설비, 환기·배출설비에 방화댐퍼',SP_SMALL='. 10배 미만이면 천장이 없는 불연재료 단층 건축물에 설비를 고정하고 주위 공지 3m 이상을 두는 등의 기준도 가능';
 const SP_TYPE=[['paint','분무도장작업등',30,m=>m.group==='제2류'||m.group==='제4류'&&m.id!=='30','별표 16 Ⅱ',SP_BOX],
@@ -248,10 +295,11 @@ const NEEDS_BUILD={'1':BUILD_1,'13':BUILD_1,
 '12':[['설치장소','터널 안, 고속국도 차도·갓길, 수원, 붕괴 위험 급경사지 금지(예외 있음)'],['배관','강관 등, 외경별 두께 4.5mm 이상, 부식방지, 용접부 비파괴시험, 1.25배 이상으로 4시간 이상 내압시험'],['매설','건축물과 1.5m 이상, 깊이 산·들 0.9m, 그 밖 1.2m 이상. 도로·철도·하천은 별도 기준']]};
 function needsBlock(c){
  const n=facilityNeeds(c);if(!n)return '';
+ const alt=needsAlt(c,n);
  const cond=[n.facility,n.ratio===null?'배수 미입력':prettyNumber(fmt(n.ratio,2))+'배',n.volume===null?'':'탱크 '+prettyNumber(fmt(n.volume,0))+' L'].filter(Boolean).join(' · ');
  return '<section class="needs" aria-label="이 조건의 설치·구조 기준"><h4>이 조건의 설치·구조 기준</h4><p class="needs-cond">'+esc(cond)+'</p>'+
  (n.changed.length?note('개정된 '+n.changed.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래는 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
- '<dl>'+n.rows.filter(r=>!r.open).map(r=>'<div><dt>'+esc(r.k)+'</dt><dd>'+richBody(r.v)+'</dd></div>').join('')+'</dl>'+
+ '<dl>'+n.rows.filter(r=>!r.open).map(r=>'<div><dt>'+esc(r.k)+'</dt><dd>'+richBody(r.v)+(alt.by[r.k]?unkBox(alt.by[r.k]):'')+'</dd></div>').join('')+alt.extra.map(k=>'<div><dt>'+esc(k)+'</dt><dd>'+unkBox(alt.by[k])+'</dd></div>').join('')+'</dl>'+
  missText(condMiss(c))+
  '<details class="needs-build"><summary>함께 볼 위치·구조 기준</summary><dl>'+NEEDS_BUILD[c.facility].map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></details>'+
  '<p class="needs-foot">주요 기준만 요약했습니다. 전기설비 장소는 100㎡마다 소형수동식소화기 1개 이상을 더합니다. 세부 기준과 특례는 위험물관리법 시행규칙 별표 '+n.annex+'·별표 17 원문으로 확정하세요.</p></section>';
