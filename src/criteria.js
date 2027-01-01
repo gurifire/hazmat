@@ -172,7 +172,8 @@ function checklist(c){
 // 항목 문구 속 법정기한을 기준일의 값으로 바꾼다.
 const TERM_TITLES=[['dl.0',/(예정일 )\d+(일 전까지 신고 여부)/,x=>!/중지|재개/.test(x)],['dl.1',/(승계일부터 )\d+(일)/],['dl.2',/(폐지일부터 )\d+(일)/],['dl.3',/((?:중지|재개) 예정일 )\d+(일 전)/],['dl.4',/(해임·퇴직일부터 )\d+(일)/],['dl.5',/(선임일부터 )\d+(일)/],['dl.6',/(보존 및 (?:점검일부터 )?)\d+(일 이내)/]];
 function termTitle(t,D){for(const [k,re,ok] of TERM_TITLES)if(re.test(t)&&(!ok||ok(t)))return t.replace(re,(_,a,b)=>a+val(k,D)+b);return t}
-function criterionKey(group,v){let h=2166136261;for(const ch of (v.title+'|'+v.ref+'|'+v.kind)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return group+':'+(h>>>0).toString(36)}
+// 법 이름을 붙이기 전의 글로 id를 만들어 저장된 기록이 이어지게 한다.
+function criterionKey(group,v){let h=2166136261;for(const ch of (v.title.replace(/위험물관리법 (?=시행령 제15조제1항에 열거)/,'')+'|'+v.ref+'|'+v.kind)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return group+':'+(h>>>0).toString(36)}
 
 // --- 법정대상 판단: 법 제14·15·17~21·28조, 영 제15~18·20조, 규칙 제64·65·68·70·73조.
 // 별도 입력한 허가대장 최대배수는 품목이 비어 있을 때만 이용. 단순 실제 재고량으로 비대상 판정 금지.
