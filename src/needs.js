@@ -167,7 +167,10 @@ function facilityNeeds(c){
  if(id==='11')put('시설설비','건축물 1층, 내화구조 격벽, 방화문. 배합실은 6~15㎡에 집유설비·증기 배출설비'+(over(40)?'. 40배를 넘으면 판매취급소로 둘 수 없음':''));
  if(id==='12')put('배관설비','운전상태 감시장치, 안전제어·압력안전장치, 누설검지장치, 긴급차단밸브, 지진감지장치, 비상전원');
  // 7. 표지
- const signs=[],t3=V('third'),etc=NEEDS_ID([29]);if(some(isG('제4류','제5류'))||some(NEEDS_ID([18,19,20,21,22,23]))||some(M_THIRD)&&['p','b'].includes(t3)||some(etc)&&!t3)signs.push('화기엄금');if(some(m=>m.group==='제2류'&&m.id!=='18'))signs.push('화기주의');if(some(NEEDS_ID([19,20,21,22]))||some(M_THIRD)&&t3!=='p'||Y('alkali')&&some(M_PEROX))signs.push('물기엄금');
+ const signs=[],t3=V('third'),fireOn=some(isG('제4류','제5류'))||some(NEEDS_ID([18,19,20,21,22,23]))||some(M_THIRD)&&['p','b'].includes(t3),waterOn=some(NEEDS_ID([19,20,21,22]))||some(NEEDS_ID([24,25,26,27,28]))&&t3!=='p'||some(M_THIRD)&&['w','b'].includes(t3)||Y('alkali')&&some(M_PEROX);
+ if(fireOn)signs.push('화기엄금');if(some(m=>m.group==='제2류'&&m.id!=='18'))signs.push('화기주의');if(waterOn)signs.push('물기엄금');
+ // 성질을 고르지 않은 제3류는 단정하지 않는다
+ if(some(M_THIRD)&&!t3){if(!fireOn)signs.push('자연발화성이면 화기엄금');if(!waterOn)signs.push('금수성이면 물기엄금')}
  put('표지',id==='7'?'위험성 표지, 상치장소 표시, 금연구역 표지':'시설 표지, 방화 게시판'+(signs.length?'('+signs.join('·')+')':'')+(id==='10'?', 주유중엔진정지':'')+', 금연구역 표지');
  if(id==='13'&&Y('sp16'))put('특례','공지와 구조는 별표 16의 해당 특례 기준을 따름');
  const changed=['별표 17','별표 '+x.annex].flatMap(p=>changesOf('R',p)).filter(z=>z.ef<=D&&z.kind!=='wording');
