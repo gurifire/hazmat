@@ -76,7 +76,7 @@ def paras(lines,W):
     return out
 def table(rows):
     """문자로 그린 표 → (칸 [글, 가로 합침, 세로 합침]의 줄 목록, 믿을 수 있는가)
-    쪽이 바뀌며 칸 폭이 달라졌거나 칸이 네모로 떨어지지 않으면 믿지 않는다. 그런 표는 글만 싣고 공식 파일을 보게 한다."""
+    쪽이 바뀌며 칸 폭이 달라졌거나 칸이 네모로 떨어지지 않으면 믿지 않는다. 그런 표는 원문의 줄을 그대로 싣는다(grid)."""
     def cells(l):
         p=0;o=[]
         for c in l:o.append((p,c));p+=w(c)
@@ -135,7 +135,7 @@ def table(rows):
     G={}
     for r in range(nr):
         for c in range(nc):G.setdefault(find(r*nc+c),[]).append((r,c))
-    cell=[]
+    cell=[];pos=[]
     def put(r0,r1,c0,c1,rows):cell.append((r0,r1,c0,c1,set(rows)))
     for g in G.values():
         r0,r1=min(r for r,_ in g),max(r for r,_ in g);c0,c1=min(c for _,c in g),max(c for _,c in g)
@@ -167,8 +167,13 @@ def table(rows):
         while body and not body[-1]:body.pop()
         while body and not body[0]:body.pop(0)
         if body and not all(body) and (X[c1+1]-X[c0]<=30 or c0>0 and X[c1+1]-X[c0]<=44) and any(re.search(r'\d',s) for s in seg):sure=False
+        pos.append([min(ys),max(ys),X[c0],X[c1+1],'\n'.join(paras(seg,X[c1+1]-X[c0]-2))])
         out[r0].append((c0,'\n'.join(paras(seg,X[c1+1]-X[c0]-2)),c1-c0+1,r1-r0+1))
-    return [[[a,cs,rs] for _,a,cs,rs in sorted(q)] for q in out],sure and nc<=max(map(len,out))+1
+    return [[[a,cs,rs] for _,a,cs,rs in sorted(q)] for q in out],sure and nc<=max(map(len,out))+1,sorted(pos,key=lambda q:(q[0],q[2]))
+def grid(rows,pos=None):
+    """칸으로 되살리기 어려운 표는 원문의 줄을 그대로 싣는다(g). 글자를 하나도 빼지 않는다. s는 찾기와 위치 표시에 쓰는 칸 [첫 줄, 끝 줄, 왼쪽, 오른쪽, 글]"""
+    s=[q for q in pos if q[4].strip()] if pos else [[i,i,-1,999,re.sub(r'\s+',' ',BOX.sub(' ',x)).strip()] for i,x in enumerate(rows) if chars(x)]
+    return '▦'+json.dumps({'g':rows,'s':s},ensure_ascii=False,separators=(',',':'))
 def chars(s):return re.sub(r'\s','',BOX.sub('',s))
 weak=[]
 def refit(part):
@@ -204,7 +209,7 @@ def annex(text,title,label):
                 p+=w(c)
             A.append(a);B.append(b)
         A=[x[2:] if x.startswith('  ') else x for x in A];mid=next(x for x in B if re.match('^┃ +├─+┤ +┃',x));L=[x for x in A if x.strip()]+[mid]+[x for x in B if x.strip() and not x.startswith('┌')];L=[l for l in L if not l.strip().startswith('■')]
-    L=[HIST.sub('',l) if '<' in l else l for l in L if not l.startswith('■')]
+    L=[HIST.sub(lambda m:' '*width(m.group(0)) if BOX.search(l) else '',l) if '<' in l else l for l in L if not l.startswith('■')]
     blocks=[]
     for l in L:
         t=bool(BOX.search(l))
@@ -230,19 +235,19 @@ def annex(text,title,label):
         part=[]
         for l in [x for x in ls if x.strip()]+[None]:
             if l is None or (part and re.match(r'^\s*[┌┏┍┎]',l)):
-                fit=None
+                fit=None;src=part
                 if part and label=='별표 17' and any('대상물 구분' in x for x in part):
                     marks=[[c.strip() for c in re.split('[│┃]',x)[-13:-1]] for x in part[6:] if '─' not in x and re.search('[○△]',x)]
                     try:part=refit(part);fit=marks
                     except Exception:pass
-                T,sure=(table(part) if part else None) or (None,False)
+                T,sure,pos=(table(part) if part else None) or (None,False,[])
                 if T and fit:sure=[[c[0] for c in r[-12:]] for r in T if r][3:]==fit  # 폭을 맞춘 표는 ○ 자리가 원문 줄과 모두 같을 때만 표로 싣는다
                 if T and chars(''.join(part)) and Counter(chars(''.join(part)))==Counter(chars(''.join(c[0] for r in T for c in r))):
                     if sure:out.append('⊞'+json.dumps([r for r in T if r],ensure_ascii=False,separators=(',',':')))
                     else:
-                        weak.append(label);out.append('▦');out+=[x for r in T for c in r for x in c[0].split('\n') if re.search(r'[가-힣A-Za-z]{2}',x)]  # 숫자·○만 있는 칸은 줄이 어긋나면 잘못 읽히므로 뺀다
+                        weak.append(label);out.append(grid(src,pos))
                 elif part and chars(''.join(part)):
-                    fail+=1;out+=[re.sub(r'\s+',' ',BOX.sub(' ',x)).strip() for x in part if chars(x)]
+                    fail+=1;out.append(grid(src))
                 part=[]
             if l is not None:part.append(l)
     return out,fail
@@ -257,7 +262,7 @@ def article(k,label,v):
 def safe_annex(x,t,label):
     """새 시행본의 모양이 예상과 달라 바꾸지 못하면 표 없이 글만 싣는다"""
     try:return annex(x,t,label)
-    except Exception:return ['▦']+[s for l in clean(x).split('\n') if re.search('[가-힣]{2}',s:=re.sub(r'\s+',' ',BOX.sub(' ',l)).strip()) and not s.startswith('■')],1
+    except Exception:return [grid([l for l in clean(x).split('\n') if l.strip() and not l.startswith('■')])],1
 def convert(k,d):
     """한 시행본 전체 → ({조문·별표: 글}, {서식: 글}, 표를 못 살린 곳). 앱에 부표를 빼고 실은 별표는 본문과 부표를 나눈다"""
     text={};form={};bad=[];items=dict(d)

@@ -574,6 +574,10 @@
       "pass": true
     },
     {
+      "name": "법령 창: 모든 조문·별표의 글이 저장된 원문과 한 글자도 다르지 않음",
+      "pass": true
+    },
+    {
       "name": "별표 위치 찾기: 부·호·목, 시설, 비고 번호 구분",
       "pass": true
     },
@@ -822,7 +826,7 @@
       "pass": true
     }
   ],
-  "passed": 205,
-  "total": 205,
+  "passed": 206,
+  "total": 206,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

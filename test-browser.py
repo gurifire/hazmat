@@ -162,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.58' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.59' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.58.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.59.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -267,6 +267,15 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'install_ios.png'))
     c.close();c,g=phone(IPH+' KAKAOTALK 25.1.0');test('카카오톡(아이폰): Safari로 열기 안내',lambda:'Safari로 열기' in g.inner_text('#installBody'));c.close()
     c,g=phone(AND,'')
+    def quiet():
+        r=[]
+        for ua in (AND,AND+' NAVER(inapp; search; 2000)'):
+            x=b.new_context(viewport={'width':390,'height':780},user_agent=ua,has_touch=True,is_mobile=True);x.add_init_script("window.GO=0;history.go=()=>{GO++}");h=x.new_page();h.set_default_timeout(5000);h.goto(base+'?install=1');h.wait_for_timeout(500);r.append(h.evaluate("$('#installDialog').open"));h.tap('#installDialog [data-install=close]');h.wait_for_timeout(200);r.append(h.evaluate("!GO&&!navWaiting&&!$('#installDialog').open"))
+            h.evaluate("window.dispatchEvent(new Event('beforeinstallprompt',{cancelable:true}))");h.wait_for_timeout(150);r.append(h.evaluate("!$('#installDialog').open"))
+            for v in ('guide','calc'):h.tap('#menu');h.wait_for_timeout(150);h.tap(f'#nav [data-view={v}]');h.wait_for_timeout(1400);r.append(h.evaluate("state.view==='"+v+"'&&!navWaiting"))
+            x.close()
+        return all(r) or bool(print(r))
+    test('QR 설치 안내를 닫고 그대로 사용: 뒤로 이동 없음, 되돌리기를 무시하는 휴대폰에서도 안 멈춤',quiet)
     op=lambda g:g.evaluate("$('#installDialog').open")
     test('다른 QR·링크(주소만)로 처음 열어도 설치 안내',lambda:op(g) and '설치' in g.inner_text('#installBody'))
     REL="navigator.getInstalledRelatedApps=async()=>window.name==='has'?[{platform:'webapp'}]:[]"
@@ -354,7 +363,15 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.58.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.58.html').read_text())(dlw(g)))
+    def homelogo():
+        r=[]
+        for vw,sels in ((390,['.top-logo','.crumb']),(1280,['.brand'])):
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.59.html').as_uri())
+            for s in sels:x.evaluate("go('guide')");x.click(s);r.append(x.evaluate("state.view")=='home')
+            x.evaluate("go('forms')");x.focus(sels[-1]);x.keyboard.press('Enter');r.append(x.evaluate("state.view")=='home');x.close()
+        return all(r) or bool(print(r))
+    test('로고·앱 이름을 누르면 홈',homelogo)
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.59.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.59.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])

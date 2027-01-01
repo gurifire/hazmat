@@ -7,14 +7,16 @@ const navNow=()=>history.state?.nav||null,navSnap=o=>({...o,key:navKey(),view:st
 const navWrite=(o,push)=>{try{history[push?'pushState':'replaceState']({nav:navSnap(o)},'')}catch(e){}};
 let navRestoring=false,navWaiting=0,navReady=false,navId=0;
 const newId=()=>Date.now().toString(36)+'-'+(++navId);
-function navBack(n){navWaiting++;history.go(n)}
+// 휴대폰 브라우저가 되돌리기를 무시하면 응답(popstate)이 오지 않는다. 기다리다 멈추지 않게 그 자리를 지금 화면으로 삼는다.
+let navTimer=0;
+function navBack(n){navWaiting++;history.go(n);clearTimeout(navTimer);navTimer=setTimeout(()=>{if(!navWaiting||homeTimer)return;navWaiting=0;const s=navNow();navWrite({id:newId(),idx:s?.idx||0,prev:s?.ov?s.prev||'':s?.prev||''},false)},1200)}
 // 홈 기록까지 되돌린다. 브라우저가 오래된 기록(50개 초과)을 지워 그만큼 갈 수 없으면 거리를 줄여 다시 하고, 더 갈 곳이 없으면 그 자리를 홈으로 삼는다.
 let homeTimer=0,homeEnd=false;
 function backHome(n){
  if(homeEnd)n=0;homeEnd=false;
  if(n<1){navWrite({id:newId(),idx:0,prev:''},false);return}
  const all=history.length-1;n=Math.min(n,all);homeEnd=n===all;
- navBack(-n);homeTimer=setTimeout(()=>{navWaiting=0;homeEnd=false;if(navKey()==='home')backHome(Math.floor(n/2));else syncNav()},250);
+ navBack(-n);homeTimer=setTimeout(()=>{homeTimer=0;navWaiting=0;homeEnd=false;if(navKey()==='home')backHome(Math.floor(n/2));else syncNav()},250);
 }
 function syncNav(){
  if(navRestoring||navWaiting)return;
@@ -33,17 +35,20 @@ const overlayOpen=()=>$('#sidebar').classList.contains('open')||$('#installDialo
 function closeOverlay(){$('#sidebar').classList.remove('open');for(const d of [$('#installDialog'),$('#lawDialog')])if(d.open)d.close();$('#menu').setAttribute('aria-expanded','false')}
 function syncOverlay(){
  if(navRestoring||navWaiting||!navReady)return;
- const cur=navNow(),open=overlayOpen();if(!cur)return;
+ const cur=navNow(),inst=$('#installDialog').open,open=overlayOpen()&&!(inst&&dialogAuto);if(!cur)return;
  $('#menu').setAttribute('aria-expanded',String($('#sidebar').classList.contains('open')));
- if(open&&!cur.ov)navWrite({id:cur.id,idx:cur.idx,prev:cur.prev,ov:1},true);
+ if(open&&!cur.ov)navWrite({id:cur.id,idx:cur.idx,prev:cur.prev,ov:inst?2:1},true);
+ // 홈에서 설치 창을 닫을 때는 뒤로 이동하지 않는다. QR로 들어온 휴대폰에서는 그대로 앱을 빠져나가거나 멈출 수 있다.
+ else if(!open&&cur.ov&&state.view==='home'&&cur.ov===2)navWrite({id:cur.id,idx:0,prev:'',g:1},false);
  else if(!open&&cur.ov)navBack(-1);
+ else if(!overlayOpen()&&dialogAuto){dialogAuto=false;armExit()}
 }
 const navRender=render;
 render=function(){navRender();syncNav()};
 window.addEventListener('popstate',()=>{
  const s=navNow();
  // 단추로 되돌린 경우: 화면은 이미 맞으므로 기록만 맞춘다.
- if(navWaiting){clearTimeout(homeTimer);navWaiting--;if(!navWaiting){syncNav();if(!navWaiting)homeEnd=false;syncOverlay()}return}
+ if(navWaiting){clearTimeout(homeTimer);homeTimer=0;navWaiting--;if(!navWaiting)clearTimeout(navTimer);if(!navWaiting){syncNav();if(!navWaiting)homeEnd=false;syncOverlay()}return}
  if(overlayOpen()){navRestoring=true;closeOverlay();navRestoring=false;if(s?.key===navKey())return}
  if(!s)return;
  if(state.view==='home'&&s.view==='home'&&!s.g&&!s.ov){toast('뒤로가기를 한 번 더 누르면 종료됩니다.');return}

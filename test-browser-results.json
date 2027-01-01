@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 203,
-  "total": 203,
+  "passed": 205,
+  "total": 205,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -356,6 +356,10 @@
       "pass": true
     },
     {
+      "name": "QR 설치 안내를 닫고 그대로 사용: 뒤로 이동 없음, 되돌리기를 무시하는 휴대폰에서도 안 멈춤",
+      "pass": true
+    },
+    {
       "name": "다른 QR·링크(주소만)로 처음 열어도 설치 안내",
       "pass": true
     },
@@ -417,6 +421,10 @@
     },
     {
       "name": "모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 1280px",
+      "pass": true
+    },
+    {
+      "name": "로고·앱 이름을 누르면 홈",
       "pass": true
     },
     {

@@ -20,7 +20,7 @@ function readLawData(d){
 // 새 시행본에서 달라진 글. 모양이 어긋난 항목만 버린다(판정에는 쓰지 않는다).
 function readLawTexts(a){
  const okTable=l=>{const t=JSON.parse(l.slice(1));return Array.isArray(t)&&t.length<999&&t.every(r=>Array.isArray(r)&&r.length&&r.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&[c[1],c[2]].every(n=>Number.isInteger(n)&&n>0&&n<999)))};
- const pick=(o,re)=>{const x={};for(const [p,t] of Object.entries(o||{})){if(!re.test(p)||typeof t!=='string'||t.length>2e5)continue;try{if(t.split('\n').every(l=>l[0]!=='⊞'||okTable(l)))x[p]=t}catch(e){}}return x};
+ const pick=(o,re)=>{const x={};for(const [p,t] of Object.entries(o||{})){if(!re.test(p)||typeof t!=='string'||t.length>2e5)continue;try{if(t.split('\n').every(l=>l[0]==='▦'&&l.length>1?okGrid(l):l[0]!=='⊞'||okTable(l)))x[p]=t}catch(e){}}return x};
  return (Array.isArray(a)?a.slice(0,200):[]).filter(x=>x&&LAW[x.law]&&!LAW[x.law].fixed&&validDate(x.ef)&&x.ef>LAW[x.law].date).map(x=>({law:x.law,ef:x.ef,parts:pick(x.parts,/^(제\d+조(의\d+)?|별표 \d+(의\d+)?( 부표)?)$/),forms:pick(x.forms,/^(서식|별지) \d+(의\d+)?$/)})).sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:0);
 }
 // 오늘 시행 중인 글의 시행일. 새 글을 아직 받지 못한 시행본은 치지 않는다.

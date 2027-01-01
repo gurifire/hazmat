@@ -3,7 +3,7 @@ const APP_URL='{{URL}}',WEB=location.protocol==='https:'||location.protocol==='h
 const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(UA)||/X11; Linux/.test(UA)&&navigator.maxTouchPoints>0; // 큰 태블릿의 Chrome은 PC(X11; Linux)라고 접속한다
 const IN_APP=/KAKAOTALK|NAVER\(|DaumApps|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(UA);
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-let installEvent=null,installWaited=false,manual=false,appHere=false,promptShown=false;
+let dialogAuto=false,installEvent=null,installWaited=false,manual=false,appHere=false,promptShown=false;
 // 사용자가 상단 안내를 직접 닫았는지. 설치를 마쳤다는 표시(installLater)와 섞지 않아, 앱을 지운 기기에는 다시 안내한다.
 const installNo=()=>prefs().installNo||IOS&&prefs().installLater;
 if(WEB){
@@ -52,7 +52,8 @@ function drawDialog(){
   '<h3>PC용 파일</h3>'+(WEB?'<p>내려받아 Chrome 또는 Edge로 엽니다. 인터넷이 되면 파일에서도 법령 개정이 자동 반영됩니다.</p><a class="btn wide-btn" href="{{FILE}}" download="{{FILE}}">PC용 파일 받기</a>':'<p>새 버전은 아래 주소에서 받습니다.</p><a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'">최신 앱 열기 ↗</a>')+
   '<h3>인터넷이 막힌 PC</h3><p>다른 기기에서 법령 자료를 받아 PC로 옮긴 뒤 <b>개정 내역</b> 화면의 <b>법령 자료 파일 열기</b>로 여세요. 검토 기록은 그대로입니다.</p>'+(WEB?'<a class="btn wide-btn" href="hazmat-law.json" download="법령자료.json">법령 자료 받기</a>':'<a class="btn wide-btn" target="_blank" rel="noopener noreferrer" href="'+APP_URL+'hazmat-law.json">법령 자료 열기 ↗</a>')+'<p class="muted">'+screenInfo()+'</p>':'');
 }
-function openDialog(mode){dialogMode=mode;manual=false;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}
+// auto: 사용자가 누르지 않았는데 저절로 연 창. 방문 기록을 쌓지 않고, 닫은 뒤 다시 저절로 열지 않는다.
+function openDialog(mode,auto=false){dialogAuto=auto;if(auto)promptShown=true;dialogMode=mode;manual=false;drawDialog();const d=$('#installDialog');if(!d.open)d.showModal();if(!installWaited)setTimeout(()=>{installWaited=true;drawDialog()},3000)}
 $('#installDialog').addEventListener('close',()=>{dialogMode=''});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-install]');if(!b)return;const a=b.dataset.install;
@@ -64,7 +65,7 @@ document.addEventListener('click',async e=>{
 });
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;drawDialog();if(state.view!=='home'||dialogMode)return;
  // 이 신호는 앱이 설치되지 않은 기기에서만 온다. 홈에 있으면 설치 창을 한 번 연다.
- if(ANDROID&&!promptShown&&!installNo()){promptShown=true;openDialog('open')}else render()});
+ if(ANDROID&&!promptShown&&!installNo())openDialog('open',true);else render()});
 window.addEventListener('appinstalled',()=>{installEvent=null;appHere=true;if($('#installDialog').open)$('#installDialog').close();render();toast('설치했습니다. 홈 화면의 아이콘으로 여세요.')});
 // 홈 화면 상단 안내: 휴대폰 웹에서만, 한 번 닫으면 다시 띄우지 않는다.
 const homeBase=home;
@@ -81,9 +82,9 @@ async function autoInstall(){
  if(ANDROID&&!IN_APP&&navigator.getInstalledRelatedApps)try{appHere=(await navigator.getInstalledRelatedApps()).length>0;known=true}catch{}
  if(appHere){render();if(qr)toast('이미 설치되어 있습니다. 홈 화면의 위험물어봐 아이콘으로 여세요.');return}
  if(!(qr||first||fresh&&!installNo()&&(known||ANDROID&&IN_APP)))return;
- if(IOS||ANDROID)setPref('installSeen',true);if(!dialogMode)openDialog('open');
+ if(IOS||ANDROID)setPref('installSeen',true);if(!dialogMode)openDialog('open',true);
  // 다른 앱 속 브라우저는 이 주소를 못 열고 오류 화면을 띄울 수 있어, 되는 것이 알려진 두 앱만 자동으로 넘긴다.
- if(ANDROID&&/KAKAOTALK|NAVER\(/.test(UA))try{if(!sessionStorage.getItem('hazmat-chrome')){sessionStorage.setItem('hazmat-chrome','1');const move=()=>setTimeout(()=>{window.chromeMove=(window.chromeMove||0)+1;location.href=CHROME},600);document.readyState==='complete'?move():addEventListener('load',move)}}catch{}
+ if(ANDROID&&/KAKAOTALK|NAVER\(/.test(UA))try{if(!sessionStorage.getItem('hazmat-chrome')){sessionStorage.setItem('hazmat-chrome','1');const move=()=>setTimeout(()=>{if(!$('#installDialog').open)return;window.chromeMove=(window.chromeMove||0)+1;location.href=CHROME},600);document.readyState==='complete'?move():addEventListener('load',move)}}catch{}
 }
 if(WEB)autoInstall();
 render();

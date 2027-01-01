@@ -252,15 +252,22 @@ test('탱크 기초·지반 및 용접부 100만L 경계',()=>equalExpr("[st(oc(
 test('대상에서 비대상으로 바뀌면 저장된 정기점검 기한 무효화',()=>{run("var z=oc(3000000,{eventType:'6',eventDate:'2026-12-23'});z.materials[0].q='30000';syncTiming(z)");equalExpr("[z.eventType,z.eventDate,deadlineFor(z)]",['','',''])});
 test('임시저장 검토에서 소방검사로 넘길 때 허가시설로 오인하지 않음',()=>{run("var tt=makeCase('temporary');tt.facility='2';var ti=makeCase('inspection');copyDutyContext(tt,ti)");equalExpr("[ti.permitMode,legalDuties(ti).map(x=>x.id)]",['temp',['tempManager','tempPeriod','tempStorage']])});
 test('기술기준 통합: 허가시설은 설치·구조 기준 한 곳, 임시저장은 준용 목록 유지',()=>{equalExpr("technicalPanel(oc(30000))",'');for(let n=1;n<14;n++)assert.equal((run("needsBlock({...makeCase('install'),facility:'"+n+"'})").match(/함께 볼 위치·구조 기준/g)||[]).length,1);assert.match(run("technicalPanel({...oc(30000),facility:'8',permitMode:'temp'})"),/별표 11/)});
+test('법령 창: 모든 조문·별표의 글이 저장된 원문과 한 글자도 다르지 않음',()=>{
+ const un=s=>s.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/[\s]/g,'');
+ const R=JSON.parse(run("JSON.stringify(lfBuild().filter(r=>!r.form).map(r=>{const at=r.p.startsWith('별표')?lawHits(r,lawWhere(r.k,r.p,'',{fac:'1',mats:[]})):null;return [r.k+r.p,r.text,lfReader(r.k,r.p,[],at),LAW_TEXT[r.k]?.[r.p]?(r.p.startsWith('별표')?annexHTML(r.k,r.p):lawTextHTML(r.k,r.p)):'']}))"));
+ assert.ok(R.length>300);
+ for(const [id,text,...hs] of R){const want=un(text.split('\n').slice(1).map(l=>l[0]==='▦'?JSON.parse(l.slice(1)).g.join('').replace(/[\u2500-\u257f]/g,''):l[0]==='⊞'?JSON.parse(l.slice(1)).map(r=>r.map(c=>c[0]).join('')).join(''):l.replace(/^\(표\) /,'')).join('').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+  for(const h of hs.filter(Boolean)){const got=un(h.slice(h.indexOf('id="lawScroll"'))).replace(/▪/g,'');assert.ok(got.replace(/▪/g,'').includes(want.replace(/▪/g,'')),id)}}
+});
 test('별표 위치 찾기: 부·호·목, 시설, 비고 번호 구분',()=>{
- const W=(k,part,near,x)=>JSON.parse(run("(()=>{const r=lfBuild().find(r=>r.k==='"+k+"'&&r.p===lawPart('"+part+"')),L=r.text.split('\\n').slice(1),h=lawHits(r,lawWhere('"+k+"','"+part+"','"+near+"',{mats:[],...("+(x||'{}')+")}));return JSON.stringify([...h.hit].sort((a,b)=>a[0]-b[0]).map(([i,v])=>v===true?L[i]:[...v].map(n=>JSON.parse(L[i].slice(1))[n].map(c=>c[0]).join(' ')).join(' ')))})()"));
+ const W=(k,part,near,x)=>JSON.parse(run("(()=>{const r=lfBuild().find(r=>r.k==='"+k+"'&&r.p===lawPart('"+part+"')),L=r.text.split('\\n').slice(1),h=lawHits(r,lawWhere('"+k+"','"+part+"','"+near+"',{mats:[],...("+(x||'{}')+")}));return JSON.stringify([...h.hit].sort((a,b)=>a[0]-b[0]).map(([i,v])=>v===true?L[i]:L[i][0]==='▦'?gridOf(L[i]).s.filter(c=>v.has(c[0])).map(c=>c[4]).join(' '):[...v].map(n=>JSON.parse(L[i].slice(1))[n].map(c=>c[0]).join(' ')).join(' ')))})()"));
  assert.match(W('R','별표 17 Ⅰ제3호','')[0],/^3\. 소화난이도등급Ⅲ/);assert.match(W('R','별표 17 Ⅰ제4호','')[0],/^4\. 소화설비의 적응성/);
  for(const [m,w] of [['마','옥내소화전'],['바','옥외소화전'],['사','스프링클러'],['아','물분무'],['자','포소화'],['차','불활성가스'],['파','대형'],['하','소형']])assert.ok(W('R','별표 17 Ⅰ제5호'+m+'목','')[0].startsWith(m+'. '+w),m);
  assert.match(W('R','별표 17 Ⅱ제1호','',"{fac:'2'}").join(),/옥내저장소/);assert.match(W('R','별표 1의2','',"{fac:'3'}").join(),/옥외탱크저장소/);
  assert.ok(W('E','별표 6','',"{fac:'2'}").every(x=>/옥내저장소|제4류/.test(x)));
  // 비고와 다른 시설만 말하는 줄은 칠하지 않는다. 이송취급소는 비고만, 시설을 모르면 제목만 표시한다.
  assert.doesNotMatch(W('R','별표 17 Ⅱ제1호','',"{fac:'1'}").join(),/이송취급소/);assert.deepEqual(W('R','별표 17 Ⅱ제1호','',"{fac:'12'}"),['비고: 이송취급소에 설치하는 경보설비는 별표 15 Ⅳ 제14호에 따른다.']);
- assert.deepEqual(W('R','별표 17 Ⅱ제1호',''),['1. 제조소등별로 설치해야 하는 경보설비의 종류']);assert.ok(W('R','별표 17 Ⅰ제1호','',"{fac:'1'}").every(x=>!/^일반취급소로/.test(x)));
+ assert.deepEqual(W('R','별표 17 Ⅱ제1호',''),['1. 제조소등별로 설치해야 하는 경보설비의 종류']);assert.ok(W('R','별표 17 Ⅰ제1호','',"{fac:'1'}").some(x=>/일반취급소로 사용되는/.test(x)));
  for(const [t,re] of [['temporary',/임시저장/],['install',/설치허가/],['complete',/완공검사/],['succession',/지위승계/]]){const h=W('R','별표 25','',"{task:'"+t+"'}");assert.equal(h.length,1,t);assert.match(h[0],re)}
  const VS=JSON.parse(run("JSON.stringify(VIOLATIONS.filter(v=>v.no&&v.kind!=='벌칙').map(v=>[v.k,v.kind,v.no]))"));assert.ok(VS.length>20);
  for(const [id,kind,no] of VS){const h=W(kind==='과태료'?'E':'R',kind==='과태료'?'별표 9':'별표 2','',"{V:violation('"+id+"')}");assert.ok(h.length&&h[0].startsWith(kind==='과태료'?no+'. ':'('+no+')'),id+' '+h[0])}

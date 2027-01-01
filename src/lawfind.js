@@ -18,6 +18,7 @@ function lfBuild(){
    const [title,...lines]=r.text.split('\n'),units=[];let sec='',hang='',ho='',mok='';
    lines.forEach((l,i)=>{
     if(l==='▦')return;
+    if(l[0]==='▦'){gridOf(l).s.forEach(c=>c[4].split('\n').forEach(s=>{if(s.length>1)units.push({i,s,at:[sec,hang,ho].filter(Boolean).join(' ')||'표'})}));return}
     if(l[0]==='⊞'){let left=0,name='';JSON.parse(l.slice(1)).forEach(row=>{if(!left){name=row[0][0].replace(/\n/g,' ');left=row[0][2]}left--;row.forEach(c=>c[0].split('\n').forEach(s=>{if(s.length>1)units.push({i,s,at:c[0]!==name&&name.length<26&&name||'표'})}))});return}
     const s=l.match(/^([Ⅰ-Ⅻ]+(?:의\d)?)\. /),c='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.indexOf(l[0]),n=l.match(/^(\d+(?:의\d+)?)\. /),m=l.match(/^([가-하])\. /);
     if(s){sec=s[1];ho=mok=''}else if(c>=0){hang='제'+(c+1)+'항';ho=mok=''}else if(n){ho='제'+n[1]+'호';mok=''}else if(m)mok=m[1]+'목';
@@ -83,27 +84,42 @@ function lawFindView(){
  let t=0;$('#lawSearch').addEventListener('input',e=>{s.q=e.target.value;s.max=LF_PAGE;s.kind='';clearTimeout(t);t=setTimeout(()=>{const b=$('#lawFound');if(b)b.innerHTML=lfResults()},140)});
 }
 // 찾은 글을 여는 창. 찾은 말은 모두 색으로 표시하고 '다음'으로 옮겨 다닌다.
-// 표의 한 칸에 여러 시설 이야기가 섞여 있으면 다른 시설만 말하는 줄은 표시에서 뺀다.
-const cell=(s,other,m)=>{const a=s.split(/\n| (?=· )/);return other&&a.some(other)&&!a.every(other)?a.map(x=>other(x)?'<span class="nohit">'+m(x)+'</span>':'<span class="inhit">'+m(x)+'</span>').join(''):s.split('\n').map(m).join('<br>')};
+// 칸으로 되살리기 어려운 표는 원문의 줄을 그대로 그린다. 한글 한 글자는 숫자 두 글자 폭이고, 표의 선은 글자 대신 선으로 그린다.
+const gridOf=l=>JSON.parse(l.slice(1)),okGrid=l=>{const o=gridOf(l);return Array.isArray(o.g)&&o.g.length<2000&&o.g.every(x=>typeof x==='string')&&Array.isArray(o.s)&&o.s.every(c=>c.length===5&&c.slice(0,4).every(Number.isInteger)&&typeof c[4]==='string')};
+const boxArm=c=>{const n=c.charCodeAt(0),r=(a,b)=>n>=a&&n<=b;if(!r(0x2500,0x257f))return '';if(n<0x2502)return 'lr';if(n<0x2504)return 'ud';return r(0x250c,0x250f)?'dr':r(0x2510,0x2513)?'dl':r(0x2514,0x2517)?'ur':r(0x2518,0x251b)?'ul':r(0x251c,0x2523)?'udr':r(0x2524,0x252b)?'udl':r(0x252c,0x2533)?'dlr':r(0x2534,0x253b)?'ulr':r(0x253c,0x254b)?'udlr':'lr'};
+function gridHTML(l,i,words,h,at){
+ const o=gridOf(l),rows=o.g.map(s=>{let p=0;return [...s].map(c=>{const q={c,p,w:c.charCodeAt(0)>0x7e?2:1,a:boxArm(c)};p+=q.w;return q})});
+ // 찾은 말은 칸 안에서 줄이 바뀌어도 이어서 찾는다.
+ for(const [a,b,x,z] of words.length?o.s:[]){const q=rows.slice(a,b+1).flatMap(r=>r.filter(c=>!c.a&&c.p>x&&c.p<z&&!/[\s·ㆍ]/.test(c.c))),t=q.map(c=>c.c.toLowerCase()).join('');for(const k of words)for(let n=t.indexOf(k);k&&n>=0;n=t.indexOf(k,n+k.length))for(let j=0;j<k.length;j++)if(q[n+j])q[n+j].m=q[n+j].m||(j?2:1)}
+ // 글은 원문의 자리(왼쪽에서 몇 칸째)에 놓는다. 그래야 글꼴이 달라도 세로줄과 칸이 맞는다.
+ const row=r=>{let o='',n=0;const put=(x,body)=>{o+='<s style="left:calc(var(--k)*'+x+')">'+body+'</s>'};
+  while(n<r.length){const q=r[n];if(q.a){let e=n+1;if(q.a==='lr')while(r[e]?.a==='lr')e++;o+='<i class="'+q.a+'" style="left:calc(var(--k)*'+q.p+');width:calc(var(--k)*'+(r[e-1].p+r[e-1].w-q.p)+')"></i>';n=e;continue}
+   if(q.c===' '){n++;continue}let e=n;while(e<r.length&&!r[e].a&&!(r[e].c===' '&&(r[e+1]?.c??' ')===' '))e++;
+   let s='';for(let j=n;j<e;j++){const c=r[j];if(c.m===1)s+='<mark>';else if(c.m===2&&!r[j-1]?.m||c.m===2&&j===n)s+='<mark class="gm">';s+=esc(c.c);if(c.m&&(j===e-1||r[j+1].m!==2))s+='</mark>'}put(q.p,s);n=e}
+  return o},wide=Math.max(...rows.map(r=>r.length?r.at(-1).p+r.at(-1).w:0));
+ return '<div class="lf-table lf-grid" data-i="'+i+'" tabindex="0" role="region" aria-label="표. 옆으로 밀어서 볼 수 있습니다"><div style="width:calc(var(--k)*'+wide+' + 20px)">'+rows.map((r,n)=>'<p'+(h===true||h?.has?.(n)?' class="hitr"':'')+(at?.start.has(i+':'+n)?' data-hs':'')+'>'+row(r)+'</p>').join('')+'</div></div>';
+}
+// 법령 글은 한 글자도 빼거나 흐리게 하지 않는다. 표시는 법령이 묶은 줄·칸 단위로만 한다.
 function lfReader(k,p,words,at=null){
  const r=lfBuild().find(r=>r.k===k&&r.p===p),lines=r.text.split('\n').slice(1),law=LAW[k],m=s=>words.length?lfMark(s,words):esc(s);let ho='',hang='';
  const body=lines.map((l,i)=>{const h=at?.hit.get(i),st=at?.start.has(i)?' data-hs':'';
-  if(l==='▦')return '<p class="lf-weak">복잡한 표라 글만 옮겼습니다. 숫자와 ○ 표시는 뺐으니 한글·PDF 파일에서 확인하세요.</p>';
-  if(l[0]==='⊞')return '<div class="lf-table" data-i="'+i+'" tabindex="0" role="region" aria-label="표. 옆으로 밀어서 볼 수 있습니다"><table><tbody>'+JSON.parse(l.slice(1)).map((row,n)=>'<tr'+(h===true||h?.has?.(n)?' class="hit"'+(at.start.has(i+':'+n)?' data-hs':''):'')+'>'+row.map(c=>'<td'+(c[1]>1?' colspan="'+c[1]+'"':'')+(c[2]>1?' rowspan="'+c[2]+'"':'')+(c[0].length<3?' class="mk"':'')+'>'+cell(c[0],h?.has?.(n)&&at.other,m)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  if(l==='▦')return '';
+  if(l[0]==='▦')return gridHTML(l,i,words,h,at);
+  if(l[0]==='⊞')return '<div class="lf-table" data-i="'+i+'" tabindex="0" role="region" aria-label="표. 옆으로 밀어서 볼 수 있습니다"><table><tbody>'+JSON.parse(l.slice(1)).map((row,n)=>'<tr'+(h===true||h?.has?.(n)?' class="hit"'+(at.start.has(i+':'+n)?' data-hs':''):'')+'>'+row.map(c=>'<td'+(c[1]>1?' colspan="'+c[1]+'"':'')+(c[2]>1?' rowspan="'+c[2]+'"':'')+(c[0].length<3?' class="mk"':'')+'>'+c[0].split('\n').map(m).join('<br>')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   let cls='hang';if(/^[Ⅰ-Ⅻ]+(?:의\d)?\. /.test(l)){cls='annex-sec';ho=''}else if('①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.includes(l[0])){hang='1';ho=''}else if(/^\d+(?:의\d+)?\. /.test(l)){cls='ho';ho='1'}else if(/^[가-하]\. /.test(l))cls='mok';else if(/^[\d가-하]+\) |^\(\d+\) /.test(l))cls='mok deep';else if(ho&&p.startsWith('제'))cls='ho';
   return '<p class="'+cls+(l.startsWith('(표) ')?' annex-table':'')+(h?' hitp':'')+'"'+st+' data-i="'+i+'">'+m(l.replace(/^\(표\) /,'▪ '))+'</p>'}).join('');
  return lawHead(law.name,r.p==='부칙'?'부칙':r.p+(r.name?p.startsWith('제')?'('+r.name+')':' '+r.name:''),at?.spot||'',lfUrl(k,p))+'<div class="lawtext" id="lawScroll" tabindex="0">'+(lfOld(k)?note(lfOld(k),'warn'):'')+(lfNext(k,p)?note(lfNext(k,p)):'')+body+'<p class="muted">'+esc(kday(textDate(k))+' 시행본 기준. 글자는 원문과 같고 별표의 띄어쓰기와 줄은 읽기 좋게 나눴습니다.')+'</p></div><footer class="lawfoot lf-foot">'+(words.length||at?.start.size>1?'<div class="lf-move"><button type="button" class="btn small" data-lf-go="-1" aria-label="이전 찾은 곳">↑</button><span id="lfPos" role="status"></span><button type="button" class="btn small" data-lf-go="1" aria-label="다음 찾은 곳">↓</button></div>':'')+'<div class="form-get">'+(p.startsWith('별표')?lfFiles(k,p):'')+'</div></footer>';
 }
 let lfAt=0;
 function lfGo(n,first){
- const box=$('#lawScroll'),a=[...box.querySelectorAll(box.querySelector('mark')?'mark':'[data-hs]')],pos=$('#lfPos');if(!pos)return;if(!a.length){pos.textContent='제목에 있음';pos.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);return}
+ const box=$('#lawScroll'),a=[...box.querySelectorAll(box.querySelector('mark')?'mark:not(.gm)':'[data-hs]')],pos=$('#lfPos');if(!pos)return;if(!a.length){pos.textContent='제목에 있음';pos.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);return}
  lfAt=((first?n:lfAt+n)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('now',i===lfAt));pos.textContent=(lfAt+1)+' / '+a.length;
  const m=a[lfAt],y=m.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;box.scrollTop=Math.max(0,y-box.clientHeight*.3);
  const t=m.closest('.lf-table');if(t)t.scrollLeft=Math.max(0,m.getBoundingClientRect().left-t.getBoundingClientRect().left+t.scrollLeft-60);
 }
 function openLawFind(k,p,u,q=state.lawFind.q){
  const words=q?lawFind(q).words:[],d=$('#lawDialog');$('#lawBody').innerHTML=lfReader(k,p,words);if(!d.open)d.showModal();const box=$('#lawScroll');box.scrollTop=0;box.focus({preventScroll:true});
- if(words.length){const a=[...box.querySelectorAll('mark')],i=u===''||u===undefined?-1:a.findIndex(x=>x.closest('[data-i]')?.dataset.i===String(u));lfGo(Math.max(0,i),true)}
+ if(words.length){const a=[...box.querySelectorAll('mark:not(.gm)')],i=u===''||u===undefined?-1:a.findIndex(x=>x.closest('[data-i]')?.dataset.i===String(u));lfGo(Math.max(0,i),true)}
 }
 // 근거를 누른 자리의 제목. 별표에서 어느 줄을 보여 줄지 고를 때 쓴다.
 function nearText(b){const box=b.closest('.check,.flowstep,.fd,.listitem,li,tr,.guide-part,.fg,.guide-row,section')||b,h=box.querySelector('b,strong,h2,h3,h4,h5');return (h||box).textContent.slice(0,120)}
@@ -132,9 +148,7 @@ function lawWhere(key,part,near,x){
 // 보여 줄 줄을 찾는다. hit: 줄 번호 → 줄 전체(true) 또는 표의 행, start: 이어진 묶음의 첫 줄, spot: 제목 아래에 적는 위치
 function lawHits(r,w){
  const lines=r.text.split('\n').slice(1),hit=new Map(),start=new Set(),range=[],any=w.sec||w.ho.length||w.mok.length||w.hang?.length;let sec='',ho='',mok='',hang='',weak=false,run=false,name='',note=0,found=false;
- const own=w.words.filter(x=>x[0]!=='('&&!/해당하지/.test(x)),others=FACILITIES.map(x=>x.name).filter(x=>!own.includes(x));
- // 고른 시설은 없고 다른 시설만 말하는 문장인지. 예: 제조소를 볼 때 「일반취급소로 사용되는 부분」, 비고의 「이송취급소에 설치하는」
- const other=s=>{const t=String(s).replace(/제조소등/g,'□');return others.some(x=>t.includes(x))&&!own.some(x=>t.includes(x))};
+ const own=w.words.filter(x=>x[0]!=='('&&!/해당하지/.test(x));
  const has=s=>{const t=String(s).replace(/\(이송취급소는 제외한다\)/g,'').replace(/제조소등(?!의 )/g,'□').replace(/제조소등의/g,'□');return w.words.some(x=>x.includes('제조소등')?String(s).includes(x):x[0]==='('?String(s).startsWith(x):t.includes(x))};
  lines.forEach((l,i)=>{
   // 비고 안의 1. 2. 3.은 호가 아니다. 번호가 이어지는 문장까지만 비고로 본다.
@@ -144,27 +158,35 @@ function lawHits(r,w){
   if(note&&n){if(n[1]===String(note)&&(/[.]$/.test(l)||l.length>60))note++;else note=0}
   if(s){sec=s[1];ho=mok='';weak=false}else if(c>=0&&r.p.startsWith('제')){hang=String(c+1);ho=mok=''}else if(n&&!note){ho=n[1];mok='';weak=false}else if(m){mok=m[1];weak=weak&&r.k==='E'}
   if(l==='▦'){weak=true;run=false;return}
+  if(l[0]==='▦'){
+   const S=gridOf(l).s,left=Math.min(...S.map(c=>c[2])),set=new Set(),add=(a,b)=>{for(let n=a;n<=b;n++)set.add(n)},first=S.filter(c=>c[2]===left);
+   if((!w.sec||sec===w.sec)&&(!w.ho.length||w.ho.includes(ho))){
+    if(w.mok.length)first.forEach((c,n)=>{const m=c[4].match(/^([가-하])\. /);if(!m||!w.mok.includes(m[1]))return;const e=first.slice(n+1).find(x=>/^[가-하]\. /.test(x[4]));add(c[0],Math.max(c[1],e?e[0]-2:c[1]));if(!name)name=c[4].split('\n')[0]});
+    else if(w.words.length)first.forEach(c=>{const t=c[4].replace(/\n/g,' ');if(t.length<60&&/(제조소|저장소|취급소)$/.test(t)&&has(t)){add(c[0],c[1]);found=true}});
+   }
+   if(set.size){hit.set(i,set);return}
+  }
   const ok=(!w.sec||sec===w.sec)&&(!w.hang?.length||w.hang.includes(hang))&&(!w.ho.length||w.ho.includes(ho))&&(!w.mok.length||w.mok.includes(mok));
-  if(any&&ok){if(!range.length)name=l[0]==='⊞'?'':l;if(!(note||/^비 ?고/.test(l))||own.length&&own.some(x=>l.includes(x)))range.push(i)}
+  if(any&&ok){if(!range.length)name=/[⊞▦]/.test(l[0])?'':l;if(!(note||/^비 ?고/.test(l))||own.length&&own.some(x=>l.includes(x)))range.push(i)}
   if(w.re?.test(l))hit.set(i,true);
-  if(!w.words.length||!ok)return;
+  if(!w.words.length||!ok||l[0]==='▦')return;
   if(l[0]==='⊞'){const rows=JSON.parse(l.slice(1)),set=new Set();rows.forEach((row,a)=>{if(a)row.forEach(c=>{if(c[0].length<400&&has(c[0]))for(let b=0;b<c[2];b++)if(a+b<rows.length)set.add(a+b)})});if(set.size){hit.set(i,set);found=true}return}
   // 글만 옮긴 표는 시설 이름 줄부터 다음 시설 이름 앞까지가 한 칸이다.
-  if(weak){if(l.length<26&&/(제조소|저장소|취급소)$/.test(l))run=has(l);if(run&&!(own.length&&other(l))){hit.set(i,true);found=true}}
+  if(weak){if(l.length<26&&/(제조소|저장소|취급소)$/.test(l))run=has(l);if(run){hit.set(i,true);found=true}}
  });
  // 칸을 못 찾으면 부·호·목 전체. 너무 길면 첫 줄만 표시한다.
  // 시설마다 나눈 표가 들어 있으면 시설을 모를 때 표 전체를 칠하지 않고 제목만 표시한다.
- const byFac=range.some(i=>lines[i]==='▦'||lines[i].startsWith('⊞[[["제조소등의'));
+ const byFac=range.some(i=>lines[i][0]==='▦'||lines[i].startsWith('⊞[[["제조소등의'));
  const noted=range.filter(i=>/^비 ?고/.test(lines[i]));
  if(!hit.size)(noted.length&&byFac?noted:range.length>45||byFac?range.slice(0,1):range).forEach(i=>hit.set(i,true));
  let prev=-9;[...hit].sort((a,b)=>a[0]-b[0]).forEach(([i,v])=>{if(v===true){if(prev!==i-1)start.add(i);prev=i}else{let q=-9;[...v].sort((a,b)=>a-b).forEach(n=>{if(q!==n-1)start.add(i+':'+n);q=n})}});
  const where=[w.sec,w.hang?.length?'제'+w.hang.join('·')+'항':'',w.ho.length?'제'+w.ho.join('·')+'호':'',w.mok.length?w.mok.join('·')+'목':''].filter(Boolean).join(' ');
- return {hit,start,other:found&&own.length?other:null,spot:[where&&name.length<60&&!w.words.length?where+' · '+name.replace(/^(?:[Ⅰ-Ⅻ]+|\d+|[가-하])\. /,'').split(/[가-하]\. /)[0].trim():where,found?w.words.filter(x=>x[0]!=='('&&!/해당하지/.test(x)).join(', '):''].filter(Boolean).join(' · ')};
+ return {hit,start,spot:[where&&name.length<60&&!w.words.length?where+' · '+name.replace(/^(?:[Ⅰ-Ⅻ]+|\d+|[가-하])\. /,'').split(/[가-하]\. /)[0].trim():where,found?w.words.filter(x=>x[0]!=='('&&!/해당하지/.test(x)).join(', '):''].filter(Boolean).join(' · ')};
 }
 function openLawPart(k,part,near=''){
  const p=lawPart(part),r=lfBuild().find(r=>r.k===k&&r.p===p),at=lawHits(r,lawWhere(k,part,near,lawCtx())),d=$('#lawDialog');if(!at.hit.size)at.spot='';
  $('#lawBody').innerHTML=lfReader(k,p,[],at);if(!d.open)d.showModal();const box=$('#lawScroll');box.scrollTop=0;box.focus({preventScroll:true});
- const a=box.querySelector('[data-hs]')||box.querySelector('tr.hit,.hitp');if(!a)return;if($('#lfPos'))lfGo(0,true);else box.scrollTop=Math.max(0,a.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-14);
+ const a=box.querySelector('[data-hs]')||box.querySelector('tr.hit,.hitp,.hitr');if(!a)return;if($('#lfPos'))lfGo(0,true);else box.scrollTop=Math.max(0,a.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-14);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-lf],[data-lf-kind],[data-lf-next],[data-lf-go]');if(!b)return;const s=state.lawFind,draw=()=>{$('#lawFound').innerHTML=lfResults()};
