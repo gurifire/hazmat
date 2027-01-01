@@ -61,12 +61,12 @@ test('처분 업무 진행 순서: 종류별 순서와 시정명령',()=>{const 
  for(const [k,x] of [[0,'stop'],[1,'surcharge'],[2,'order'],[3,'fine'],[4,'crime']])assert.deepEqual([W.find(y=>y.id===x).t,W.find(y=>y.id===x).g],JSON.parse(run("JSON.stringify(PENALTY_KINDS["+k+"].slice(1,3))")));assert.deepEqual(W.map(x=>x.id),['all','stop','surcharge','order','fine','crime']);
  const X=(v,g,x)=>run("penaltyBox("+PEN('과징금',v,g,x)+")");assert.match(X('a4','2',"facility:'3',manualRatio:'5000'"),/과징금 54,000,000원/);assert.match(X('a4','3'),/과징금 대상 아님/);assert.match(X('a4','1'),/2억원 이하 과징금/);assert.ok(run("violationsFor({disposition:'과징금',basis:'2026-12-31'}).every(v=>v.g===G1)"));
  equalExpr("(c=>[c.disposition,c.violation,c.degree])(sanitizeCase({...makeCase('enforce'),disposition:'과징금',violation:'a4',degree:'2'}))",['과징금','a4','2']);
- const h=run("checklist("+PEN('시정명령','m1','',"due:'2026-12-30'")+").map(v=>v.hint).join('\\n')");assert.match(h,/1,500만원 이하 벌금\(법 제36조제5호\)/);assert.match(h,/사용정지 30일/);assert.match(h,/2027\. 1\. 6\.까지 확인/);
+ const h=run("checklist("+PEN('시정명령','m1','',"due:'2026-12-30'")+").map(v=>v.hint).join('\\n')");assert.match(h,/1,500만원 이하 벌금\(위험물법 제36조제5호\)/);assert.match(h,/사용정지 30일/);assert.match(h,/2027\. 1\. 6\.까지 확인/);
  equalExpr("['2026-12-30','2026-12-18','2027-02-04'].map(orderCheckDate)",['2027-01-06','2026-12-24','2027-02-13'])});
 test('처분 진행 순서: 화면은 번호 순서와 완료 단추만, 종전 메모 보존',()=>{const h=run("checkBody("+PEN('과태료','f4','2')+")");assert.equal((h.match(/class="flownum"/g)||[]).length,9);assert.doesNotMatch(h,/보완 필요|추가 확인|해당 없음|미확인/);
  equalExpr("sanitizeCase({...makeCase('enforce'),checks:{'task:zzz':{status:'ok',note:'옛 메모'}}}).legacyReview.map(x=>x.note)",['옛 메모'])});
 test('처분 결과 기록의 근거는 처리규정 제9조',()=>{for(const [d,v,g] of [['행정처분','a5','3'],['과태료','f4','2'],['시정명령','m1',''],['벌칙','c36-2','']]){const l=JSON.parse(run("JSON.stringify(checklist("+PEN(d,v,g)+").map(v=>[v.hint,v.ref]))")).filter(x=>x[0].includes('소방민원정보시스템'));assert.equal(l.length,1);assert.match(l[0][1],/P:제9조/)}
- assert.match(run("refs('P:제13조')"),/<button[^>]+data-action="law-text"[^>]+data-part="제13조"/);assert.match(run("refs('L:제12조제1호')"),/data-law="L" data-part="제12조제1호"/);assert.match(run("lawTextHTML('L','제12조제1호')"),/href="https:\/\/www\.law\.go\.kr\/법령\/위험물안전관리법\/제12조"/);assert.match(run("refs('R:별표 2')"),/href="https/);assert.equal((run("refs('P:제13조;P:제13조')").match(/<button/g)||[]).length,1)});
+ assert.match(run("refs('P:제13조')"),/<button[^>]+data-action="law-text"[^>]+data-part="제13조"/);assert.match(run("refs('L:제12조제1호')"),/data-law="L" data-part="제12조제1호"/);assert.match(run("lawTextHTML('L','제12조제1호')"),/href="https:\/\/www\.law\.go\.kr\/법령\/위험물안전관리법\/제12조"/);assert.match(run("refs('R:별표 2')"),/<button[^>]+data-law="R" data-part="별표 2"/);assert.equal((run("refs('P:제13조;P:제13조')").match(/<button/g)||[]).length,1)});
 test('준용 별표는 수치가 필요한 항목에만 추가',()=>{const l=JSON.parse(run("JSON.stringify(checklist({...makeCase('install'),facility:'13',samePlace:'yes',materials:[{mid:'31',d:'200',q:'4000',confirm:true}]}).map(v=>[v.title,v.ref]))"));for(const [t,r] of l)if(/별표 1[78]/.test(r))assert.doesNotMatch(r,/별표 4(?!\d)/,t);assert.ok(l.some(([,r])=>/별표 16 Ⅰ제1호;R:별표 4 Ⅰ/.test(r)))});
 test('선택창: 줄이 어긋나는 optgroup 미사용',()=>{for(const f of fs.readdirSync(path.join(root,'src')))assert.doesNotMatch(fs.readFileSync(path.join(root,'src',f),'utf8'),/<optgroup/)});
 const MIX=(fa,ms,x="{}",t='install')=>"({...makeCase('"+t+"'),facility:'"+fa+"',samePlace:'yes',materials:"+JSON.stringify(ms.map(([mid,d,q,mix])=>({mid:String(mid),d:String(d),q:String(q),confirm:true,...(mix?{mix}:{})})))+",..."+x+"})";
@@ -252,7 +252,17 @@ test('탱크 기초·지반 및 용접부 100만L 경계',()=>equalExpr("[st(oc(
 test('대상에서 비대상으로 바뀌면 저장된 정기점검 기한 무효화',()=>{run("var z=oc(3000000,{eventType:'6',eventDate:'2026-12-23'});z.materials[0].q='30000';syncTiming(z)");equalExpr("[z.eventType,z.eventDate,deadlineFor(z)]",['','',''])});
 test('임시저장 검토에서 소방검사로 넘길 때 허가시설로 오인하지 않음',()=>{run("var tt=makeCase('temporary');tt.facility='2';var ti=makeCase('inspection');copyDutyContext(tt,ti)");equalExpr("[ti.permitMode,legalDuties(ti).map(x=>x.id)]",['temp',['tempManager','tempPeriod','tempStorage']])});
 test('기술기준 통합: 허가시설은 설치·구조 기준 한 곳, 임시저장은 준용 목록 유지',()=>{equalExpr("technicalPanel(oc(30000))",'');for(let n=1;n<14;n++)assert.equal((run("needsBlock({...makeCase('install'),facility:'"+n+"'})").match(/함께 볼 위치·구조 기준/g)||[]).length,1);assert.match(run("technicalPanel({...oc(30000),facility:'8',permitMode:'temp'})"),/별표 11/)});
-test('기준·서식: 다른 시설 이야기와 상세 설명이 섞이지 않음',()=>{for(let n=1;n<14;n++){const h=run("flowView('"+n+"')");assert.doesNotMatch(h,/검토 시작/);if(n!==7)assert.doesNotMatch(h,/이동탱크저장소/)}assert.doesNotMatch(run("standardGuideView('7')"),/1\. 맞는 소화설비 찾기|호스접속구까지 25m/);const c=run("standardGuideView('0')");for(const k of ['1. 맞는 소화설비 찾기','저장·취급하는 위험물','위험물이 아닌 곳','2. 필요한 수량 계산','3. 설치 거리와 방법'])assert.ok(c.includes(k));assert.doesNotMatch(c,/undefined|NaN|[\^]/)});
+test('별표 위치 찾기: 부·호·목, 시설, 비고 번호 구분',()=>{
+ const W=(k,part,near,x)=>JSON.parse(run("(()=>{const r=lfBuild().find(r=>r.k==='"+k+"'&&r.p===lawPart('"+part+"')),L=r.text.split('\\n').slice(1),h=lawHits(r,lawWhere('"+k+"','"+part+"','"+near+"',{mats:[],...("+(x||'{}')+")}));return JSON.stringify([...h.hit].sort((a,b)=>a[0]-b[0]).map(([i,v])=>v===true?L[i]:[...v].map(n=>JSON.parse(L[i].slice(1))[n].map(c=>c[0]).join(' ')).join(' ')))})()"));
+ assert.match(W('R','별표 17 Ⅰ제3호','')[0],/^3\. 소화난이도등급Ⅲ/);assert.match(W('R','별표 17 Ⅰ제4호','')[0],/^4\. 소화설비의 적응성/);
+ for(const [m,w] of [['마','옥내소화전'],['바','옥외소화전'],['사','스프링클러'],['아','물분무'],['자','포소화'],['차','불활성가스'],['파','대형'],['하','소형']])assert.ok(W('R','별표 17 Ⅰ제5호'+m+'목','')[0].startsWith(m+'. '+w),m);
+ assert.match(W('R','별표 17 Ⅱ제1호','',"{fac:'2'}").join(),/옥내저장소/);assert.match(W('R','별표 1의2','',"{fac:'3'}").join(),/옥외탱크저장소/);
+ assert.ok(W('E','별표 6','',"{fac:'2'}").every(x=>/옥내저장소|제4류/.test(x)));
+ for(const [t,re] of [['temporary',/임시저장/],['install',/설치허가/],['complete',/완공검사/],['succession',/지위승계/]]){const h=W('R','별표 25','',"{task:'"+t+"'}");assert.equal(h.length,1,t);assert.match(h[0],re)}
+ const VS=JSON.parse(run("JSON.stringify(VIOLATIONS.filter(v=>v.no&&v.kind!=='벌칙').map(v=>[v.k,v.kind,v.no]))"));assert.ok(VS.length>20);
+ for(const [id,kind,no] of VS){const h=W(kind==='과태료'?'E':'R',kind==='과태료'?'별표 9':'별표 2','',"{V:violation('"+id+"')}");assert.ok(h.length&&h[0].startsWith(kind==='과태료'?no+'. ':'('+no+')'),id+' '+h[0])}
+});
+test('기준·서식: 다른 시설 이야기와 상세 설명이 섞이지 않음',()=>{for(let n=1;n<14;n++){const h=run("flowView('"+n+"')");assert.doesNotMatch(h,/검토 시작/);if(n!==7)assert.doesNotMatch(h,/이동탱크저장소/)}assert.doesNotMatch(run("standardGuideView('7')"),/1\. 맞는 소화설비 찾기|호스접속구까지 25m/);const c=run("standardGuideView('0')");for(const k of ['1. 맞는 소화설비 찾기','저장·취급하는 위험물','위험물이 아닌 곳','2. 필요한 수량 계산','3. 설비별 설치방법'])assert.ok(c.includes(k));assert.doesNotMatch(c,/undefined|NaN|[\^]/)});
 test('검토함: 연 검토가 있으면 이어서 하기, 없으면 숨김',()=>{run("var kc=state.cases,ka=state.active;state.cases=[];state.active=null;go('cases')");assert.doesNotMatch(node('#main').innerHTML,/이어서 하기/);run("newCase('install');go('cases')");assert.match(node('#main').innerHTML,/이어서 하기/);run("state.cases=kc;state.active=ka")});
 test('동일 연계 업무 중복 제거 및 정기점검·정기검사 통합 버튼',()=>{let a=JSON.parse(JSON.stringify(run("routeTasks(oc(3000000))")));assert.equal(a.length,new Set(a.map(x=>x.id)).size);assert.equal(a.filter(x=>x.id==='periodic').length,1);assert.ok(a.find(x=>x.id==='periodic').reasons.length>=2);});
 test('수량 갱신에 필요한 법정대상 및 업무 후보 연동',()=>{equalExpr("[routeTasks(oc(30000)).some(x=>x.id==='periodic'),routeTasks(oc(3000000)).some(x=>x.id==='periodic')]",[false,true]);});
@@ -337,9 +347,9 @@ test('사용설명서: 화면 이름이 메뉴와 같고, 번호와 그림이 �
  const v=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')).version;assert.ok(fs.statSync(path.join(root,'manual/위험물어봐_사용설명서.pptx')).size>5e5);assert.equal(fs.readFileSync(path.join(root,'manual/version.txt'),'utf8').trim(),v,'앱 버전을 올리면 make_shots.py와 make_ppt.cjs를 다시 실행')});
 test('법령 찾기: 단어·번호·두 낱말로 찾고, 없는 말은 결과가 없음',()=>{
  const F=q=>JSON.parse(run('JSON.stringify(lawFind('+JSON.stringify(q)+').list.map(x=>[x.r.label,x.hits.length]))'));
- assert.deepEqual(F('인화방지망'),[['규칙 별표 4',2]]);assert.deepEqual(F('인화 방지망'),F('인화방지망'));
- for(const [q,l] of [['별표 17','규칙 별표 17'],['규칙 28조','규칙 제28조'],['제39조','법 제39조'],['영 별표 1','영 별표 1']])assert.equal(F(q)[0][0],l,q);
- assert.ok(F('통기관 지름').some(x=>x[0]==='규칙 별표 6'));assert.ok(F('선임신고서').some(x=>x[0]==='규칙 서식 32'));assert.ok(F('안전관리자를 선임').length>1);
+ assert.deepEqual(F('인화방지망'),[['위험물법 시행규칙 별표 4',2]]);assert.deepEqual(F('인화 방지망'),F('인화방지망'));
+ for(const [q,l] of [['별표 17','위험물법 시행규칙 별표 17'],['규칙 28조','위험물법 시행규칙 제28조'],['제39조','위험물법 제39조'],['영 별표 1','위험물법 시행령 별표 1'],['시행규칙 별표 4','위험물법 시행규칙 별표 4']])assert.equal(F(q)[0][0],l,q);
+ assert.ok(F('통기관 지름').some(x=>x[0]==='위험물법 시행규칙 별표 6'));assert.ok(F('선임신고서').some(x=>x[0]==='위험물법 시행규칙 서식 32'));assert.ok(F('안전관리자를 선임').length>1);
  assert.equal(F('없는말임').length,0);assert.equal(F('가').length,0);assert.equal(F('(.*)').length,0);
  // 앱에서 쓰는 모든 법령이 들어 있고, 모든 조문 창이 오류 없이 만들어진다
  assert.equal(run('new Set(lfBuild().map(r=>r.k)).size'),run('Object.keys(LAW).length'));
@@ -350,8 +360,8 @@ test('법령 찾기: 새 시행본은 시행일부터 찾히고, 그 전에는 �
  const F=q=>JSON.parse(run('JSON.stringify(lawFind('+JSON.stringify(q)+').list.map(x=>x.r.label))'));
  const set=n=>run(`LAW_DATA=readLawData({schema:1,checkedAt:'2027-01-01',values:[],changes:[],versions:{R:['2026-07-01',dayAdd(TODAY(),${n})],Q:['2026-10-02',dayAdd(TODAY(),${n})]},texts:[{law:'R',ef:dayAdd(TODAY(),${n}),parts:{'제28조':'제28조(제조소의 기준)\\n새로생긴말을 적는다.','제29조':'','별표 8':'별표 8 지하탱크저장소\\n⊞[["나쁜표"]]','<b>':'x'},forms:{'서식 1':'설치허가신청서\\n새서식말'}},{law:'X',ef:'2027-05-01',parts:{}}]})`);
  run('var kd=LAW_DATA');set(1);
- assert.equal(F('새로생긴말').length,0);assert.ok(F('제29조').includes('규칙 제29조'));assert.match(run("lfReader('R','제28조',[])"),/에 바뀝니다/);assert.match(run("lfReader('R','제29조',[])"),/에 삭제됩니다/);assert.equal(run("lfOld('R')+lfOld('Q')"),'');
- set(0);assert.deepEqual(F('새로생긴말'),['규칙 제28조']);assert.deepEqual(F('새서식말'),['규칙 서식 1']);assert.ok(!F('제29조').includes('규칙 제29조'));
+ assert.equal(F('새로생긴말').length,0);assert.ok(F('제29조').includes('위험물법 시행규칙 제29조'));assert.match(run("lfReader('R','제28조',[])"),/에 바뀝니다/);assert.match(run("lfReader('R','제29조',[])"),/에 삭제됩니다/);assert.equal(run("lfOld('R')+lfOld('Q')"),'');
+ set(0);assert.deepEqual(F('새로생긴말'),['위험물법 시행규칙 제28조']);assert.deepEqual(F('새서식말'),['위험물법 시행규칙 서식 1']);assert.ok(!F('제29조').includes('위험물법 시행규칙 제29조'));
  assert.ok(run("lfReader('R','제28조',[])").includes(run("kday(TODAY())+' 시행본'")));assert.equal(run("lfOld('R')"),'');assert.match(run("lfOld('Q')"),/개정 시행/);
  assert.ok(run("lfBuild().some(r=>r.k==='R'&&r.p==='별표 8'&&r.units.length>20)"),'모양이 어긋난 표는 버리고 옛 글을 둔다');assert.equal(run('LAW_DATA.texts.length'),1);
  run('LAW_DATA=kd');assert.equal(F('새로생긴말').length,0);
@@ -362,7 +372,7 @@ test('별표·서식 검색: 찾은 말을 색으로 표시하고 별표는 그 
 });
 test('업무별·처분별 흐름도: 담당 구분, 앱 값, 조례 개정, 근거',()=>{
  const W=(k,d)=>JSON.parse(run("JSON.stringify(workFlows('"+k+"','"+d+"'))")),by=(a,id)=>a.find(x=>x.id===id),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n;
- for(const d of ['2026-12-31','2027-03-01'])for(const k of ['enforce','work'])for(const x of W(k,d)){assert.ok(nodes(x).every(n=>run("!!WORK_ICON['"+n[0]+"']")&&n[1]&&n[2]&&!/undefined|NaN|null/.test(n[2])),x.t);const h=run("wfBody(workFlows('"+k+"','"+d+"').find(x=>x.id==='"+x.id+"'))");assert.match(h,/class="refs">\s*<(?:a|button)/,x.t);assert.doesNotMatch(h,/undefined|결과 보고/)}
+ for(const d of ['2026-12-31','2027-03-01'])for(const k of ['enforce','work'])for(const x of W(k,d)){assert.ok(nodes(x).every(n=>run("!!WORK_ICON['"+n[0]+"']")&&n[1]&&n[2]&&!/undefined|NaN|null/.test(n[2])),x.t);const h=run("wfBody(workFlows('"+k+"','"+d+"').find(x=>x.id==='"+x.id+"'))");assert.match(h,/class="refs">\s*<span class="ref-g"><span class="ref-law">[^<]+<\/span><(?:a|button)/,x.t);assert.doesNotMatch(h,/undefined|결과 보고/)}
  const e=W('enforce','2026-12-31');for(const id of ['fine','surcharge','crime']){const n=by(e,id).n,i=n.findIndex(x=>x[1]==='처분 요청');assert.equal(n[i-1][3],'in');assert.ok(!n[i][3]);assert.ok(n.slice(i+1).every(x=>/^sb/.test(x[3])))}
  assert.ok(by(e,'stop').b[1][1].some(x=>x[1]==='청문 요청 및 청문 통지'&&/법무담당관/.test(x[2])));
  const w=W('work','2026-12-31');for(const t of ['변경허가·변경신고','안전관리자 선임·해임'])assert.ok(w.some(x=>x.t===t));assert.equal(by(w,'install').n[4][2],'처리 5일, 기술검토서 3일');assert.equal(by(w,'temporary').n.at(-1)[2],'90일 이내');assert.equal(by(w,'closure').n[0][2],'폐지일부터 14일 이내');
@@ -414,7 +424,7 @@ test('해당하지 않는 항목은 빠지고 해당하면 답과 함께 나옴'
 test('임시저장 공지: 종전·개정 조례 모두 배수별 너비 표시',()=>{for(const b of ['2026-12-24','2027-03-01'])for(const [q,m] of [['50000',3],['50001',4],['200000',4],['200001',5]])assert.ok(HINT(HC('temporary','2',q,"basis:'"+b+"'"),'임시 저장·취급 장소').split('\n')[0].endsWith('폭 '+m+'m 이상'),b+q);
  for(const [q,on] of [['99999',false],['100000',true]])assert.equal(HINT(HC('temporary','2',q,"basis:'2026-12-24'"),'대형소화기')!==null,on)});
 test('조례 특례: 대상 항목에만 확인 줄과 제12조 근거',()=>{
- const L=(o)=>JSON.parse(run("(()=>{const c={...makeCase('"+o.task+"'),..."+JSON.stringify(o)+",materials:[{id:'x',mid:'31',d:'200',q:'"+(o.q||'454')+"'}]};return JSON.stringify((isSite(c)?siteItems(c):checklist(c)).map(a=>[a.title,a.ref,a.hint]))})()")),on=a=>/(^|\n)특례 적용 가능 여부 확인 \((종전|개정) 조례 제12조\)/.test(a[2]);
+ const L=(o)=>JSON.parse(run("(()=>{const c={...makeCase('"+o.task+"'),..."+JSON.stringify(o)+",materials:[{id:'x',mid:'31',d:'200',q:'"+(o.q||'454')+"'}]};return JSON.stringify((isSite(c)?siteItems(c):checklist(c)).map(a=>[a.title,a.ref,a.hint]))})()")),on=a=>/(^|\n)특례 적용 가능 여부 확인 \(위험물 조례\((종전|개정)\) 제12조\)/.test(a[2]);
  for(const [basis,k] of [['2026-12-30','O'],['2027-03-01','N']]){
   const t=L({task:'temporary',basis,facility:'8'});for(const a of t)assert.equal(on(a),a[1].split(';').includes(k+':제12조'),a[0]);
   for(const n of ['배수별 공지','경계표시','소화기','실제 위험물','안전거리','임시적 장소'])assert.ok(on(t.find(a=>a[0].includes(n))),basis+n);
@@ -444,7 +454,7 @@ test('기한 지남: 처리기한은 시각까지, 완료 건 제외, 홈·검�
  assert.match(run('lateAlert()'),/기한이 지난 건 1개/);run("state.caseFilter='all';go('cases')");const h=node('#main').innerHTML;assert.match(h,/기한 지남 1/);assert.ok(h.indexOf('지난날 ·')<h.indexOf('7일 ·'));assert.match(h,/승인기간 종료 [^<]*지남/);
  run("var a4s=a4.status;a4.status='검토 기록 완료'");equalExpr("caseCount('late')",0);assert.equal(run('lateAlert()'),'');run("a4.status=a4s")});
 test('파일의 근거는 법령 이름으로, 다음 할 일은 끝난 뒤에만',()=>{
- equalExpr("refText('R:별표 13;O:제11조제3항제2호;L:제5조')",'규칙 별표 13, 종전 조례 제11조제3항제2호, 법 제5조');
+ equalExpr("refText('R:별표 13;O:제11조제3항제2호;L:제5조')",'위험물법 시행규칙 별표 13, 위험물 조례(종전) 제11조제3항제2호, 위험물법 제5조');
  for(const t of JSON.parse(run('JSON.stringify(TASKS.map(t=>t.id))'))){run("var fx={...makeCase('"+t+"'),facility:'"+(t==='temporary'?'8':'3')+"',samePlace:'yes',start:'2026-12-28',period:'30',materials:[{mid:'34',d:'1000',q:'20000',confirm:true}]}");
   for(const x of ['txtReport(fx)','new TextDecoder().decode(caseXlsx(fx))'])assert.doesNotMatch(run(x),/(^|[^A-Za-z])(L|E|R|O|N|P|M|ME|B|A|C):(제|별표|부칙)/m,t);
   equalExpr('nextSteps(fx).length',0);run("checklist(fx).forEach(a=>fx.checks[a.id]={status:'ok',note:''})");if(!['education','brigade','enforce','minor'].includes(t))assert.ok(run('nextSteps(fx).length')>0,t);if(!['enforce','minor'].includes(t))assert.doesNotMatch(run('keyText(fx)'),/undefined|null|입력/,t)}});

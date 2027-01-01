@@ -574,6 +574,10 @@
       "pass": true
     },
     {
+      "name": "별표 위치 찾기: 부·호·목, 시설, 비고 번호 구분",
+      "pass": true
+    },
+    {
       "name": "기준·서식: 다른 시설 이야기와 상세 설명이 섞이지 않음",
       "pass": true
     },
@@ -818,7 +822,7 @@
       "pass": true
     }
   ],
-  "passed": 204,
-  "total": 204,
+  "passed": 205,
+  "total": 205,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

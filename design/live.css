@@ -298,7 +298,7 @@ body[data-theme^=d] .checkstatus button[data-state=none].on{color:var(--ink);bac
 /* 앱 안에서 여는 조문: 제목과 단추는 고정하고 본문만 움직인다 */
 #lawDialog{width:min(680px,calc(100vw - 28px));padding:0;overflow:hidden}
 #lawBody{display:flex;flex-direction:column;max-height:calc(100dvh - 42px - var(--bar) - env(safe-area-inset-bottom))}
-.lawhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 12px 20px;border-bottom:1px solid var(--line)}
+.lawhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:16px 16px 12px 20px;border-bottom:1px solid var(--line)}
 .lawhead .btn{flex:none}
 .lawtext-name{margin:0 0 4px;color:var(--muted);font-size:14px}
 #lawDialog h2{margin:0;padding:0;border:0;font-size:19px;line-height:1.45}
@@ -555,3 +555,10 @@ w-k{white-space:nowrap}body{text-wrap:pretty}h1,h2,h3,h4,.empty,.btn,.tile p{tex
 .gt.s th,.gt.s td{padding:7px 6px}.gt.s td,.gt.s thead th{white-space:nowrap}
 @media(max-width:480px){#guideBody .fg .fc-rows>div{grid-template-columns:minmax(0,1fr);gap:1px;padding:9px 0}}@media(max-width:340px){.gt.s{font-size:13px}.gt.s th,.gt.s td{padding:6px 4px}}
 .fc #fitBody>h3{margin:18px 0 0;font-size:15px}.fc #fitBody>h3:first-child{margin-top:4px}.fc-chips{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}.fc-chips.two{grid-template-columns:repeat(2,minmax(0,1fr))}.fc-chips .btn{display:grid;gap:1px;align-content:center;justify-items:center;text-align:center}.fc-chips .btn b{font-size:16px}.fc-chips .btn small{font-size:13px;font-weight:400;line-height:1.3;color:inherit;opacity:.8;word-break:keep-all}.fc-chips.sub .btn b{font-size:15px}
+.lawhead .lawtext-name{margin:0}.lawhead-act{display:flex;gap:8px}.lawhead-act .btn{margin:0;white-space:nowrap}.lawhead-t{grid-column:1/-1;min-width:0}
+.lawtext p.hitp{background:var(--soft);box-shadow:-8px 0 0 var(--soft),-11px 0 0 var(--blue)}.lf-table tr.hit td{background:var(--soft);box-shadow:inset 0 1px 0 var(--blue),inset 0 -1px 0 var(--blue)}.lawtext [data-hs].now{outline:2px solid var(--blue);outline-offset:-2px}
+.ref-g{display:inline-flex;flex-wrap:wrap;align-items:center;column-gap:10px;margin-right:16px;max-width:100%}.ref-g .ref{margin:0}.ref-law{font-size:13px;line-height:1.6;color:var(--muted)}.date-result .ref-law{color:inherit}
+.gs>b{display:block}.fg h3 small{margin-left:8px;font-size:14px;font-weight:400;color:var(--muted)}
+.calc-ex>b{display:block;color:var(--exempt);font-size:16px}.calc-ex>p{margin:2px 0 4px}
+.fresh-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 6px 24px #0006;width:max-content;max-width:calc(100vw - 24px);white-space:nowrap;font-size:15px}.fresh-bar .btn{margin:0;flex:none}@media print{.fresh-bar{display:none}}
+.lawtext p.hitp.now{outline:0;font-weight:700}.lawhead .lawtext-name{word-break:keep-all}@media(max-width:350px){.lawhead .lawtext-name{grid-column:1/-1}.lawhead-act{grid-column:1/-1;justify-content:flex-end}}

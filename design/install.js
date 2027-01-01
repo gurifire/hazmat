@@ -16,13 +16,17 @@ if(WEB){
 const barGap=()=>document.documentElement.toggleAttribute('data-bar',!IOS&&navigator.maxTouchPoints>0&&!window.matchMedia('(display-mode: browser)').matches&&innerWidth>720);
 const screenInfo=()=>'앱 V'+APP_VERSION+' · 화면 '+innerWidth+'×'+innerHeight+' / 기기 '+screen.width+'×'+screen.height+(installed()?' · 설치 앱':' · 브라우저')+(document.documentElement.hasAttribute('data-bar')?' · 위 여백':'');
 barGap();addEventListener('resize',barGap);
-// 켜 둔 앱은 새 버전을 올려도 예전 화면이 남는다. 홈 화면에 있고 입력 중이 아닐 때만 새로 고친다(버전마다 한 번).
+// 켜 둔 앱은 새 버전을 올려도 예전 화면이 남는다. 홈 화면에 있고 입력 중이 아니면 바로 새로 고치고(버전마다 한 번), 다른 화면이면 알림 줄을 띄운다.
 async function freshApp(){
  if(!WEB||document.hidden)return;
  try{const v=(await(await fetch('hazmat-law.json',{cache:'no-cache'})).json()).app;
-  if(!v||verNum(v)<=verNum(APP_VERSION)||state.view!=='home'||state.dirty||document.querySelector('dialog[open]')||sessionStorage.getItem('hazmat-fresh')===v)return;
-  sessionStorage.setItem('hazmat-fresh',v);location.reload()}catch{}
+  if(!v||verNum(v)<=verNum(APP_VERSION))return;
+  if(state.view==='home'&&!state.dirty&&!document.querySelector('dialog[open]')&&sessionStorage.getItem('hazmat-fresh')!==v){sessionStorage.setItem('hazmat-fresh',v);location.reload();return}
+  if(document.querySelector('.fresh-bar'))return;
+  const d=document.createElement('div');d.className='fresh-bar';d.setAttribute('role','status');d.innerHTML='<span>새 버전이 나왔습니다</span><button type="button" class="btn small primary">새로 고침</button>';
+  d.querySelector('button').onclick=()=>{if(state.dirty)saveNow();location.reload()};document.body.append(d)}catch{}
 }
+setInterval(freshApp,600000);
 document.addEventListener('visibilitychange',freshApp);
 const steps=a=>'<ol class="steps-list">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const CHROME='intent://'+APP_URL.replace('https://','')+'?install=1#Intent;scheme=https;package=com.android.chrome;end',chromeButton=()=>'<a class="btn primary wide-btn" href="'+CHROME+'">Chrome에서 열기</a>';

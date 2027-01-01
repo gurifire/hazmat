@@ -162,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.56' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.57' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.56.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.57.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -354,7 +354,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.56.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.56.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.57.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.57.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -464,7 +464,7 @@ with sync_playwright() as p:
             q.locator('.lf-card [data-lf]').click();q.wait_for_timeout(200);see="(m=>{const a=m.getBoundingClientRect(),b=document.querySelector('#lawScroll').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom})(document.querySelector('mark.now'))"
             r+=[q.inner_text('#lfPos')=='1 / 2',q.evaluate(see)];q.click('[data-lf-go="1"]');r+=[q.inner_text('#lfPos')=='2 / 2',q.evaluate(see)];q.go_back();q.wait_for_timeout(300);r+=[not q.locator('#lawDialog').is_visible(),q.input_value('#lawSearch')=='인화방지망']
             q.fill('#lawSearch','방유제');q.wait_for_timeout(300);n=q.locator('.lf-card').count();q.locator('[data-lf-kind=별표]').click();r+=[0<q.locator('.lf-card').count()<n,q.evaluate(fit)]
-            q.fill('#lawSearch','별표 17');q.wait_for_timeout(300);q.locator('.lf-card [data-lf]').first.click();q.wait_for_timeout(200);r+=[q.locator('.lf-table').count()>5,q.evaluate("(d=>d.scrollWidth<=d.clientWidth+1)(document.querySelector('#lawScroll'))"),q.evaluate("document.querySelector('#lawBody').getBoundingClientRect().bottom<=innerHeight")];q.keyboard.press('Escape')
+            q.fill('#lawSearch','별표 17');q.wait_for_timeout(300);q.locator('.lf-card [data-lf]').first.click();q.wait_for_timeout(200);r+=['원문 보기' in q.inner_text('.lawhead-act a'),q.locator('.lf-table').count()>5,q.evaluate("(d=>d.scrollWidth<=d.clientWidth+1)(document.querySelector('#lawScroll'))"),q.evaluate("document.querySelector('#lawBody').getBoundingClientRect().bottom<=innerHeight")];q.keyboard.press('Escape')
             q.evaluate("go('forms')");q.fill('#formSearch','인화방지망');q.wait_for_timeout(200);r+=[q.locator('#guideBody .lf-snip mark').count()>=1,q.evaluate(fit)];q.locator('#guideBody button.lf-snip').first.click();q.wait_for_timeout(200);r+=[q.inner_text('#lfPos')=='1 / 2',q.evaluate(see)];q.keyboard.press('Escape');q.wait_for_timeout(200);q.evaluate("go('lawfind')");q.wait_for_timeout(200)
             q.fill('#lawSearch','없는말');q.wait_for_timeout(300);r.append('결과가 없습니다' in q.inner_text('#lawFound'));c8.close()
         return all(r) or bool(print('법령 찾기',r))

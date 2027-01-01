@@ -80,7 +80,7 @@ function flowView(fac){
   plan:line('설치허가 신청','시설을 짓기 전에 위치·구조·설비가 기준에 맞는지 허가받음',pipe?flowProc('installTransfer',D):days('installNormal','installTech'),'L:제6조제1항','지정수량 이상을 저장·취급할 때'),
   done:line('완공검사 신청','허가받은 대로 만들었는지 검사. 합격해야 사용 가능',flowProc('complete',D),'L:제9조제1항;R:제20조'),
   use:line('시설 유지·관리','','위치·구조·설비를 기술기준에 맞게 유지','L:제14조제1항','양에 관계없이 모두'),
-  change:line('위치·구조·설비 변경허가','시설 자체를 바꿀 때(규칙 별표 1의2에 해당하는 변경)','공사 전 · '+(pipe?flowProc('changeTransfer',D):days('changeNormal','changeTech'))+'. 공사 뒤 완공검사','L:제6조제1항·제9조제1항;R:별표 1의2')+
+  change:line('위치·구조·설비 변경허가','시설 자체를 바꿀 때(위험물법 시행규칙 별표 1의2에 해당하는 변경)','공사 전 · '+(pipe?flowProc('changeTransfer',D):days('changeNormal','changeTech'))+'. 공사 뒤 완공검사','L:제6조제1항·제9조제1항;R:별표 1의2')+
   line('품명·수량·배수 변경신고','시설은 그대로 두고 위험물의 종류나 양만 바꿀 때',flowDue(0),'L:제6조제2항')+line('지위승계 신고','양도·상속·합병 등으로 주인이 바뀔 때',flowDue(1),'L:제10조제3항')+line('사용 중지·재개 신고','3개월 이상 쓰지 않거나, 멈춘 시설을 다시 쓸 때',flowDue(3),'L:제11조의2제2항')+line('용도폐지 신고','시설을 더 이상 위험물시설로 쓰지 않을 때',flowDue(2),'L:제11조')};
  const sub={plan:['설계에 넣을 설비',by(FLOW_EQUIP)],done:['사용을 시작하기 전에 갖출 것',by(FLOW_READY).sort((a,b)=>b.n.startsWith('위험물안전')-a.n.startsWith('위험물안전'))]};
  const st=FLOW.map(s=>({s,html:(extra[s[0]]||'')+by(s[4]).filter(x=>!FLOW_EQUIP.test(x.n)).map(x=>flowRow(x,fac,D)).join(''),sub:sub[s[0]]||['',[]]})).filter(x=>x.html);

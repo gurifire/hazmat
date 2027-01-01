@@ -20,11 +20,11 @@ function dutyGuide(D){
  {n:'정기점검(지하 취급탱크)',t:'periodic',r:'E:제16조',f:facMap(['1','10','13'],ug)},
  {n:'정기검사, 구조안전점검',t:'periodic',r:'L:제18조제3항;E:제17조;R:제65·70조',f:{'3':L(V('regular'),' (특정·준특정)')}},
  {n:'자체소방대',t:'brigade',r:'L:제19조;E:제18조·별표 8;R:제73조',f:{...facMap(['1','13'],x(V('brigade'),'(사업소 제4류 합계)')),'3':x(V('brigadeTank'),'(제4류)')}},
- {n:'경보설비',r:'R:제42조·별표 17',f:{...facMap(ALL_FAC.filter(i=>!['7','12'].includes(i)),x(10)),'12':any()}},
- {n:'자동화재탐지설비',r:'R:별표 17',f:{'1':[100,'100배 이상(옥내 취급)'],'13':[100,'100배 이상(옥내 취급)'],'2':x(100)}},
- {n:'자동화재탐지설비, 자동화재속보설비',r:'R:별표 17',f:{'3':L(10000000,' (특수인화물·제1석유류·알코올류)')}},
- {n:'소화난이도 Ⅱ 소화설비',r:'R:별표 17',f:{'1':x(10),'13':x(10),'2':x(10),'8':[10,'10배 이상(제1석유류·알코올류·인화성고체)']}},
- {n:'소화난이도 Ⅰ 소화설비',r:'R:별표 17',f:{'1':x(100),'13':x(100),'2':x(150),'8':[100,'100배 이상(제1석유류·알코올류·인화성고체)'],'12':any()}},
+ {n:'경보설비',r:'R:제42조;R:별표 17 Ⅱ제1호',f:{...facMap(ALL_FAC.filter(i=>!['7','12'].includes(i)),x(10)),'12':any()}},
+ {n:'자동화재탐지설비',r:'R:별표 17 Ⅱ제1호',f:{'1':[100,'100배 이상(옥내 취급)'],'13':[100,'100배 이상(옥내 취급)'],'2':x(100)}},
+ {n:'자동화재탐지설비, 자동화재속보설비',r:'R:별표 17 Ⅱ제1호',f:{'3':L(10000000,' (특수인화물·제1석유류·알코올류)')}},
+ {n:'소화난이도 Ⅱ 소화설비',r:'R:별표 17 Ⅰ제2호',f:{'1':x(10),'13':x(10),'2':x(10),'8':[10,'10배 이상(제1석유류·알코올류·인화성고체)']}},
+ {n:'소화난이도 Ⅰ 소화설비',r:'R:별표 17 Ⅰ제1호',f:{'1':x(100),'13':x(100),'2':x(150),'8':[100,'100배 이상(제1석유류·알코올류·인화성고체)'],'12':any()}},
  {n:'피뢰설비',r:'R:별표 4·별표 5·별표 6·별표 15',f:{...facMap(['1','2','3','13'],x(10)),'12':any()}},
  {n:'방유제 간막이 둑',r:'R:별표 6',f:{'3':L(10000000)}},
  {n:'용량·수량 한도',r:'R:별표 7·별표 9·별표 10·별표 13·별표 14',f:{'4':[1e12,'40배 이하(제4석유류·동식물유류 외 제4류 2만 L 이하), 단층 외 건축물 2층 이상은 10배 이하(5천 L 이하)'],'6':[1e12,'탱크 1기 600L 이하, 3기 이하'],'7':[1e12,'알킬알루미늄등 1,900L 미만'],'10':[1e12,'전용탱크 5만 L(고속국도 6만 L), 보일러용 1만 L, 폐유탱크 합계 2,000L 이하'],'11':[1e12,'제1종 20배 이하, 제2종 40배 이하']}}
@@ -68,11 +68,12 @@ function easyText(t,title=''){
 }
 const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl class="gd">'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+easyText(t,p.t)+'</dd></div>').join('')+'</dl></details>').join('');
 // 시설별 소화·경보·피난설비: 어떤 곳이 해당하고 무엇을 설치하는지 나눠 보여 준다. ~ 제외, % 단서, & 여러 경우
+const GRADE_REF={'소화난이도 Ⅰ':'Ⅰ제1호','소화난이도 Ⅱ':'Ⅰ제2호','소화난이도 Ⅲ':'Ⅰ제3호','Ⅰ·Ⅱ가 아닌 곳':'Ⅰ제3호','경보설비':'Ⅱ제1호','피난설비':'Ⅲ'};
 function fireGrades(a){
  const li=x=>{const [c,ex]=x.split('~'),[m,but]=c.split('%');return '<li>'+esc(m)+(but?'<small>단, '+esc(but)+'</small>':'')+(ex?'<small>제외: '+esc(ex)+'</small>':'')+'</li>'};
  return a.map(([k,t])=>{const [c,s]=t.split('^'),cs=c?c.split(';'):[],rows=s.split(';').map(x=>x.split('=')),grade=/^소화난이도|^Ⅰ·Ⅱ/.test(k);
-  return '<div class="fg"><h3>'+esc(k)+'</h3>'+(cs.length?'<h4>해당하는 곳'+(cs.length>1?'<small>하나라도 맞으면 해당'+(k==='소화난이도 Ⅱ'?'(Ⅰ이면 Ⅰ 기준)':'')+'</small>':'')+'</h4><ul class="gl">'+cs.map(li).join('')+'</ul><h4>설치할 것</h4>':'')+
-  (grade?factRows(rows):rows.map(([n,v])=>'<div class="fg-a"><h4>'+esc(n)+'</h4><ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+'</div>'}).join('');
+  return '<div class="fg"><h3>'+esc(k)+(grade?'<small>소화설비</small>':'')+'</h3>'+(cs.length?'<h4>해당하는 곳'+(cs.length>1?'<small>하나라도 맞으면 해당'+(k==='소화난이도 Ⅱ'?'(Ⅰ이면 Ⅰ 기준)':'')+'</small>':'')+'</h4><ul class="gl">'+cs.map(li).join('')+'</ul><h4>'+(grade?'설치할 소화설비':'설치할 것')+'</h4>':'')+
+  (grade?factRows(rows):rows.map(([n,v])=>'<div class="fg-a"><h4>'+esc(n)+'</h4><ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+'<div class="refs">'+refs('R:별표 17 '+GRADE_REF[k])+'</div></div>'}).join('');
 }
 // 소화·경보설비 공통(별표 17 Ⅰ-4·5, Ⅱ-2): 무엇을, 얼마나, 어디에 차례로 보여 준다.
 const fireCommon=k=>{const [s,r]=FIRE['0'].find(x=>x[0]===k)[1].split('^');return {s,r:r.split(';').map(x=>x.split('='))}};
@@ -86,15 +87,16 @@ function fitView(){
  return row('저장·취급하는 위험물',kinds.slice(2),'')+sub+row('위험물이 아닌 곳',kinds.slice(0,2),'two')+
  '<div class="fc-fit ok"><h3><i aria-hidden="true">○</i> '+esc(FIT_KIND[n][1]||g)+'에 쓸 수 있는 것</h3>'+factRows(list(true))+'</div>'+(some.length?'<div class="fc-fit some"><h3><i aria-hidden="true">△</i> 조건이 맞을 때만</h3>'+factRows(some)+'</div>':'')+'<div class="fc-fit no"><h3><i aria-hidden="true">✕</i> 맞지 않는 것(적응성 없음)</h3>'+factRows(list(false))+'</div>';
 }
+const KIT_REF={'대형수동식소화기':'R:별표 17 Ⅰ제5호파목','소형수동식소화기 등':'R:별표 17 Ⅰ제5호하목','옥내소화전':'R:별표 17 Ⅰ제5호마목','옥외소화전':'R:별표 17 Ⅰ제5호바목','스프링클러':'R:별표 17 Ⅰ제5호사목','물분무':'R:별표 17 Ⅰ제5호아목','포':'R:별표 17 Ⅰ제5호자목','불활성가스·할로젠화합물·분말':'R:별표 17 Ⅰ제5호차·카·타목','자동화재탐지설비':'R:별표 17 Ⅱ제2호;R:제42조'};
 function fireCommonView(){
  const need=fireCommon('소요단위'),power=fireCommon('능력단위'),more=fireCommon('더 둘 것'),ref=(r)=>'<div class="refs">'+refs(r)+'</div>',ch=changesOf('R','별표 17').filter(z=>z.ef<=TODAY()&&z.kind!=='wording');
  return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
- '<section class="card fc"><h2>1. 맞는 소화설비 찾기</h2><div id="fitBody">'+fitView()+'</div>'+ref('R:별표 17')+'</section>'+
+ '<section class="card fc"><h2>1. 맞는 소화설비 찾기</h2><div id="fitBody">'+fitView()+'</div>'+ref('R:별표 17 Ⅰ제4호')+'</section>'+
  '<section class="card fc"><h2>2. 필요한 수량 계산</h2><p class="muted">필요한 양(소요단위)을 구하고, 소화기 등의 능력단위로 채웁니다. 얼마나 채울지는 「시설별 설치기준」에 나옵니다.</p>'+
- '<h3>① 소요단위 1이 되는 크기</h3>'+factRows(need.r)+'<p class="flow-tip"><b>계산 예</b> 외벽이 내화구조인 제조소 500㎡에서 휘발유 4,000L(지정수량의 20배)를 취급하면 건축물 5 + 위험물 2 = 소요단위 7</p>'+
- '<h3>② 하나가 채우는 능력단위</h3>'+factRows(power.r,'num')+'<h3>③ 따로 더 두는 경우</h3><div class="fc-more">'+factRows(more.r)+'</div>'+ref('R:별표 17')+'</section>'+
- '<section class="card fc"><h2>3. 설치 거리와 방법</h2><p class="muted">설비를 누르면 거리, 물의 양, 압력이 나옵니다.</p>'+
- FIRE['0'].slice(3).map(([k])=>{const x=fireCommon(k);return '<details class="guide-part fc-kit"><summary><b>'+esc(k)+'</b><small>'+esc(x.s)+'</small></summary>'+factRows(x.r)+'</details>'}).join('')+ref('R:제41~43조·별표 17')+'</section>'+
+ '<h3>① 소요단위 1이 되는 크기</h3>'+factRows(need.r)+'<div class="flow-tip calc-ex"><b>계산 예</b><p>외벽이 내화구조인 제조소 500㎡에서 휘발유 4,000L를 취급할 때</p>'+factRows([['건축물 500㎡ ÷ 100㎡','5'],['휘발유 지정수량의 20배 ÷ 10배','2'],['합계','소요단위 7']],'num')+'</div>'+
+ '<h3>② 하나가 채우는 능력단위</h3>'+factRows(power.r,'num')+'<h3>③ 따로 더 두는 경우</h3><div class="fc-more">'+factRows(more.r)+'</div>'+ref('R:별표 17 Ⅰ제5호가·나·라목;R:별표 17 Ⅰ제1호나목')+'</section>'+
+ '<section class="card fc"><h2>3. 설비별 설치방법</h2><p class="muted">설비를 누르면 거리, 물의 양, 압력이 나옵니다.</p>'+
+ FIRE['0'].slice(3).map(([k])=>{const x=fireCommon(k);return '<details class="guide-part fc-kit"><summary><b>'+esc(k)+'</b><small>'+esc(x.s)+'</small></summary>'+factRows(x.r)+ref(KIT_REF[k])+'</details>'}).join('')+'</section>'+
  note('실무 확인용 요약입니다. 처분·허가 판단은 원문의 단서와 소방청 고시까지 확인하세요.','warn');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fit],[data-std]');if(!b)return;const g=state.guide;
@@ -106,7 +108,7 @@ function standardGuideView(fac){
  return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
  '<section class="card"><div class="row spread"><h2>위치·구조·설비 기준</h2>'+button('모두 펼치기','guide-open','small')+'</div><div class="refs">'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</div><p class="muted">"60분 방화문"은 60분+방화문 또는 60분방화문, "30분 이상 방화문"은 여기에 30분방화문까지 포함합니다. "호"는 별표의 호 번호입니다.</p>'+
  guideParts(GUIDE[fac])+(fac==='13'?'<h3 class="guide-sub">준용하는 제조소 기준(별표 4 Ⅰ~Ⅹ)</h3>'+guideParts(GUIDE['1'].filter(p=>!['Ⅺ','Ⅻ'].includes(p.k))):'')+'</section>'+
- '<section class="card"><h2>소화·경보·피난설비 기준</h2><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireGrades(FIRE[fac])+'<button type="button" class="btn topgap" data-std="fire">소화설비 설치기준 보기</button></section>'+
+ '<section class="card"><h2>'+esc(x.name)+'의 소화·경보·피난설비</h2>'+(FIRE[fac].filter(([k,v])=>/^소화난이도/.test(k)&&v[0]!=='^').length>1?'<p class="muted">소화설비는 소화난이도 등급마다 다릅니다. 「해당하는 곳」으로 등급을 찾고, 그 상자의 「설치할 소화설비」를 봅니다.</p>':'')+'<div class="refs">'+refs('R:제41~43조')+'</div>'+fireGrades(FIRE[fac])+'<button type="button" class="btn topgap" data-std="fire">소화·경보설비 설치기준 보기</button></section>'+
  note('실무 확인용 요약입니다. 처분·허가 판단은 원문의 단서와 소방청 고시까지 확인하세요.','warn');
 }
 // ③ [법령, 별표·서식, 이름, 핵심 여부]
@@ -156,7 +158,7 @@ function annexHit(p,q){const n=Number((p.match(/^별표 (\d+)$/)||[])[1]);if(!q|
  if(n===17){for(const k of ['0',...ALL_FAC])for(const [a,t] of FIRE[k])if(squash(a+t).includes(q))return a;return ''}
  const x=FACILITIES.find(x=>x.annex===n);if(!x)return '';const g=GUIDE[x.id],m=g.find(p=>p.k!=='부표'&&squash(p.t).includes(q))||g.find(p=>p.a.some(a=>squash(a[1]).includes(q)));return m?(m.k?m.k+' ':'')+m.t:''}
 const fileUrl=n=>LAW_SITE+'LSW/flDownload.do?flSeq='+n;
-function formLink([k,p,t,key,tag],q='',words=[]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/),name=(k==='E'?'영 ':'규칙 ')+p,[h,d]=LAW_DATA.files?.[k+'|'+p]||[0,0],dl=(n,l)=>n?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+fileUrl(n)+'" aria-label="'+esc(name+' '+l+' 파일 받기')+'">'+l+'</a>':'';
+function formLink([k,p,t,key,tag],q='',words=[]){const [,kind,no]=p.match(/^(별표|서식) (.+)$/),name=LAW_SHORT[k]+' '+p,[h,d]=LAW_DATA.files?.[k+'|'+p]||[0,0],dl=(n,l)=>n?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+fileUrl(n)+'" aria-label="'+esc(name+' '+l+' 파일 받기')+'">'+l+'</a>':'';
  return '<li><div class="form-name"><strong>'+(words.length?lfMark(name,words):esc(name))+(key?' <b class="guide-key">핵심</b>':'')+(tag==='준용'?' <b class="guide-key">준용</b>':'')+'</strong><span>'+(words.length?lfMark(t,words):esc(t))+(tag&&tag!=='준용'?'<small>내용: '+(words.length?lfMark(tag,words):esc(tag))+'</small>':'')+'</span>'+lawMark(k,p)+'</div><div class="form-get">'+dl(h,'한글')+dl(d,'PDF')+directLink('원문',annexUrl(k,kind,no))+'</div>'+(words.length?formSnip(k,p,q,words):'')+'</li>'}
 function formSearch(raw){
  const q=squash(raw),fac=facMatch(q);
@@ -179,8 +181,8 @@ function formGuideView(raw){
 function guideView(){
  const s=state.guide,tab=s.tab==='std'?'std':s.flow==='fac'?'fac':'work',fac=s.facility;
  if(tab==='work'&&s.work){main.innerHTML=workCard(s.work);return}
- const fire=tab==='std'&&fac==='0',pick='<div class="card guide-pick">'+(tab==='std'?'<div class="fc-pick">'+[['fac','시설별 설치기준','제조소·저장소·취급소'],['fire','소화설비 설치기준','소화기·소화전·경보설비']].map(([k,n,d])=>'<button type="button" class="btn'+((k==='fire')===fire?' on':'')+'" aria-pressed="'+((k==='fire')===fire)+'" data-std="'+k+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>':'')+(fire?'':'<label class="field">제조소등<select id="guideFacility">'+(tab==='fac'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='fac'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>')+'</div>';
- const say={work:'업무 묶음을 누르고 업무를 고르면 요약과 순서가 나옵니다.',fac:'시설을 고르면 허가부터 폐지까지 할 일이 나옵니다.',std:fire?'맞는 소화설비를 찾고 수량과 설치 거리를 확인합니다.':'시설을 고르면 위치·구조·설비 기준이 나옵니다.'};
+ const fire=tab==='std'&&fac==='0',pick='<div class="card guide-pick">'+(tab==='std'?'<div class="fc-pick">'+[['fac','시설별 설치기준','제조소·저장소·취급소'],['fire','소화·경보설비 설치기준','소화기·소화전·화재감지']].map(([k,n,d])=>'<button type="button" class="btn'+((k==='fire')===fire?' on':'')+'" aria-pressed="'+((k==='fire')===fire)+'" data-std="'+k+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>':'')+(fire?'':'<label class="field">제조소등<select id="guideFacility">'+(tab==='fac'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='fac'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>')+'</div>';
+ const say={work:'업무 묶음을 누르고 업무를 고르면 요약과 순서가 나옵니다.',fac:'시설을 고르면 허가부터 폐지까지 할 일이 나옵니다.',std:fire?'맞는 소화설비를 찾고 수량과 설치방법을 확인합니다.':'시설을 고르면 위치·구조·설비 기준이 나옵니다.'};
  main.innerHTML=head('업무흐름 및 기준','업무 순서와 시설 기준을 찾아보는 곳입니다.')+
  '<div class="tooltabs wc-tabs">'+[['work','업무별 흐름도'],['fac','시설별 흐름도'],['std','설치기준']].map(([k,t])=>'<button type="button" class="btn'+(tab===k?' on':'')+'" data-wc-tab="'+k+'">'+t+'</button>').join('')+'</div><p class="wc-say">'+say[tab]+'</p>'+(tab==='work'?'<div id="guideBody">'+situList()+'</div>':pick+'<div id="guideBody">'+(tab==='fac'?flowView(fac==='0'?'':fac):standardGuideView(fac||'1'))+'</div>');
  $('#guideFacility')?.addEventListener('change',e=>{s.facility=e.target.value;render()});
