@@ -856,9 +856,13 @@
     {
       "name": "V1.4 자료 불러오기 시 동일 체크리스트 키 보존",
       "pass": true
+    },
+    {
+      "name": "원문 대조(V4.67): 옥내저장소 유형·옥내탱크 품명·일반취급소 특례·주유취급소 종류",
+      "pass": true
     }
   ],
-  "passed": 214,
-  "total": 214,
+  "passed": 215,
+  "total": 215,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

@@ -437,7 +437,7 @@ test('원문 대조(V4.64): 바닥·배출·소화설비·표지·한도',()=>{
  const t=c=>x('4',[['34','1000','4000']],c);assert.match(t({}),/용량은 40배 이하\(/);assert.match(t({multi:'open',up:'yes'}),/2층 이상의 층이라 10배 이하\([^)]*5천 L 이하\)/);assert.match(t({multi:'open',up:'no'}),/용량은 40배 이하/);assert.match(t({surf:'yes'}),/소화난이도 Ⅰ[^\n]*소형수동식소화기 등 2개 이상/);
  const s=(m,c)=>x('2',[m],c).match(/방화 게시판(\([^)]*\))?/)[0];
  assert.equal(s(['28','300','300']),'방화 게시판(물기엄금·자연발화성이면 화기엄금)');assert.equal(s(['28','300','300'],{third:'w'}),'방화 게시판(물기엄금)');assert.equal(s(['29','300','300']),'방화 게시판(자연발화성이면 화기엄금·금수성이면 물기엄금)');assert.equal(s(['28','300','300'],{third:'b'}),'방화 게시판(화기엄금·물기엄금)');assert.equal(s(['25','50','50'],{third:'p'}),'방화 게시판(화기엄금)');assert.equal(s(['23','20','20']),'방화 게시판(화기엄금)');assert.equal(s(['19','10','10']),'방화 게시판(화기엄금·물기엄금)');
- const g=c=>x('13',[['31','200','1000']],{mixed:'open',...c});assert.match(g({}),/소화난이도 Ⅰ/);assert.match(g({sp16:'yes'}),/소화난이도 Ⅰ/);assert.match(g({sp16:'yes',chem:'yes'}),/소화난이도 Ⅱ/);
+ const g=c=>x('13',[['31','200','1000']],{mixed:'open',...c});assert.match(g({}),/소화난이도 Ⅰ/);assert.match(g({sp16:'yes'}),/소화난이도 Ⅰ/);assert.match(g({sp16:'yes',spt:'chem'}),/소화난이도 Ⅱ/);
  assert.match(x('2',[['38','6000','6000']]),/인화점 100℃ 이상인 제4류만 저장$/m);assert.match(x('1',[['31','200','2000']]),/특고압가공전선 3m\(35,000V 초과는 5m\)/);
  for(const i of ['3','4','5','9'])assert.match(run("MANAGER_EASY['"+i+"']"),/보일러·버너 등에 공급하는 탱크저장소/);
  assert.match(run("LAW_MORE.R['별표 16']"),/있어서는 Ⅺ에 정하는 특례/);assert.match(run("LAW_MORE.R['별표 16']"),/강화되는 기준은 Ⅻ에 따라야/);
@@ -562,6 +562,24 @@ test('다른 단위와 혼합 입력: L 소계는 표시하되 완전한 허가�
 test('V1.4 자료 불러오기 시 동일 체크리스트 키 보존',()=>{
  run("var restored=oc(3000000);restored.checks[checklist(restored)[0].id]={status:'ok',note:'근거 확인'}");
  equalExpr("Object.keys(parseBackup({format:'hazmat-workspace',version:'1.4.0',cases:[restored]}).cases[0].checks).length",1)
+});
+test('원문 대조(V4.67): 옥내저장소 유형·옥내탱크 품명·일반취급소 특례·주유취급소 종류',()=>{
+ const x=(i,m,cond={})=>need(i,m,'{cond:'+JSON.stringify(cond)+'}'),site=(f,m,cond)=>run("(()=>{const c=makeCase('inspection');c.permitMode='permitted';c.samePlace='yes';c.facility='"+f+"';c.cond="+JSON.stringify(cond)+";c.materials="+JSON.stringify(m.map(a=>({mid:a[0],d:a[1],q:a[2],confirm:true})))+";return siteItems(c).map(a=>a.title+': '+a.hint).join('\\n')})()");
+ const gas=['31','200','6000'];
+ assert.match(x('2',[gas],{small:'yes'}),/보유공지: 소규모 특례\([^)]*\): 2m 이상/);assert.match(x('2',[['31','200','4000']],{small:'yes'}),/: 1m 이상/);assert.match(x('2',[['31','200','1000']],{small:'yes'}),/필요 없음\(5배 이하\)/);
+ assert.match(x('2',[['38','6000','180000']],{small:'yes',hp:'yes'}),/별표 5 Ⅶ의 기준을 모두 갖추면 안전거리·보유공지·피뢰침 제외/);assert.match(x('2',[['38','6000','180000']],{small:'yes',hp:'yes',high:'yes'}),/별표 5 Ⅶ의 기준을 모두 갖추면 안전거리 제외/);
+ assert.match(x('2',[gas],{mixed:'open'}),/설치 제한: 복합용도 건축물에는 지정수량 20배 이하만/);assert.match(x('2',[gas],{multi:'yes'}),/설치 제한: 다층건물에는/);assert.doesNotMatch(x('2',[['38','6000','6000']],{multi:'yes'}),/설치 제한/);
+ assert.match(site('2',[['31','200','2000']],{mixed:'open'}),/바닥면적: 하나의 저장창고 바닥면적 75㎡ 이하/);assert.match(site('2',[gas],{small:'yes'}),/바닥면적 150㎡ 이하/);assert.match(site('2',[['31','200','2000'],['36','2000','20000']],{}),/1,500㎡ 이하\(그중 제1석유류/);assert.doesNotMatch(site('2',[['31','200','2000']],{}),/1,500㎡/);
+ const t=(m,c)=>x('4',[m],c);assert.match(t(['31','200','1000'],{multi:'open'}),/둘 수 없는 품명: 제1석유류/);assert.match(t(['53','300','600'],{multi:'sep',up:'yes'}),/질산: 1층 또는 지하층에만/);assert.doesNotMatch(t(['53','300','600'],{multi:'sep',up:'no'}),/설치 제한/);assert.doesNotMatch(t(['31','200','1000'],{multi:'no'}),/설치 제한/);
+ const g=(m,c)=>x('13',[m],{sp16:'yes',...c});
+ assert.match(g(['34','1000','5000'],{spt:'burner'}),/보유공지: 특례 기준을 모두 갖추면 적용하지 않음/);assert.match(g(['31','200','1000'],{spt:'burner'}),/쓸 수 없음: 입력한 품명/);assert.match(g(['34','1000','30000'],{spt:'burner'}),/쓸 수 없음: 지정수량 30배 미만이 아님/);assert.match(g(['34','1000','29999'],{spt:'burner'}),/특례: 보일러등 특례\(별표 16 Ⅴ, /);
+ assert.match(g(['38','6000','270000'],{spt:'hyd'}),/피뢰설비: 특례 기준을 모두 갖추면 제외/);assert.match(g(['38','6000','120000'],{spt:'oil'}),/피뢰설비: 피뢰침/);assert.match(g(['47','100','1000'],{spt:'chem'}),/쓸 수 없음/);
+ const cut=site('13',[['38','6000','30000']],{sp16:'yes',spt:'cut'}),hyd=site('13',[['38','6000','30000']],{sp16:'yes',spt:'hyd'});assert.match(cut,/환기 급기구:/);assert.doesNotMatch(cut,/정전기 제거:/);assert.doesNotMatch(hyd,/환기 급기구:|정전기 제거:/);assert.match(hyd,/배관:/);
+ const o=(k,c={})=>site('10',[['31','200','20000']],{gasType:k,...c});
+ assert.match(o('highway'),/60,000L 이하/);assert.match(o('normal'),/주유용·급유용 50,000L 이하/);assert.doesNotMatch(o('ship'),/담 또는 벽:/);assert.match(o('ship'),/주유관 길이: 길이 제한 없음/);assert.doesNotMatch(o('rail'),/담 또는 벽:|전용탱크:|도로경계선|시설 표지와/);assert.match(o('air'),/항공기와 전기적으로 접속/);assert.match(o('own'),/너비 15m·길이 6m 기준은 적용하지 않음/);assert.match(o('normal',{a500:'yes'}),/벽은 내화구조, 기둥/);
+ assert.doesNotMatch(site('3',[['19','10','2000']],{solid:'yes'}),/방유제/);assert.match(site('3',[['19','10','2000']],{solid:'yes'}),/방수성 불연재료로 만든 피복설비/);
+ assert.match(x('1',[['39','10000','200000']],{hp:'yes'}),/소화난이도 Ⅲ\(고인화점위험물만 저장·취급\)/);
+ assert.ok(run("VIOLATIONS.find(v=>v.k==='o4').to")==='2027-02-16');
 });
 const obj={method:'Node VM: 원천 로직·데이터·마크업 생성 테스트 (실제 화면 렌더링 아님)',results,passed:results.filter(r=>r.pass).length,total:results.length,browser:'실제 브라우저 검증은 별도 test-browser-results.json 참조'};
 console.log(JSON.stringify(obj,null,2));fs.writeFileSync(path.join(root,'test-results.json'),JSON.stringify(obj,null,2));if(obj.passed!==obj.total)process.exitCode=1;
