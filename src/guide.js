@@ -70,11 +70,13 @@ function easyText(t,title=''){
 const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl class="gd">'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+easyText(t,p.t)+'</dd></div>').join('')+'</dl></details>').join('');
 // 시설별 소화·경보·피난설비: 어떤 곳이 해당하고 무엇을 설치하는지 나눠 보여 준다. ~ 제외, % 단서, & 여러 경우
 const GRADE_REF={'소화난이도 Ⅰ':'Ⅰ제1호','소화난이도 Ⅱ':'Ⅰ제2호','소화난이도 Ⅲ':'Ⅰ제3호','Ⅰ·Ⅱ가 아닌 곳':'Ⅰ제3호','경보설비':'Ⅱ제1호','피난설비':'Ⅲ'};
+// 10배 미만이라 의무는 아니지만 별표 17의 자동화재탐지설비 기준에는 들 수 있는 조건
+const ALARM_LOW={'1':'연면적 500㎡ 이상이면','2':'위의 연면적, 처마높이, 건축물 조건에 해당하면','4':'위의 자동화재탐지설비 조건에 해당하면','10':'옥내주유취급소이면','13':'위의 연면적, 건축물 조건에 해당하면'};
 function fireGrades(a,fac){
  const li=x=>{const [c,ex]=x.split('~'),[m,but]=c.split('%');return '<li>'+esc(m)+(but?'<small>단, '+esc(but)+'</small>':'')+(ex?'<small>제외: '+esc(ex)+'</small>':'')+'</li>'};
  return a.map(([k,t])=>{const [c,s]=t.split('^'),cs=c?c.split(';'):[],rows=s.split(';').map(x=>x.split('=')),grade=/^소화난이도|^Ⅰ·Ⅱ/.test(k);
   return '<div class="fg"><h3>'+esc(k)+(grade?'<small>소화설비</small>':'')+'</h3>'+'<div class="fg-s">'+(cs.length?'<h4>해당하는 곳'+(cs.length>1?'<small>하나라도 맞으면 해당'+(k==='소화난이도 Ⅱ'?'(Ⅰ이면 Ⅰ 기준)':'')+'</small>':'')+'</h4><ul class="gl">'+cs.map(li).join('')+'</ul></div><div class="fg-s"><h4>'+(grade?'설치할 소화설비':'설치할 것')+'</h4>':grade?'<h4>설치할 소화설비</h4>':'')+
-  (grade?factRows(rows)+'</div>':'</div>'+rows.map(([n,v])=>'<div class="fg-s"><h4>'+esc(n)+'</h4>'+(/위치$|아님$|비상전원/.test(n)||/설치(?:\(|$)/.test(v)?'':'<p class="fg-w">설치하는 경우</p>')+'<ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+(k==='경보설비'&&['1','2','4','10','13'].includes(fac)?'<p class="fg-w">지정수량의 10배 미만이면 의무 대상이 아님(위험물관리법 시행규칙 제42조제1항). 별표 17의 자동화재탐지설비 기준에 해당하면 설치 검토</p>':'')+'<div class="refs">'+refs(k==='경보설비'&&fac==='7'?'R:제42조':'R:별표 17 '+GRADE_REF[k]+(k==='경보설비'&&fac==='12'?';R:별표 15 Ⅳ제14호':'')+(k==='경보설비'&&fac!=='12'?';R:제42조제1항':''))+'</div></div>'}).join('');
+  (grade?factRows(rows)+'</div>':'</div>'+rows.map(([n,v])=>'<div class="fg-s"><h4>'+esc(n)+'</h4>'+(/위치$|아님$|비상전원/.test(n)||/설치(?:\(|$)/.test(v)?'':'<p class="fg-w">설치하는 경우</p>')+'<ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+(k==='경보설비'&&ALARM_LOW[fac]?'<p class="fg-w">지정수량의 10배 미만이면 의무 대상이 아님(위험물관리법 시행규칙 제42조제1항).<br>다만 '+ALARM_LOW[fac]+' 의무는 아니어도 자동화재탐지설비를 설치할지 검토</p>':'')+'<div class="refs">'+refs(k==='경보설비'&&fac==='7'?'R:제42조':'R:별표 17 '+GRADE_REF[k]+(k==='경보설비'&&fac==='12'?';R:별표 15 Ⅳ제14호':'')+(k==='경보설비'&&fac!=='12'?';R:제42조제1항':''))+'</div></div>'}).join('');
 }
 // 소화·경보설비 공통(별표 17 Ⅰ-4·5, Ⅱ-2): 무엇을, 얼마나, 어디에 차례로 보여 준다.
 const fireCommon=k=>{const [s,r]=FIRE['0'].find(x=>x[0]===k)[1].split('^');return {s,r:r.split(';').map(x=>x.split('='))}};
