@@ -162,7 +162,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.53' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.54' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.53.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.54.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -354,7 +354,7 @@ with sync_playwright() as p:
             m.evaluate("selectCase(state.cases[0].id)");return ok and m.evaluate("moved('.steps [data-step=\"1\"]')")==[False,True,False,True]
         test('모션: 메인 메뉴는 화면 전체, 내부 탭은 내용만 '+str(w)+'px',tabs)
         c3.close()
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.53.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.53.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.54.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.54.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -451,7 +451,8 @@ with sync_playwright() as p:
             q.evaluate("menuHome('guide');go('guide')");q.click('[data-situ="검사·처분"] summary');q.wait_for_timeout(1300);y=q.evaluate('scrollY');q.click('[data-wc=all]');q.wait_for_timeout(250);q.locator('[data-wc=crime]').scroll_into_view_if_needed();q.wait_for_timeout(100);y2=q.evaluate('scrollY');q.click('[data-wc=crime]');q.wait_for_timeout(250)
             q.click('[data-wc-back]');q.wait_for_timeout(350);r.append(abs(q.evaluate('scrollY')-y2)<=2 and q.inner_text('h1')=='처분 종류 한눈에 보기');q.go_back();q.wait_for_timeout(350);r.append(abs(q.evaluate('scrollY')-y)<=2 and q.locator('[data-situ="검사·처분"][open]').count()==1)
             q.click('[data-wc=all]');q.wait_for_timeout(200);q.evaluate("go('calc')");q.wait_for_timeout(200);q.evaluate("document.querySelector('#nav [data-view=guide]').click()");q.wait_for_timeout(300);r.append(q.locator('.wc-s').count()==5 and q.locator('.wc-s[open]').count()==0)
-            q.click('[data-wc-tab=fac]');r.append(q.locator('#guideFacility').count()==1);c8.close()
+            q.click('[data-wc-tab=fac]');r.append(q.locator('#guideFacility').count()==1)
+            q.click('[data-wc-tab=std]');q.click('.fc-pick [data-std=fire]');q.locator('.fc-chips .btn',has_text='제3류').first.click();r+=[q.locator('#guideFacility').count()==0,'마른모래' in q.inner_text('.fc-fit.ok') and '물분무' in q.inner_text('.fc-fit.no')];q.locator('.fc-kit summary').nth(2).click();q.wait_for_timeout(300);r+=['7.8㎥' in q.inner_text('.fc-kit[open]'),q.evaluate(fit)];q.click('.fc-pick [data-std=fac]');r.append(q.locator('#guideFacility').count()==1);c8.close()
         return all(r) or bool(print('업무별 흐름도',r))
     test('업무별·처분별 흐름도: 폰·태블릿·PC 표시와 전환',wflow)
     def lawfind():
@@ -471,7 +472,7 @@ with sync_playwright() as p:
     def manual():
         r=[]
         for w in (360,768,1280):
-            c8,q=page(w,780);q.evaluate("go('manual')");r+=[q.locator('.man').count()==9,q.locator('.man-sub').count()==33,q.locator('.man[open]').count()==0,'PPT로 받기' in q.inner_text('main')]
+            c8,q=page(w,780);q.evaluate("go('manual')");r+=[q.locator('.man').count()==9,q.locator('.man-sub').count()==34,q.locator('.man[open]').count()==0,'PPT로 받기' in q.inner_text('main')]
             q.locator('[data-man=cases]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=basic]>summary').click();q.wait_for_timeout(1300);q.locator('[data-sub=facility]>summary').click();q.wait_for_timeout(1300);r+=[q.locator('.man[open]').count()==1,q.locator('.man-sub[open]').count()==1,q.evaluate("(t=>t>=40&&t<230)(document.querySelector('[data-sub=facility]').getBoundingClientRect().top)"),q.evaluate("(i=>i.complete&&i.naturalWidth>700)(document.querySelector('[data-sub=facility] img'))"),q.locator('[data-sub=facility] .man-pic i').count()==4]
             q.evaluate("document.querySelectorAll('.man,.man-sub').forEach(d=>d.open=true)");r.append(q.evaluate("document.documentElement.scrollWidth<=innerWidth"));q.locator('[data-sub=menu] [data-to=tools]').click();r.append(q.evaluate("state.view")=='tools');c8.close()
         return all(r) or bool(print('설명서',r))

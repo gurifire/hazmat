@@ -25,6 +25,7 @@ S={
 'work':("state.guide={...state.guide,tab:'duty',flow:'work',work:'',situ:'허가·검사'};go('guide')",None,['[data-wc-tab=work]','.wc-s summary b','[data-wc=install] b']),
 'card':("state.guide={...state.guide,tab:'duty',flow:'work',work:'install'};go('guide')",None,['.wc-sum h2','.wc-go .btn','.wc-sum+.card h2']),
 'std':("state.guide={...state.guide,tab:'std',work:'',facility:'10'};go('guide');document.querySelectorAll('.guide-part')[1].open=true",'.wc-tabs',['[data-wc-tab=std]','.guide-part:nth-of-type(2) summary','[data-action=guide-open]']),
+'fire':("state.guide={...state.guide,tab:'std',work:'',facility:'0',fit:9};go('guide')",'.wc-tabs',['[data-std=fire]','.fc-chips .btn.on','.fc-fit.ok h3']),
 'forms':("state.guide={...state.guide,q:'안전관리자 선임신고서'};go('forms')",None,['#formSearch','.form-get .btn:nth-child(1)','.form-get .btn:nth-child(2)','.form-get .directlink,.form-get a:last-child']),
 'group':("state.guide={...state.guide,q:''};go('forms');document.querySelector('.form-group').open=true",None,['.form-group summary','.guide-key']),
 'find':("state.lawFind={q:'방유제',kind:'',max:20};go('lawfind')",None,['#lawSearch','.lf-kinds .btn:nth-child(2)','.lf-card strong']),

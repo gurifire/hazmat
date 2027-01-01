@@ -98,4 +98,9 @@ L=[l for l in FU['R']['별표 17']['x'][0].split('\n') if l.strip()];i=next(i fo
 raw=[[c.strip() for c in re.split('[│┃]',l)[-13:-1]] for l in L[i+6:j] if '─' not in l and re.search('[○△]',l)]
 T=[json.loads(l[1:]) for l in MORE['R']['별표 17'].split('\n') if l.startswith('⊞') and '대상물 구분' in l][0];got=[[c[0] for c in r[-12:]] for r in T[3:]]
 need(raw==got and len(got)>=20,f'적응성 표 {len(raw)} {len(got)}')
+fit=re.findall(r"^\['(?:고정 소화설비|소화기|그 밖의 것)','([^']+)','([oa-]{12})'\]",(root/'src/guide-text2.js').read_text(),re.M)
+need([f for _,f in fit]==[''.join({'○':'o','△':'a','':'-'}[c] for c in r) for r in got],f'무엇을 둘까 표 {len(fit)}')
+KEY={'봉상강화액소화기':'강화액(굵은','무상강화액소화기':'강화액(안개','봉상수':'봉상수','무상수':'무상수','건조사':'마른모래','그 밖의 것':'그 밖의 것','인산염류':'분말(인산','탄산수소염류':'분말(탄산','옥내소화전':'옥내소화전','스프링클러':'스프링클러','물분무':'물분무','포소화':'포','불활성가스':'불활성가스','할로젠':'할로젠','이산화탄소':'이산화탄소','물통':'물통','팽창질석':'팽창질석'}
+for r,(n,_) in zip(T[3:],fit):
+    a=r[-13][0].replace('\n','');k=next((v for k,v in KEY.items() if a.startswith(k)),None);need(bool(k) and k in n,f'무엇을 둘까 이름 {a} {n}')
 seen=sorted(set(bad));print('\n'.join(seen));print(f'{ok} / {ok+len(bad)}');raise SystemExit(bool(bad))
