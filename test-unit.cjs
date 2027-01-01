@@ -306,7 +306,11 @@ test('기준·서식: 시설 13종 × 탭 렌더, 앱 판정과 기준값 일치
   assert.equal(r[0],r[1],duty+' '+i)}});
 test('기준·서식: 한도는 제목에 한도, 내용에 수치 / 이동탱크 모래는 알킬알루미늄등만',()=>{const h=run("flowView('7')");assert.match(h,/<h5>시설마다 둘 수 있는 양<\/h5>[^]*?알킬알루미늄등을 싣는 탱크만 1,900L 미만/);
  // 시설별 한도를 쉬운 말로 적은 글이 dutyGuide의 값과 같은지
- equalExpr("(()=>{const d=dutyGuide(TODAY()).find(x=>x.n==='용량·수량 한도').f,N=s=>[...new Set(String(s).replace(/제\\d[종류]?(석유류)?|\\d층/g,'').match(/\\d[\\d,]*/g))].sort().join();return Object.keys(d).filter(k=>!FLOW_LIMIT[k]||N(d[k][1])!==N(FLOW_LIMIT[k].join(' '))).concat(Object.keys(FLOW_LIMIT).filter(k=>!d[k]))})()",[]);assert.match(run("standardGuideView('7')"),/알킬알루미늄등은 여기에 마른모래\(150L/)});
+ equalExpr("(()=>{const d=dutyGuide(TODAY()).find(x=>x.n==='용량·수량 한도').f,N=s=>[...new Set(String(s).replace(/제\\d[종류]?(석유류)?|\\d층/g,'').match(/\\d[\\d,]*/g))].sort().join();return Object.keys(d).filter(k=>!FLOW_LIMIT[k]||N(d[k][1])!==N(FLOW_LIMIT[k].join(' '))).concat(Object.keys(FLOW_LIMIT).filter(k=>!d[k]))})()",[]);assert.match(run("standardGuideView('7')"),/알킬알루미늄등이면 추가로[^]*?마른모래 150L 이상/)});
+test('시설별 설치기준: 소화난이도마다 해당하는 곳과 설치할 것이 나뉘고, 줄인 글에 기호가 남지 않음',()=>{
+ for(let n=1;n<14;n++){const h=run("standardGuideView('"+n+"')");assert.match(h,/class="fg"/);assert.doesNotMatch(h,/undefined|NaN/);const g=run("fireGrades(FIRE['"+n+"'])");assert.doesNotMatch(g.replace(/<[^>]*>/g,' '),/[~^%&=;]/);assert.match(g,/경보설비/)}
+ const t=run("easyText('보유공지(내화구조 / 그 밖): 5배 이하 없음/0.5m, 10배 이하 1m/1.5m, 20배 초과 2m/3m 이상')");assert.match(t,/<th>내화구조<\/th><th>그 밖<\/th>/);assert.match(t,/<td>없음<\/td><td>0.5m 이상<\/td>/);
+ assert.equal(run("splitTop('가(나, 다), 라').length"),2)});
 test('업무별 흐름도: 업무 검토의 업무가 같은 묶음으로 빠짐없이 나오고, 처분 다섯 가지는 한눈에 보기 안에 있음',()=>{
  const h=run("state.guide.situ='';situList()"),T=JSON.parse(run('JSON.stringify(TASKS.map(t=>[t.id,t.name,t.group]))'));
  for(const [id,name,g] of T.filter(t=>t[0]!=='enforce')){assert.equal(h.split('data-wc="'+id+'"').length-1,1,id);const s=h.split('data-situ="'+g+'"')[1].split('</details>')[0];assert.ok(s.includes('data-wc="'+id+'"')&&s.includes(name),g+' '+name);const c=run("workCard('"+id+"')");assert.match(c,new RegExp('data-action="new-case"[^>]*data-id="'+id+'"|data-id="'+id+'"[^>]*data-action="new-case"'));assert.match(c,/할 일 순서/);assert.doesNotMatch(c,/undefined|NaN|null/)}

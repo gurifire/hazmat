@@ -37,8 +37,43 @@ const guideHold=(r,D)=>holdsFor(r,D).length?' <span class="needs-open">개정, �
 const refRow=r=>'<section class="guide-row"><h3>원문</h3><div class="refs">'+refs(r)+'</div></section>';
 function parseGuide(raw){const G={};let c,p;for(const l of raw.split('\n')){if(!l)continue;if(l[0]==='@'){c=G[l.slice(1)]=[];continue}const i=l.indexOf('|');if(l[0]==='='){p={k:l.slice(1,i),t:l.slice(i+1),a:[]};c.push(p)}else (p&&c.length?p.a:c).push([l.slice(0,i),l.slice(i+1)])}return G}
 const GUIDE=parseGuide(GUIDE_TEXT+GUIDE_TEXT2),FIRE=(()=>{const G={};let c;for(const l of FIRE_TEXT.split('\n')){if(!l)continue;if(l[0]==='@')c=G[l.slice(1)]=[];else{const i=l.indexOf('|');c.push([l.slice(0,i),l.slice(i+1)])}}return G})();
-const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl>'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl></details>').join('');
-const fireRows=a=>'<dl class="guide-fire">'+a.map(([k,t])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(t).replace(/\. (?=\S)/g,'.<br>')+'</dd></div>').join('')+'</dl>';
+// 괄호 밖의 쉼표에서만 나눈다.
+function splitTop(s){const o=[''];let d=0;for(let i=0;i<s.length;i++){const c=s[i];if(c==='(')d++;else if(c===')')d--;if(!d&&c===','&&s[i+1]===' '){o.push('');i++}else o[o.length-1]+=c}return o}
+// 괄호 속 단서는 흐리게 적는다.
+function dimParen(s){let o='',d=0,b='';for(const c of String(s)){if(c==='(')d++;if(d)b+=c;else o+=esc(c);if(c===')'&&d&&!--d){o+=b.length>4?'<small class="gp">'+esc(b)+'</small>':esc(b);b=''}}return o+esc(b)}
+const SIZE=/^((?:\d[\d,.]*(?:배|L|mm|㎡|MPa) (?:이하|초과|미만|이상) )+)(.+)$/;
+// 「10배 이하 3m, 20배 이하 5m」처럼 크기마다 값이 다른 줄은 표로 바꾼다.
+function sizeTable(items,head){
+ const m=items.map(x=>x.match(SIZE));if(m.length<2||m.some(x=>!x))return '';
+ const more=m.slice(0,-1).every(x=>!/이상$/.test(x[2]))&&/ 이상$/.test(m[m.length-1][2]),v=m.map(x=>x[2].replace(more?/ 이상$/:/$^/,'').split('/')),n=v[0].length,slash=n>1&&v.every(x=>x.length===n);
+ if(m.length<3&&!slash)return '';
+ const unit=x=>{const u=(x[x.length-1].match(/^[\d.]+([a-z㎡㎠]+)$/)||[])[1];return x.map(y=>/^[\d.]+$/.test(y)&&u?y+u:y)},h=slash&&head.length===n?head:null;
+ return '<table class="gt'+(slash?' s':'')+'">'+(h?'<thead><tr><th>구분</th>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+m.map((x,i)=>'<tr><th>'+esc(x[1].trim())+'</th>'+(slash?unit(v[i]):[v[i].join('/')]).map(y=>'<td>'+dimParen(y)+(more&&y!=='없음'?' 이상':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+// 기준 한 줄을 문장마다 나누고, 「이름: 내용」과 길게 이어진 내용은 목록으로 보여 준다.
+function easyText(t,title=''){
+ const parts=s=>((s.match(/\(([^()]*\/[^()]*)\)/)||[])[1]||'').split('/').map(x=>x.trim()).filter(Boolean),ul=a=>'<ul class="gl">'+a.map(x=>'<li>'+dimParen(x)+'</li>').join('')+'</ul>';
+ return String(t).split(/\. (?=\S)/).map(s=>{
+  const m=s.match(/^((?:[^:(]|\([^()]*\)){1,44}): (.+)$/);let k=m?m[1]:'',b=m?m[2]:s,k0='';
+  if(!k){const i=b.search(/\d[\d,]*배 (?:이하|미만) /);if(i>1&&i<24&&b[i-1]===' '&&splitTop(b.slice(i)).every(x=>SIZE.test(x)))k0=b.slice(0,i)}
+  if(k0&&sizeTable(splitTop(b.slice(k0.length)),parts(k0))){k=k0.trim();b=b.slice(k0.length)}
+  const it=splitTop(b),tb=sizeTable(it,parts(k).length?parts(k):parts(title));if(tb){const kk=parts(k).length?k.replace(/\([^()]*\/[^()]*\)/,''):k;return '<div class="gs">'+(kk?'<b>'+dimParen(kk)+'</b>':'')+tb+'</div>'}
+  if(it.length>2&&b.length>(k?24:45)||k&&it.length>1&&b.length>40){
+   // 끝에만 적은 「이상」은 앞의 길이에도 걸린다.
+   if(/\d(?:m|cm|mm)(?:\([^)]*\))? 이상(?:\([^)]*\))?$/.test(it[it.length-1]))for(let i=0;i<it.length-1;i++)it[i]=it[i].replace(/(\d(?:m|cm|mm)(?:\([^)]*\))?)$/,'$1 이상');
+   if(/ 중 하나$/.test(b)){k=(k?k+' ':'')+'(다음 중 하나)';it[it.length-1]=it[it.length-1].replace(/ 중 하나$/,'')}
+   if(!k){const x=it[0].match(/^(.{2,18}?)(?:은|는) (.+)$/);if(x&&!it.slice(1).some(y=>/[가-힣)](?:은|는) /.test(y.replace(/\([^)]*\)/g,'')))){k=x[1];it[0]=x[2]}}
+   return '<div class="gs">'+(k?'<b>'+dimParen(k)+'</b>':'')+ul(it)+'</div>'}
+  return '<div class="gs">'+(k?'<b>'+dimParen(k)+'</b> ':'')+'<span>'+dimParen(b)+'</span></div>'}).join('');
+}
+const guideParts=a=>a.map(p=>'<details class="guide-part"><summary>'+(p.k?'<b>'+esc(p.k)+'</b> ':'')+esc(p.t)+'</summary><dl class="gd">'+p.a.map(([k,t])=>'<div><dt>'+esc(k?k+(/^\d/.test(k)?'호':'목'):'')+'</dt><dd>'+easyText(t,p.t)+'</dd></div>').join('')+'</dl></details>').join('');
+// 시설별 소화·경보·피난설비: 어떤 곳이 해당하고 무엇을 설치하는지 나눠 보여 준다. ~ 제외, % 단서, & 여러 경우
+function fireGrades(a){
+ const li=x=>{const [c,ex]=x.split('~'),[m,but]=c.split('%');return '<li>'+esc(m)+(but?'<small>단, '+esc(but)+'</small>':'')+(ex?'<small>제외: '+esc(ex)+'</small>':'')+'</li>'};
+ return a.map(([k,t])=>{const [c,s]=t.split('^'),cs=c?c.split(';'):[],rows=s.split(';').map(x=>x.split('=')),grade=/^소화난이도|^Ⅰ·Ⅱ/.test(k);
+  return '<div class="fg"><h3>'+esc(k)+'</h3>'+(cs.length?'<h4>해당하는 곳'+(cs.length>1?'<small>하나라도 맞으면 해당'+(k==='소화난이도 Ⅱ'?'(Ⅰ이면 Ⅰ 기준)':'')+'</small>':'')+'</h4><ul class="gl">'+cs.map(li).join('')+'</ul><h4>설치할 것</h4>':'')+
+  (grade?factRows(rows):rows.map(([n,v])=>'<div class="fg-a"><h4>'+esc(n)+'</h4><ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+'</div>'}).join('');
+}
 // 소화·경보설비 공통(별표 17 Ⅰ-4·5, Ⅱ-2): 무엇을, 얼마나, 어디에 차례로 보여 준다.
 const fireCommon=k=>{const [s,r]=FIRE['0'].find(x=>x[0]===k)[1].split('^');return {s,r:r.split(';').map(x=>x.split('='))}};
 const factRows=(a,c='')=>'<dl class="fc-rows '+c+'">'+a.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+(Array.isArray(v)?'<span class="fc-tags">'+v.map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>':esc(v).replace(/\. (?=\S)/g,'.<br>'))+'</dd></div>').join('')+'</dl>';
@@ -53,8 +88,8 @@ function fitView(){
 function fireCommonView(){
  const need=fireCommon('소요단위'),power=fireCommon('능력단위'),more=fireCommon('더 둘 것'),ref=(r)=>'<div class="refs">'+refs(r)+'</div>',ch=changesOf('R','별표 17').filter(z=>z.ef<=TODAY()&&z.kind!=='wording');
  return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
- '<section class="card fc"><h2>1. 무엇을 둘까</h2><p class="muted">건축물, 전기설비, 위험물 중에서 지킬 대상을 고르세요.</p><div id="fitBody">'+fitView()+'</div>'+ref('R:별표 17')+'</section>'+
- '<section class="card fc"><h2>2. 얼마나 둘까</h2><p class="muted">필요한 양(소요단위)을 구하고, 소화기 등의 능력단위로 채웁니다. 소요단위를 얼마나 채울지는 시설별 기준에 나옵니다.</p>'+
+ '<section class="card fc"><h2>1. 무엇을 둘까</h2><p class="muted">어디에 난 불을 끌 설비인지 고르세요.</p><div id="fitBody">'+fitView()+'</div>'+ref('R:별표 17')+'</section>'+
+ '<section class="card fc"><h2>2. 얼마나 둘까</h2><p class="muted">필요한 양(소요단위)을 구하고, 소화기 등의 능력단위로 채웁니다. 얼마나 채울지는 「시설별 설치기준」에 나옵니다.</p>'+
  '<h3>① 소요단위 1이 되는 크기</h3>'+factRows(need.r)+'<p class="flow-tip"><b>계산 예</b> 외벽이 내화구조인 제조소 500㎡에서 휘발유 4,000L(지정수량의 20배)를 취급하면 건축물 5 + 위험물 2 = 소요단위 7</p>'+
  '<h3>② 하나가 채우는 능력단위</h3>'+factRows(power.r,'num')+'<h3>③ 따로 더 두는 경우</h3><div class="fc-more">'+factRows(more.r)+'</div>'+ref('R:별표 17')+'</section>'+
  '<section class="card fc"><h2>3. 어디에, 어떻게 설치할까</h2><p class="muted">설비를 누르면 거리, 물의 양, 압력이 나옵니다.</p>'+
@@ -70,7 +105,7 @@ function standardGuideView(fac){
  return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
  '<section class="card"><div class="row spread"><h2>위치·구조·설비 기준</h2>'+button('모두 펼치기','guide-open','small')+'</div><div class="refs">'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</div><p class="muted">"60분 방화문"은 60분+방화문 또는 60분방화문, "30분 이상 방화문"은 여기에 30분방화문까지 포함합니다. "호"는 별표의 호 번호입니다.</p>'+
  guideParts(GUIDE[fac])+(fac==='13'?'<h3 class="guide-sub">준용하는 제조소 기준(별표 4 Ⅰ~Ⅹ)</h3>'+guideParts(GUIDE['1'].filter(p=>!['Ⅺ','Ⅻ'].includes(p.k))):'')+'</section>'+
- '<section class="card"><h2>소화·경보·피난설비 기준</h2><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireRows(FIRE[fac])+'<button type="button" class="btn topgap" data-std="fire">소화설비 종류·양·설치 방법 보기</button></section>'+
+ '<section class="card"><h2>소화·경보·피난설비 기준</h2><div class="refs">'+refs('R:제41~43조·별표 17')+'</div>'+fireGrades(FIRE[fac])+'<button type="button" class="btn topgap" data-std="fire">소화·경보설비 설치방법 보기</button></section>'+
  note('실무 확인용 요약입니다. 처분·허가 판단은 원문의 단서와 소방청 고시까지 확인하세요.','warn');
 }
 // ③ [법령, 별표·서식, 이름, 핵심 여부]
@@ -143,7 +178,7 @@ function formGuideView(raw){
 function guideView(){
  const s=state.guide,tab=s.tab==='std'?'std':s.flow==='fac'?'fac':'work',fac=s.facility;
  if(tab==='work'&&s.work){main.innerHTML=workCard(s.work);return}
- const fire=tab==='std'&&fac==='0',pick='<div class="card guide-pick">'+(tab==='std'?'<div class="fc-pick">'+[['fac','시설별 기준','위치·구조·설비'],['fire','소화·경보설비 공통','모든 시설에 적용']].map(([k,n,d])=>'<button type="button" class="btn'+((k==='fire')===fire?' on':'')+'" aria-pressed="'+((k==='fire')===fire)+'" data-std="'+k+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>':'')+(fire?'':'<label class="field">제조소등<select id="guideFacility">'+(tab==='fac'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='fac'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>')+'</div>';
+ const fire=tab==='std'&&fac==='0',pick='<div class="card guide-pick">'+(tab==='std'?'<div class="fc-pick">'+[['fac','시설별 설치기준','안전거리·구조·탱크'],['fire','소화·경보설비 설치방법','종류·수량·설치 거리']].map(([k,n,d])=>'<button type="button" class="btn'+((k==='fire')===fire?' on':'')+'" aria-pressed="'+((k==='fire')===fire)+'" data-std="'+k+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>':'')+(fire?'':'<label class="field">제조소등<select id="guideFacility">'+(tab==='fac'?'<option value="">전체 시설</option>':'')+FACILITIES.map(x=>'<option value="'+x.id+'" '+((fac||(tab==='fac'?'':'1'))===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>')+'</div>';
  const say={work:'업무 묶음을 누르고 업무를 고르면 요약과 순서가 나옵니다.',fac:'시설을 고르면 허가부터 폐지까지 할 일이 나옵니다.',std:fire?'소화설비를 고르고, 양을 정하고, 설치하는 순서로 봅니다.':'시설을 고르면 위치·구조·설비 기준이 나옵니다.'};
  main.innerHTML=head('업무흐름 및 기준','업무 순서와 시설 기준을 찾아보는 곳입니다.')+
  '<div class="tooltabs wc-tabs">'+[['work','업무별 흐름도'],['fac','시설별 흐름도'],['std','설치기준']].map(([k,t])=>'<button type="button" class="btn'+(tab===k?' on':'')+'" data-wc-tab="'+k+'">'+t+'</button>').join('')+'</div><p class="wc-say">'+say[tab]+'</p>'+(tab==='work'?'<div id="guideBody">'+situList()+'</div>':pick+'<div id="guideBody">'+(tab==='fac'?flowView(fac==='0'?'':fac):standardGuideView(fac||'1'))+'</div>');

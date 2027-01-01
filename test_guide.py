@@ -61,7 +61,7 @@ for l in block('FIRE_TEXT').splitlines():
     if l[:1]=='@':cur=l[1:];continue
     k,s=l.split('|',1);FK.setdefault(cur,[]).append(k)
     miss=absent(mine(re.sub(r'(별표|제)\s?\d+[류종조]?|제\d석유류|-\d+|1/5','',s)),pool,F);need(not miss,f'별표 17 @{cur} {k} 숫자 {miss}')
-need(set(FK)=={*ANNEX,'0'},'소화 요약 시설 누락');[need('경보설비' in FK[f] and any('소화설비' in k for k in FK[f]),'소화 '+f) for f in ANNEX]
+need(set(FK)=={*ANNEX,'0'},'소화 요약 시설 누락');[need('경보설비' in FK[f] and any('소화난이도' in k for k in FK[f]),'소화 '+f) for f in ANNEX]
 # 판정 화면의 위치·구조 요약 숫자
 nb=(root/'src/needs.js').read_text();nb=nb[nb.index('const BUILD_1='):nb.index('function needsBlock')];b1,rest=nb.split('const NEEDS_BUILD=')
 for f,txt in [('1',b1)]+re.findall(r"'(\d+)':(\[\[.*?\]\])",rest):
