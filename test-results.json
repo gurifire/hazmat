@@ -766,6 +766,10 @@
       "pass": true
     },
     {
+      "name": "원문 대조(V4.66): 성질에 따라 달라지는 기준",
+      "pass": true
+    },
+    {
       "name": "설치 요약: 제6류만이면 피뢰침·안전거리 제외, 방유제 100%",
       "pass": true
     },
@@ -854,7 +858,7 @@
       "pass": true
     }
   ],
-  "passed": 213,
-  "total": 213,
+  "passed": 214,
+  "total": 214,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

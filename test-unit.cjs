@@ -443,6 +443,25 @@ test('원문 대조(V4.64): 바닥·배출·소화설비·표지·한도',()=>{
  assert.match(run("LAW_MORE.R['별표 16']"),/있어서는 Ⅺ에 정하는 특례/);assert.match(run("LAW_MORE.R['별표 16']"),/강화되는 기준은 Ⅻ에 따라야/);
  assert.match(run("GUIDE_TEXT"),/탱크 1기면 그 용량의 110% 이상/);
 });
+test('원문 대조(V4.66): 성질에 따라 달라지는 기준',()=>{
+ const x=(i,m,cond={})=>need(i,m,'{cond:'+JSON.stringify(cond)+'}'),R=run('LAW_MORE.R');
+ // 별표 5 부표 1·2를 원문 표에서 그대로 읽어 앱 표와 대조
+ const box=R['별표 5 부표'],g=JSON.parse(box.match(/▦(\{.*\})/)[1]).s.filter(r=>r[0]>=15&&r[2]>=12).map(r=>Number(String(r[4]).match(/\d+/)[0]));
+ assert.deepEqual(JSON.parse(run('JSON.stringify(DESIG_SAFE.flatMap(r=>r.slice(1).flat()))')),g);
+ const p2=JSON.parse(box.slice(box.indexOf('부표 2]')).match(/⊞(\[\[.*\]\])/)[1]).slice(2).flatMap(r=>[parseFloat(r[1][0]),parseFloat(r[2][0])]);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(DESIG_GAP.flatMap(r=>[Number(r[1]),r[2]]))')),p2);
+ const d=q=>x('2',[['40','10',String(q)]]);
+ assert.match(d(100),/보유공지: 지정과산화물[^\n]*5m 이상, 없으면 15m 이상/);assert.match(d(100),/주거 20m\(담·토제가 없으면 40m\)/);assert.match(d(101),/6\.5m 이상, 없으면 20m/);assert.match(d(50),/3m 이상, 없으면 10m 이상[^\n]*2m 이상/);assert.doesNotMatch(d(100),/소규모 특례/);
+ assert.match(x('2',[['40','100','1000']]),/보유공지: 내화구조 1m/);
+ assert.match(x('1',[['47','100','1000']]),/모두 110\.1m 이상/);assert.match(x('1',[['47','100','100']]),/모두 51\.1m 이상/);assert.match(x('13',[['47','100','800']]),/모두 102\.2m 이상/);assert.match(x('1',[['47','100','99'],['31','200','2000']]),/안전거리: 주거 10m/);
+ assert.match(x('7',[['21','10','100']]),/두께 10mm 이상 강판[^\n]*1,900L 미만/);assert.doesNotMatch(x('7',[['31','200','1000']]),/1,900L/);
+ assert.match(x('3',[['38','6000','600000']],{hp:'yes'}),/고인화점 특례[^\n]*별표 6 Ⅹ[^\n]*보유공지 3m 이상, 방유제 용량 100%/);assert.match(x('8',[['38','6000','600000']],{hp:'yes'}),/별표 11 Ⅱ[^\n]*6m 이상/);assert.doesNotMatch(x('3',[['38','6000','600000']]),/고인화점 특례:/);
+ const S=(f,m,cond={})=>run("(()=>{newCase('inspection');const c=active();Object.assign(c,{facility:'"+f+"',permitMode:'permitted',samePlace:'yes',cond:"+JSON.stringify(cond)+",materials:"+JSON.stringify(m.map(([mid,d,q])=>({mid,d,q,confirm:true})))+"});const r=siteItems(c).map(a=>a.title+': '+a.hint+(a.ms?' ['+a.ms.min+'~'+a.ms.max+']':'')).join('\\n');state.cases=state.cases.filter(y=>y!==c);state.active='';return r})()");
+ assert.doesNotMatch(S('3',[['53','300','30000']]),/방유제와 탱크 사이 거리/);assert.match(S('3',[['34','1000','30000']]),/방유제와 탱크 사이 거리/);
+ assert.match(S('4',[['34','1000','4000']],{multi:'open',up:'yes'}),/탱크 용량: 용량 합계 2층 이상의 층이라 10배 이하/);assert.match(S('4',[['34','1000','4000']],{multi:'open'}),/출입구 방화문: 자동폐쇄식 60분/);assert.match(S('4',[['34','1000','4000']]),/탱크 용량: 용량 합계 40배 이하/);
+ assert.match(S('2',[['40','10','100']]),/안전거리: 지정과산화물[^\n]*\[40~/);assert.match(S('2',[['40','10','100']]),/출입구 방화문: 60분/);assert.match(S('1',[['47','100','1000']]),/안전거리:[^\n]*\[110\.1~/);assert.match(S('2',[['31','200','400']]),/안전거리:[^\n]*\[10~/);
+ assert.match(S('7',[['21','10','100']]),/두께 10mm/);assert.match(R['별표 4'],/D = 51\.1 × ∛N\nD : 거리/);
+});
 test('설치 요약: 제6류만이면 피뢰침·안전거리 제외, 방유제 100%',()=>{const t=need('3',[['53','300','900000']]);assert.doesNotMatch(t,/피뢰|안전거리|110%/);assert.match(t,/소화난이도 Ⅲ/)});
 test('임시저장 처리기한 5일, 없앤 업무 기록 옮기기',()=>{
  equalExpr("processResult({procId:'temporary',receipt:'2026-12-14T09:00'},'temporary').date",'2026-12-18');equalExpr("processLabel(PROCESS.find(p=>p.id==='temporary'))",'유기 · 5일');

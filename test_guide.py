@@ -54,6 +54,8 @@ for f,n in ANNEX.items():
             clean=re.sub(r'(별표|규칙 제|시행규칙) ?\d+|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]-\d+(~\d+)?(·\d+(~\d+)?)*|제\d류|제\d(·\d)*류|제\d석유류|제1·2석유류|\d호|제\d종|60분 이상|30분 이상|60분|부표 \d','',s)
             refs=re.findall(r'별표 (\d+)',s);pool=allx|{v for r in refs for v in nums(own(r))}
             miss=absent(mine(clean),pool,own(n)+''.join(own(r) for r in refs))
+            # 하이드록실아민등 안전거리 식은 원문에 그림으로만 있다
+            if (n,k,h)==(4,'Ⅻ','4') or (str(n),k,h)==('4','Ⅻ','4'):miss=[v for v in miss if str(v)!='51.1']
             need(not miss,f'별표 {n} {k}-{h} 원문에 없는 숫자 {miss}')
 F=norm(R['별표 17']['x']+R['제42조']['x']);pool=set(nums(F))|set(nums(own(15)))
 cur='';FK={}

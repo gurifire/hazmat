@@ -90,7 +90,7 @@ for k,d in MORE.items():
             need(all(o==W for o in occ[:len(T)]),f'찾기 표 모양 {k} {a}')
         if a.startswith('제'):need(bare(cut(t))==bare(cut(base[a]['x'])),f"찾기 조문 {k} {a}\n   {bare(cut(t))[:200]}\n   {bare(cut(base[a]['x']))[:200]}");continue
         b=a.replace(' 부표','');raw=H.unescape(H.unescape(FU[k][b]['x'][0]));raw=raw[raw.index('[부표'):] if a!=b else raw[:raw.index('[부표')] if a+' 부표' in d else raw;raw=re.sub(r'<(?:개정|신설|삭제|종전)[^>]*>|^\s*■[^│┃\n]*','',raw,flags=re.M);L=t.split('\n')[1:]
-        got=''.join(''.join(c[0] for r in json.loads(l[1:]) for c in r) if l[0]=='⊞' else ''.join(json.loads(l[1:])['g']) if l[0]=='▦' else l for l in L);x,y=Counter(bare(raw)),Counter(bare(got.replace('²','2')))  # 원문 자료의 D2는 D²로 되살렸다
+        got=''.join(''.join(c[0] for r in json.loads(l[1:]) for c in r) if l[0]=='⊞' else ''.join(json.loads(l[1:])['g']) if l[0]=='▦' else l for l in L);x,y=Counter(bare(raw)),Counter(bare(got.replace('²','2').replace('(원문에 그림으로 실린 식) D = 51.1 × ∛N','',k=='R' and a=='별표 4')))  # 원문 자료의 D2는 D²로 되살렸다
         need(not (x-y)-Counter(bare(FU[k][b]['t'])) and not y-x,f'찾기 별표 {k} {a} 더함 {dict(y-x)} 뺌 {dict((x-y)-Counter(bare(FU[k][b]["t"])))}')
 # 소화설비 적응성 표: 원문 줄의 ○△ 차례와 되살린 표의 행이 같아야 한다
 L=[l for l in FU['R']['별표 17']['x'][0].split('\n') if l.strip()];i=next(i for i,l in enumerate(L) if '대상물 구분' in l);j=next(n for n in range(i,len(L)) if '┗' in L[n])
