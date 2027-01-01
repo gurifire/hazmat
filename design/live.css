@@ -589,3 +589,6 @@ footer,.sidefoot,.brand small{font-size:12px!important}.checktitle .tag{font-siz
 
 /* 누르기 쉬운 크기 */
 .tap{padding:12px 0}.ref-in{min-width:32px;justify-content:flex-start}@media print{.ref-in{min-width:0}}
+/* 설치할 소화설비: 이름은 강조색, 내용은 점 목록으로 구분 */
+#guideBody .fg-kit{margin:12px 0 0}#guideBody .fg-kit>div{display:block;padding:0;border:0}#guideBody .fg-kit>div+div{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#guideBody .fg-kit dt{margin:0;padding:0;color:var(--exempt);font-size:16px;font-weight:700;line-height:1.5;word-break:keep-all}.fg-kit dt small{margin-left:8px;color:var(--muted);font-size:14px;font-weight:400}#guideBody .fg-kit dd{margin:6px 0 0;padding:0;font-weight:400}
+#guideBody .fc-more .fc-rows dt{color:var(--exempt)}.needs dl>div>dt{color:var(--exempt)}

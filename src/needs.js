@@ -126,6 +126,8 @@ function altCases(c){
   // 단층인지 모르면 인화점 조건은 아직 물을 수 없으므로 함께 해당하는 경우를 따로 본다.
   if(k==='multi'&&c.facility==='4'){const B=needsBase(c);if(B.some(NEEDS_ID([34,35]))&&B.ge(5))add(k,'open','단층이 아니고 내화구조로 구획하지 않은 건축물에 인화점 38℃ 이상 70℃ 미만을 5배 이상 저장',{f38:'yes'})}
  }
+ // 세 조건에 모두 해당할 때만 달라지는 것은 별표 5 Ⅶ의 고인화점 특례 하나뿐이다.
+ if(c.facility==='2'&&['hp','high','small'].every(k=>U.some(x=>x.k===k))){const L=k=>U.find(x=>x.k===k).label;add('hp','yes',L('hp')+'이면서 '+L('small')+'이면서 '+L('high'),{high:'yes',small:'yes'});out.at(-1).solo=1}
  return out}
 // 괄호 속 판정 이유는 조건과 겹치므로 떼고, 이유만 다른 줄은 같은 결과로 본다.
 const unkTidy=l=>l.replace(/(소화난이도 [ⅠⅡⅢ])\([^)]*\)/,'$1').replace(/(자동화재탐지설비)\((?:지정수량|연면적|옥내|다른|처마|단층|100배).*\)$/,'$1').replace(/의무 대상 아님\(.*?\)\. 다만 별표 17의 기준\(.*\)에는 해당하므로, 의무는 아니어도 /,'의무는 아니지만 ').replace(/\. 소규모 특례\(별표 5 Ⅳ\) 별도/,'').replace(/\. 벽·기둥·바닥·보·지붕이 내화구조이고.*$/,'');
@@ -134,22 +136,37 @@ function unkDiff(base,alts){
  const has=new Set(String(base||'').split('\n').map(unkTidy)),M=new Map();
  for(const a of alts)for(const l of String(a.text||'').split('\n').map(unkTidy)){if(!l||has.has(l))continue;const w=M.get(l)||M.set(l,[]).get(l);if(!w.some(x=>x.k===a.k&&a.k!=='mixed'&&a.k!=='multi'))w.push(a)}
  return [...M].map(([l,w])=>[unkWhen(w),l])}
+// 두 조건에 모두 해당할 때만 달라지는 결과. 하나씩 넣은 결과로 알 수 있는 줄은 뺀다.
+function altPairs(c,A){
+ const out=[];
+ for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){if(A[i].k===A[j].k||A[i].solo||A[j].solo)continue;const x={...c,cond:{...A[i].c.cond,...A[j].c.cond}},q=condsFor(x).map(y=>y.k);if(q.includes(A[i].k)&&q.includes(A[j].k))out.push({i,j,c:x})}
+ return out}
+const unkSent=l=>/ 설치 대상이라 설계도서 제출$/.test(l)?l.replace(/ 설치 대상이라 설계도서 제출$/,'').split(', '):l.split(/(?<=[가-힣)\]ⅠⅡⅢ])\. (?=\S)/),unkRank=l=>'ⅢⅡⅠ'.indexOf((l.match(/소화난이도 ([ⅠⅡⅢ])/)||[])[1]||'-'),unkHead=l=>/소화난이도 [ⅠⅡⅢ]/.test(l)?'소화난이도':(l.match(/^([^:.]{2,46}): /)||[])[1]||'';
+function unkPair(base,A,P,one){
+ const L=t=>String(t||'').split('\n').map(unkTidy).filter(Boolean),B=L(base),bs=new Set(B.flatMap(unkSent)),M=new Map();
+ for(const p of P){const now=L(p.text);if(!now.length)continue;const S=[A[p.i],A[p.j]].map(a=>L(a.text)),all=new Set([...bs,...S.flat().flatMap(unkSent)]);
+  for(const l of now){const ls=unkSent(l),h=unkHead(l),clash=S.flat().some(y=>!B.includes(y)&&y!==l&&(one||h&&unkHead(y)===h)&&unkRank(l)<=unkRank(y)&&unkSent(y).some(z=>!bs.has(z)&&!ls.includes(z)));
+   if(!clash&&ls.every(z=>all.has(z)))continue;
+   const w=M.get(l)||M.set(l,[]).get(l),a=A[p.i],b=A[p.j];same=(x,y)=>x.k===y.k&&(!UNK_ANY[x.k]||x.when===y.when);if(!w.some(([x,y])=>same(x,a)&&same(y,b)))w.push([a,b])}}
+ const out=[];
+ for(const [l,w] of M)for(let rest=w;rest.length;){const n={};rest.flat().forEach(x=>n[x.when]=(n[x.when]||0)+1);const top=Object.keys(n).reduce((a,b)=>n[b]>n[a]?b:a),hit=rest.filter(x=>x.some(y=>y.when===top));rest=rest.filter(x=>!hit.includes(x));out.push([top+'이면서 '+unkWhen(hit.map(x=>x.find(y=>y.when!==top))),l])}
+ return out}
 // 설치 기준 표의 줄 이름 → 달라질 수 있는 결과
 function needsAlt(c,n){
  const A=altCases(c);if(!A.length)return {by:{},extra:[]};
- const R=A.map(a=>({...a,rows:Object.fromEntries((facilityNeeds(a.c)?.rows||[]).map(r=>[r.k,r.v])),duty:legalDuties(a.c)})),keys=[...new Set([...n.rows.map(r=>r.k),...R.flatMap(a=>Object.keys(a.rows))])],by={},base=legalDuties(c);
- for(const k of keys){const d=unkDiff(n.rows.find(r=>r.k===k)?.v,R.map(a=>({...a,text:a.rows[k]})));if(d.length)by[k]=d}
+ const R=A.map(a=>({...a,rows:Object.fromEntries((facilityNeeds(a.c)?.rows||[]).map(r=>[r.k,r.v])),duty:legalDuties(a.c)})),P=altPairs(c,A).map(p=>({...p,rows:Object.fromEntries((facilityNeeds(p.c)?.rows||[]).map(r=>[r.k,r.v]))})),keys=[...new Set([...n.rows.map(r=>r.k),...[...R,...P].flatMap(a=>Object.keys(a.rows))])],by={},base=legalDuties(c);
+ for(const k of keys){const v=n.rows.find(r=>r.k===k)?.v,T=L=>L.filter(a=>!a.solo||k==='고인화점 특례').map(a=>({...a,text:a.rows[k]})),d=[...unkDiff(v,T(R)),...unkPair(v,T(R),T(P),['소화설비','경보설비'].includes(k))];if(d.length)by[k]=d}
  for(const d of base)if(d.status!=='yes'){const w=R.filter(a=>a.duty.find(y=>y.id===d.id)?.status==='yes');if(w.length)by[d.name]=[[unkWhen(w),w[0].duty.find(y=>y.id===d.id).why]]}
  return {by,extra:Object.keys(by).filter(k=>!n.rows.some(r=>r.k===k&&!r.open))}}
-const unkBox=d=>'<div class="unk"><b>모름: 확인하면 달라질 수 있음</b>'+d.map(([w,l])=>'<div><strong>'+esc(w)+'에 해당하면</strong>'+richBody(plainRatio(l))+'</div>').join('')+'</div>';
+const unkBox=d=>'<div class="unk"><b>확인하면 달라질 수 있음</b>'+d.map(([w,l])=>'<div><strong>'+esc(w)+'에 해당하면</strong>'+richBody(plainRatio(l))+'</div>').join('')+'</div>';
 // 체크리스트: 같은 항목의 설명을 견줘 달라질 수 있는 줄을 덧붙인다. 그 조건에서만 생기는 항목도 넣는다.
 function withUnk(c,make){
- const L=make(c),A=altCases(c);if(!A.length)return L;
+ const L=make(c),A=altCases(c).filter(a=>!a.solo);if(!A.length)return L;
  const key=JSON.stringify([c.task,c.inspectV,c.basis,c.permitMode,c.facility,c.cond,c.materials,c.samePlace,c.buried,c.gen,c.liquid,c.siteIV,c.manualRatio,c.start,c.period,c.extension,c.previousQty,c.exception,c.eventDate,c.eventType]);
- let R=altMemo.get(key);if(!R){if(altMemo.size>20)altMemo.clear();R=A.map(a=>({k:a.k,when:a.when,list:make(a.c).map(x=>({...x,ms:null}))}));altMemo.set(key,R)}
- const ids=new Set(L.map(x=>x.id)),out=L.slice(),note=(base,id)=>unkDiff(base,R.map(a=>({...a,text:a.list.find(x=>x.id===id)?.hint}))).filter(([,l])=>!l.startsWith(EXEMPT)).map(([w,l])=>'모름 · '+w+'에 해당하면: '+l);
+ let R=altMemo.get(key);if(!R){if(altMemo.size>20)altMemo.clear();const list=x=>make(x).map(y=>({...y,ms:null}));R={A:A.map(a=>({k:a.k,when:a.when,list:list(a.c)})),P:altPairs(c,A).map(p=>({i:p.i,j:p.j,list:list(p.c)}))};altMemo.set(key,R)}
+ const ids=new Set(L.map(x=>x.id)),out=L.slice(),T=(L,id)=>L.map(a=>({...a,text:a.list.find(x=>x.id===id)?.hint})),note=(base,id)=>[...unkDiff(base,T(R.A,id)),...unkPair(base,T(R.A,id),T(R.P,id))].filter(([,l])=>!l.startsWith(EXEMPT)).map(([w,l])=>w+'에 해당하면: '+l);
  for(let i=0;i<out.length;i++){const N=note(out[i].hint,out[i].id);if(!N.length)continue;const h=(out[i].hint||'').split('\n'),e=h.at(-1).startsWith(EXEMPT)?[h.pop()]:[];out[i]={...out[i],hint:[...h,...N,...e].filter(Boolean).join('\n')}}
- for(const a of R)a.list.forEach((x,i)=>{if(ids.has(x.id))return;ids.add(x.id);const N=note('',x.id);if(!N.length)return;const prev=a.list.slice(0,i).reverse().find(y=>out.some(z=>z.id===y.id)),at=prev?out.findIndex(z=>z.id===prev.id)+1:0;out.splice(at,0,{...x,hint:N.join('\n')})});
+ for(const a of [...R.A,...R.P])a.list.forEach((x,i)=>{if(ids.has(x.id))return;ids.add(x.id);const N=note('',x.id);if(!N.length)return;const prev=a.list.slice(0,i).reverse().find(y=>out.some(z=>z.id===y.id)),at=prev?out.findIndex(z=>z.id===prev.id)+1:0;out.splice(at,0,{...x,hint:N.join('\n')})});
  return out}
 // 별표 16 특례 유형: [값, 이름, 배수 한도(미만), 품명 조건, 구조 기준]
 const SP_BOX='벽·기둥·바닥·보와 지붕(상층이 있으면 상층 바닥) 내화구조, 다른 부분과 두께 70mm 이상 철근콘크리트조 등으로 구획, 지하층·창 금지, 60분 이상 방화문, 스며들지 않는 바닥과 집유설비, 채광·조명·환기설비, 증기·미분 배출설비, 환기·배출설비에 방화댐퍼',SP_SMALL='. 10배 미만이면 천장이 없는 불연재료 단층 건축물에 설비를 고정하고 주위 공지 3m 이상을 두는 등의 기준도 가능';

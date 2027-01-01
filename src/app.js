@@ -81,7 +81,7 @@ function richBody(v,on=''){
  return v.split(/(?<=[가-힣)\]ⅠⅡⅢ])\. (?=\S)/).map(x=>'<span>'+esc(x)+'</span>').join('');
 }
 function richLine(s,on=''){
- const m=s.match(/^(모름 · .+?에 해당하면): (.+)$/)||s.match(/^((?:(?!\. |: ).){2,46}): (.+)$/);
+ const m=s.match(/^([^:]+?에 해당하면): (.+)$/)||s.match(/^((?:(?!\. |: ).){2,46}): (.+)$/);
  return m?'<div class="rl"><b>'+esc(m[1])+'</b><div>'+richBody(m[2],on)+'</div></div>':'<div class="rl"><div>'+richBody(s,on)+'</div></div>';
 }
 // 기준 설명. 특례 줄은 위 내용과 구분되게 따로 띄운다.
