@@ -298,7 +298,7 @@ test('실제 건별 수량 input 콜백: 정기점검 비대상 전환 시 기�
  try{run('bindMaterials(zz)');el.cb();equalExpr("[zz.eventType,zz.eventDate]",['','']);assert.doesNotMatch(timing.innerHTML,/정기점검 실시일부터/);assert.doesNotMatch(timing.innerHTML,/value="6"/);assert.match(node('#liquidHint').textContent,/30,000 L/);}finally{n.querySelectorAll=orig}
 });
 
-const need=(i,m,x='{}')=>run("(()=>{const c={...makeCase('install'),facility:'"+i+"',samePlace:'yes',materials:"+JSON.stringify(m.map(([mid,d,q])=>({mid,d,q,confirm:true})))+",..."+x+"},n=facilityNeeds(c);return n?n.rows.map(r=>(r.open?'?':'')+r.k+': '+r.v).join('\\n')+'\\n*'+n.asks.join('\\n*'):''})()");
+const need=(i,m,x='{}')=>run("(()=>{const c={...makeCase('install'),facility:'"+i+"',samePlace:'yes',materials:"+JSON.stringify(m.map(([mid,d,q])=>({mid,d,q,confirm:true})))+",..."+x+"},n=facilityNeeds(c);return n?n.rows.map(r=>(r.open?'?':'')+r.k+': '+r.v).join('\\n')+'\\n*'+condMiss(c).join('\\n*'):''})()");
 test('연계 업무: 설치허가·변경허가 둘 다, 임시저장·지정수량 미만은 제외',()=>{
  equalExpr("routeTasks(oc(3000000)).map(x=>x.id).slice(0,2)",['install','change']);
  equalExpr("['install','change'].map(id=>routeTasks(oc(3000000)).find(x=>x.id===id).reasons.some(r=>r.includes('기술검토')))",[true,true]);
@@ -401,7 +401,7 @@ test('실무 편람: 파일 번호가 있으면 받기 단추, 형식이 다르�
 test('기준·서식: 예방규정 기준값이 개정되면 시행일부터 새 값',()=>{const r=run("(()=>{const k=LAW_DATA;LAW_DATA={...LAW_DATA,values:[{key:'prevent.1',from:'2027-01-01',v:20}]};try{return ['2026-12-31','2027-01-01'].map(d=>dutyGuide(d).find(x=>x.n==='예방규정 작성·제출').f['1'][1])}finally{LAW_DATA=k}})()");assert.equal(String(r),'10배 이상,20배 이상')});
 test('설치 요약: 옥외탱크 60만 L·3,000배',()=>{const t=need('3',[['31','200','600000']]);for(const r of [/소화난이도 Ⅰ/,/고정식 포소화설비/,/보유공지: 12m/,/660,000 L/,/피뢰침/])assert.match(t,r);assert.doesNotMatch(t,/속보/)});
 test('설치 요약: 옥외탱크 1,000만 L 경계에서 자동화재속보·간막이 둑',()=>{const a=need('3',[['31','200','9999999']]),b=need('3',[['31','200','10000000']]);assert.doesNotMatch(a,/^경보설비.*속보/m);assert.match(b,/^경보설비.*속보/m);assert.match(b,/간막이 둑/);assert.doesNotMatch(a,/간막이 둑/)});
-test('설치 요약: 옥외탱크 24만 L 미만은 난이도 Ⅰ로 단정하지 않음',()=>{const t=need('3',[['31','200','239999']]);assert.match(t,/소화난이도 Ⅱ/);assert.match(t,/\*액표면적 40㎡/)});
+test('설치 요약: 옥외탱크 24만 L 미만은 난이도 Ⅰ로 단정하지 않음',()=>{const t=need('3',[['31','200','239999']]);assert.match(t,/소화난이도 Ⅱ/);assert.match(t,/\*액표면적 40㎡/);assert.match(need('3',[['31','200','239999']],"{cond:{surf:'yes'}}"),/소화난이도 Ⅰ/)});
 test('설치 요약: 제조소 보유공지·피뢰·경보의 10배, 난이도의 100배 경계',()=>{
  const t=n=>need('1',[['31','200',String(200*n)]]);
  assert.match(t(9),/경보설비: 설치 의무 없음/);assert.doesNotMatch(t(9),/피뢰/);assert.match(t(9),/소화난이도 Ⅲ/);
@@ -446,8 +446,21 @@ test('항목 답을 바꿔도 저장된 확인 기록이 이어짐',()=>equalExp
 test('변경 일정 제목: 조례만·법령만·둘 다·없음',()=>{const T=(today,ch)=>run("(()=>{const D=LAW_DATA;try{LAW_DATA={...D,changes:"+JSON.stringify(ch)+"};return lawSchedule('"+today+"')}finally{LAW_DATA=D}})()"),t=h=>h.match(/<h2>(.*?)<\/h2>/)[1],E=(law,ef,part='제15조')=>({law,part,title:'',ef,no:'1',kind:'notice',keys:[]});
  assert.equal(t(T('2026-12-24',[])),'조례 변경 일정');assert.equal(t(T('2026-12-24',[E('E','2027-03-01')])),'법령·조례 변경 일정');assert.equal(t(T('2027-09-01',[E('E','2027-10-01')])),'법령 변경 일정');assert.equal(t(T('2027-09-01',[E('N','2027-10-01')])),'조례 변경 일정');
  assert.match(T('2027-09-01',[]),/예정된 변경이 없습니다/);assert.match(T('2026-12-24',[]),/전부개정 시행 예정 · 55일 남음/);assert.match(T('2027-03-01',[]),/전부개정 시행 중/);assert.match(T('2027-09-01',[1,2,3,4,5].map(n=>E('R','2027-10-01','별표 '+n))),/별표 3 외 2건/)});
+test('시설 조건: 별표 17의 경계와 예외, 고른 것만 표시',()=>{
+ const c=(o)=>'{cond:'+JSON.stringify(o)+'}',G=(f,m,o)=>need(f,m,c(o)),gas=q=>[['31','200',String(q)]],lo=[['38','6000','3000']];
+ for(const [v,w] of [['599','Ⅲ'],['600','Ⅱ'],['999','Ⅱ'],['1000','Ⅰ']])assert.ok(G('1',gas(400),{floor:v}).includes('소화난이도 '+w+'('),v);
+ assert.match(G('1',gas(400),{floor:'500'}),/경보설비: 자동화재탐지설비\(연면적 500㎡ 이상\)/);assert.match(G('1',gas(400),{floor:'499'}),/설치 의무 없음/);assert.match(G('1',gas(400),{high:'yes'}),/소화난이도 Ⅰ\(6m/);
+ assert.match(G('1',gas(20000),{inside:'yes'}),/자동화재탐지설비\(옥내에서/);assert.match(G('1',gas(20000),{inside:'no'}),/중 1종 이상/);
+ for(const [v,w] of [['150','Ⅲ'],['151','Ⅰ']])assert.ok(G('2',gas(400),{floor:v}).includes('소화난이도 '+w+'('),v);
+ assert.match(G('2',gas(400),{floor:'151',split:'yes'}),/소화난이도 Ⅱ[^]*설치 의무 없음/);assert.match(G('2',gas(400),{floor:'500',split:'yes'}),/자동화재탐지설비\(연면적 500㎡/);
+ assert.match(G('2',lo,{floor:'499',mixed:'open'}),/소화난이도 Ⅱ[^]*설치 의무 없음/);assert.match(G('2',gas(400),{mixed:'open'}),/소화난이도 Ⅰ[^]*스프링클러 또는 고정식/);assert.match(G('2',gas(400),{multi:'yes',high:'yes'}),/소화난이도 Ⅱ/);
+ assert.match(G('4',[['34','1000','5000']],{multi:'open',f38:'yes'}),/소화난이도 Ⅰ[^]*자동화재탐지설비/);assert.match(G('10',gas(4000),{a500:'yes'}),/소화난이도 Ⅰ[^]*스프링클러설비\(건축물\)/);
+ assert.match(G('9',gas(4000),{surf:'yes'}),/소화난이도 Ⅰ/);assert.match(G('3',[['38','6000','6000000']],{hp:'yes'}),/소화난이도 Ⅲ/);assert.match(G('8',[['13','100','50000']],{sulf:'100'}),/소화난이도 Ⅰ/);assert.match(G('8',[['13','100','50000']],{sulf:'4.9'}),/소화난이도 Ⅲ/);
+ for(const f of ['1','2','3','4','5','6','7','8','9','10','11','12','13']){const h=run("(()=>{const c={...makeCase('inspection'),facility:'"+f+"',samePlace:'yes',materials:[{mid:'31',d:'200',q:'4000',confirm:true}]};return dutyOverview(c)+JSON.stringify(checklist(c).map(a=>[a.title,a.hint]))})()");assert.doesNotMatch(h,/추가 확인|더 확인할 조건|확인 필요<|이면 소화난이도|이면 자동화재탐지|Ⅰ등급이면/,f)}
+ equalExpr("(()=>{const c={...makeCase('install'),facility:'2',cond:{floor:'200',high:'yes'}};const b=sanitizeCase({...c,cond:{...c.cond,bad:'<b>',x:'yes'}});setField(c,'facility','3');return [b.cond,c.cond]})()",[{floor:'200',high:'yes'},{}]);
+});
 test('설치 요약: 배수 미입력·주유취급소·이동탱크·임시저장',()=>{
- assert.match(need('1',[]),/\?보유공지: 배수를 입력/);assert.match(need('10',[['31','200','50000']]),/유도등/);
+ assert.match(need('1',[]),/\?보유공지: 배수를 입력/);assert.doesNotMatch(need('10',[['31','200','50000']]),/유도등/);assert.match(need('10',[['31','200','50000']],"{cond:{indoor:'yes'}}"),/소화난이도 Ⅱ[^]*자동화재탐지설비\(옥내주유취급소\)[^]*유도등/);
  const m=need('7',[['31','200','20000']]);assert.match(m,/자동차용소화기 2개/);assert.match(m,/접지도선/);assert.doesNotMatch(m,/경보설비/);
  assert.equal(need('3',[],"{permitMode:'temp'}"),'')});
 test('설치 요약: 시설 13종 모두 비어 있지 않고 유지관리 항목 아래 한 번만 표시',()=>{for(let i=1;i<14;i++){const h=run("dutyOverview({...makeCase('install'),facility:'"+i+"',samePlace:'yes',materials:[{mid:'31',d:'200',q:'20000',confirm:true}]},false)");assert.equal((h.match(/class="needs"/g)||[]).length,1);assert.ok(h.indexOf('class="needs"')>h.indexOf('시설 유지관리'));assert.doesNotMatch(h,/undefined|NaN/)}});

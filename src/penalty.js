@@ -152,7 +152,7 @@ function penaltyItems(c,base){
  const R=penaltyResult(c);if(!R)return base;
  const V=R.V,a=[],put=(t,ref,h,who='')=>a.push({...I(t,ref),who,h:[h].flat().filter(Boolean).join('\n')}),also=alsoText(V),day=validDate(c.basis)?kday(c.basis):'미입력',alsoRef=also?';'+alsoList(V).map(x=>x.ref).join(';'):'';
  const lawNow='위반한 날('+day+')에 시행 중이던 법령으로 판단',both=also&&['같은 위반으로 함께 할 조치(해당하는 조치는 모두 병행)',also],count=V.deg&&V.deg[0]===COUNT[0];
- const base1=R.ok?(R.degree?R.degree+': ':'')+R.text:'기본 정보에서 '+(count?'위반 차수':'신고·신청 상태')+'를 선택하면 표시됩니다.',step=x=>count&&'차수는 최근 '+x+'년간 같은 위반으로 받은 처분 횟수. 처분받은 날과 그 뒤 다시 적발된 날을 기준으로 계산';
+ const base1=R.ok?(R.degree?R.degree+' → ':'')+R.text:'기본 정보에서 '+(count?'위반 차수':'신고·신청 상태')+'를 선택하면 표시됩니다.',step=x=>count&&'차수는 최근 '+x+'년간 같은 위반으로 받은 처분 횟수. 처분받은 날과 그 뒤 다시 적발된 날을 기준으로 계산';
  const found=(t='위반 확인')=>put(t,'L:제22조;P:제12조;'+V.ref.split(';').filter(x=>/^[LN]:/.test(x)).join(';')+(V.k==='a8'?';E:제17조':'')+(/별표 (1의2|1[89]|21)/.test(V.proof)?';R:'+V.proof.match(/별표 (?:1의2|18|19|21)/)[0]:''),[V.proof||'위반한 날, 행위자, 구체적 사실 확인','소방검사서, 사진, 진술 등 증거자료 확보']);
  const report=(t,h,ref='')=>put('내부 결재: '+t,'P:제13조'+ref+alsoRef,[h,both].flat(),'in');
  const ask=()=>put('처분 요청','P:제13조',['사법담당자에게 처분을 요청','붙일 자료: 결재받은 문서, 소방검사서, 사진 등 증거자료']);
@@ -230,7 +230,7 @@ function penaltyBox(c){
  const R=penaltyResult(c);if(!R)return note(c.disposition?'위반사항을 선택하면 처분 기준이 표시됩니다.':'처분 종류를 먼저 선택하세요.');
  const s=R.V.g===G1&&R.days?surcharge(c,R.days):null,also=alsoText(R.V);
  return '<div class="date-result penalty"><span class="result-eyebrow">'+esc(R.V.name+(R.degree?' · '+R.degree:''))+'</span><div class="bigvalue">'+esc(!R.ok?'차수를 선택하세요':c.disposition!==SUR?R.text:!R.days?'과징금 대상 아님':s?'과징금 '+won(s.total):'2억원 이하 과징금')+'</div>'+(c.disposition===SUR&&R.ok?'<p>'+esc(R.days?R.text+'을 과징금으로 대신'+(s?'':'. 시설 유형과 허가 배수를 넣으면 금액이 계산됩니다.'):R.text+' 처분은 과징금으로 대신할 수 없습니다.')+'</p>':'')+
- (R.table?'<p>전체 기준: '+esc(R.table)+'</p>':'')+(R.V.due?'<p>기한: '+esc(R.V.due)+'</p>':'')+(s?'<p>'+(c.disposition===SUR?'계산: ':'과징금으로 대신하면 '+esc(won(s.total))+' (')+'1일 '+esc(won(s.day))+' × '+R.days+'일'+(c.disposition===SUR?', 허가수량 기준':')')+'</p>':'')+(V=>{const x=failText(V);return x?'<p>따르지 않으면: '+esc(x).replace(/\n/g,'<br>')+'</p>':''})(R.V)+(also?'<p>함께 할 조치: '+esc(also).replace(/\n/g,'<br>')+'</p>':'')+
+ (R.table?richLine('전체 기준: '+R.table,R.degree):'')+(R.V.due?richLine('기한: '+R.V.due):'')+(s?'<p>'+(c.disposition===SUR?'계산: ':'과징금으로 대신하면 '+esc(won(s.total))+' (')+'1일 '+esc(won(s.day))+' × '+R.days+'일'+(c.disposition===SUR?', 허가수량 기준':')')+'</p>':'')+(V=>{const x=failText(V);return x?'<div class="rl-g"><p class="rl-h">따르지 않으면</p>'+x.split('\n').map(l=>richLine(l)).join('')+'</div>':''})(R.V)+(also?'<div class="rl-g"><p class="rl-h">함께 할 조치</p>'+also.split('\n').map(l=>richLine(l)).join('')+'</div>':'')+
  (hintStale(R.V.ref,lawDate(c))?'<p><strong>개정된 조문이 있어 원문을 먼저 확인하세요. 위 내용은 개정 전 기준입니다.</strong></p>':'')+'<p>'+refs(R.V.ref)+'</p></div>';
 }
 const failText=V=>V.fail?.length?V.fail.map(violation).map(kindText).join('\n'):'';
@@ -242,9 +242,9 @@ const inTask=c=>c.id!=='standalone'&&!!TASK_DUTY[c.task];
 const TASK_FIELDS={permitMode:['manager'],buried:['periodic','complete'],gen:['install','change','complete','prevention','periodic','brigade'],liquid:['install','change','complete','tanktest','quantity','periodic'],siteIV:['brigade']};
 const showField=(c,k)=>!inTask(c)||TASK_FIELDS[k].includes(c.task);
 function taskDutyRows(c){
- return legalDuties(c).filter(d=>TASK_DUTY[c.task].includes(d.id)&&(d.status!=='no'||TASK_MAIN.includes(c.task))).map(d=>{
-  if(d.id!=='tankBasic')return {...d,label:DUTY_TEXT[d.status]};
+ return legalDuties(c).filter(d=>TASK_DUTY[c.task].includes(d.id)&&(d.held||!['unknown','conditional'].includes(d.status)||c.task==='tanktest')&&(d.status!=='no'||TASK_MAIN.includes(c.task))).map(d=>{
+  if(d.id!=='tankBasic')return {...d,label:dutyText(d)};
   const own=TANK_FAC.includes(c.facility),X=hintContext(c);
-  return {...d,name:'탱크안전성능검사',why:TASK_HINTS.tanktest[0][1](X),status:own?'yes':d.status,label:!own?'탱크가 있으면 대상':c.task==='change'?'탱크를 바꾸면 대상':'대상'};
+  return {...d,name:'탱크안전성능검사',why:TASK_HINTS.tanktest[0][1](X),status:own||c.task==='tanktest'?'yes':d.status,label:c.task==='change'?'탱크를 바꾸면 대상':'대상'};
  }).filter((d,i,a)=>d.id!=='tankGround'||!a.some(x=>x.id==='tankBasic'));
 }

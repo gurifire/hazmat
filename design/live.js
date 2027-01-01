@@ -81,14 +81,14 @@ $('#menu').setAttribute('aria-controls','sidebar');
 $('#menu').onclick=()=>{const open=$('#sidebar').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(!!open))};
 $('#closeMenu').onclick=()=>{$('#sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#menu').focus?.()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').classList.contains?.('open'))$('#closeMenu').onclick()});
-// 줄바꿈: 「별표 17」「30,000 L」처럼 붙여 읽는 말과 가운뎃점 앞은 한 줄에 묶는다. 글자는 바꾸지 않아 복사와 검색에 영향이 없다.
-const KEEP=/(?:별표|서식|소화난이도|약|최대) ?[\dⅠ-Ⅴ][\d,.]*(?:의\d+)?(?: ?(?:L|kg|km|cm|mm|m|배)(?![A-Za-z가-힣]))?|\d[\d,.]* ?(?:만|천)? ?(?:L|kg|km|cm|mm|m|㎡|㎥|㎜|㎝|℃|배|개|명)(?![A-Za-z])|[가-힣A-Za-z\d)」㎡℃] ?·/g;
+// 줄바꿈: 「별표 17」「30,000 L」「10배 이상」처럼 붙여 읽는 말과 가운뎃점 앞은 한 줄에 묶는다. 글자는 바꾸지 않아 복사와 검색에 영향이 없다.
+const KEEP=/(?:별표|서식|소화난이도|약|최대) ?[\dⅠ-Ⅴ][\d,.]*(?:의\d+)?(?: ?(?:L|kg|km|cm|mm|m|배)(?![A-Za-z가-힣]))?|\d[\d,.]* ?(?:만|천|억)? ?(?:L|kg|km|cm|mm|m|㎡|㎥|㎜|㎝|℃|배|개|명|일|년|개월|회|층|분|%)(?![A-Za-z])(?:(?: ?(?:이상|이하|미만|초과|이내))(?![가-힣])|에서)?|[가-힣A-Za-z\d)」㎡℃] ?·/g;
 function keepWords(root){
  if(!document.createTreeWalker)return;
  const w=document.createTreeWalker(root,4),list=[];let n;
  while(n=w.nextNode())if(n.data.length>3&&/[·\d]/.test(n.data)&&!n.parentElement?.closest('w-k,select,textarea,script,style,svg,.lawtext,.lf-table,mark'))list.push(n);
  // 칸으로 나뉜 상자(flex·grid)의 글자는 쪼개면 배치가 바뀌므로 그대로 둔다.
- for(const n of list){if(/flex|grid/.test(getComputedStyle(n.parentElement).display))continue;const s=n.data;KEEP.lastIndex=0;let m,at=0,f=null;while(m=KEEP.exec(s)){if(!/[ ·㎡㎥㎜㎝℃]/.test(m[0]))continue;f||=document.createDocumentFragment();f.append(s.slice(at,m.index));const e=document.createElement('w-k');e.textContent=m[0];f.append(e);at=m.index+m[0].length}if(f){f.append(s.slice(at));n.replaceWith(f)}}
+ for(const n of list){if(/flex|grid/.test(getComputedStyle(n.parentElement).display))continue;const s=n.data;KEEP.lastIndex=0;let m,at=0,f=null;while(m=KEEP.exec(s)){if(!/[ ·㎡㎥㎜㎝℃%]/.test(m[0]))continue;f||=document.createDocumentFragment();f.append(s.slice(at,m.index));const e=document.createElement('w-k');e.textContent=m[0];f.append(e);at=m.index+m[0].length}if(f){f.append(s.slice(at));n.replaceWith(f)}}
 }
 if(window.MutationObserver)new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes)if(x.nodeType===1&&x.localName!=='w-k'&&x.isConnected)keepWords(x)}).observe(main,{childList:true,subtree:true});
 if($('footer')?.nodeType)keepWords($('footer'));

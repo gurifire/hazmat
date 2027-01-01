@@ -147,8 +147,8 @@ function taskItems(c,t){
      tempPeriod:['임시저장 승인 기간·승인조건 준수','L:제5조제2항']
    };
    for(const d of legalDuties(c).filter(d=>d.status==='yes')){const r=rows[d.id];if(r)a.push(I(r[0],r[1],'C'))}
-   const unresolved=legalDuties(c).filter(d=>d.status==='unknown');
-   if(unresolved.length)a.push(I('법정대상 추가 확인: '+unresolved.map(d=>d.name).join(' / '),'E:제15~18조','C'));
+   const unresolved=legalDuties(c).filter(d=>d.held);
+   if(unresolved.length)a.push(I('개정된 법정대상 원문 확인: '+unresolved.map(d=>d.name).join(' / '),'E:제15~18조','C'));
  }
  return a;
 }
@@ -179,7 +179,20 @@ function criterionKey(group,v){let h=2166136261;for(const ch of (v.title+'|'+v.r
 const DUTY_FIELDS=['facility','manualRatio','liquid','buried','gen','siteIV','permitMode'];
 function dutyRatio(c){const r=ratio(c);if(r.ok)return {total:r.total,r,source:'품목별 최대수량 합산'};const m=dec(c.manualRatio||'');if(!c.materials?.length&&c.samePlace!=='no'&&m)return {total:m,r:null,source:'허가대장 확인 배수'};return {total:null,r:null,source:'최대 지정수량 배수 미확인'}}
 function yesAt(total,n){return total===null?'unknown':cmp(total,integer(n))>=0?'yes':'no'}
-const DUTY_TEXT={yes:'대상',no:'비대상',unknown:'추가 확인',conditional:'조건 확인'};
+const DUTY_TEXT={yes:'대상',no:'비대상',unknown:'조건 입력',conditional:'조건 입력'},dutyText=d=>d.held?'원문 확인':DUTY_TEXT[d.status];
+// 판정에 필요한데 아직 넣지 않은 조건
+function dutyMiss(c,ds=legalDuties(c)){
+ const out=new Set(),dr=dutyRatio(c);
+ for(const d of ds){if(d.held||!['unknown','conditional'].includes(d.status))continue;
+  if(d.id==='manager'){if(c.permitMode==='unknown')out.add('시설 운영·허가 구분')}
+  else if(d.id==='education'){}
+  else if(dr.total===null)out.add('최대수량');
+  else if(d.id==='prevention'||d.id==='evaluation')out.add('일반취급소 취급형태');
+  else if(d.id==='periodic')out.add('지하 매설 취급탱크 여부');
+  else if(d.id==='brigade')out.add(c.facility==='13'&&(!c.gen||c.gen==='unknown')?'일반취급소 취급형태':'사업소 제4류 합계 배수');
+  else if(d.id==='tankBasic')out.add('지정수량 이상인 액체위험물 취급탱크');
+  else out.add('탱크 1기 용량')}
+ return [...out]}
 function resultDuty(id,name,status,why,ref,task='',action=''){return {id,name,status,why,ref,task,action}}
 // 정기검사·기술검토·기초지반검사는 탱크 1기 용량으로 판단한다. value=확인된 1기 용량, upper=1기가 넘을 수 없는 상한(품목 합계).
 function liquidVolume(c,dr){
@@ -217,7 +230,7 @@ function preventionDuty(c,id,dr){
  return ['unknown',n+'~'+v('exMax')+'배 구간: 제4류 품명·제1석유류/알코올류 배수와 취급형태 예외 확인 필요'];
 }
 // 개정으로 조문 구조가 바뀐 의무는 시행일부터 자동 판정하지 않는다.
-function legalDuties(c,facId=c.facility){const D=lawDate(c);return legalDutiesRaw(c,facId).map(d=>({...d,why:plainRatio(d.why)})).map(d=>{const h=holdsFor(d.ref,D);return h.length&&['yes','no'].includes(d.status)&&d.id!=='maintenance'?{...d,status:'unknown',why:'개정으로 판정 보류: '+holdText(h)+'. 원문을 확인하세요. (개정 전 기준으로는 '+DUTY_TEXT[d.status]+')'}:d})}
+function legalDuties(c,facId=c.facility){const D=lawDate(c);return legalDutiesRaw(c,facId).map(d=>({...d,why:plainRatio(d.why)})).map(d=>{const h=holdsFor(d.ref,D);return h.length&&['yes','no'].includes(d.status)&&d.id!=='maintenance'?{...d,status:'unknown',held:true,why:'개정으로 판정 보류: '+holdText(h)+'. 원문을 확인하세요. (개정 전 기준으로는 '+DUTY_TEXT[d.status]+')'}:d})}
 function legalDutiesRaw(c,facId=c.facility){
  const x=f(facId);if(!x||isIllegal(c)||isSmall(c))return [];
  const D=lawDate(c),V=k=>val(k,D),temp=isTemp(c)||c.permitMode==='temp',dr=dutyRatio(c);
@@ -226,7 +239,7 @@ function legalDutiesRaw(c,facId=c.facility){
  const perm=c.permitMode||'permitted';
  const manager=facId==='7'||perm==='exempt'?'no':perm==='unknown'?'unknown':'yes';
  out.push(resultDuty('manager','위험물안전관리자 선임',manager,facId==='7'?'이동탱크저장소는 선임 의무 제외':perm==='exempt'?'위험물관리법 제6조제3항 허가 제외 시설로 입력함':perm==='unknown'?'위험물관리법 제6조제3항의 허가 제외 여부 확인':'허가 제조소등 기준 · 해임/퇴직 후 '+V('dl.4')+'일 이내 재선임, 선임 후 '+V('dl.5')+'일 이내 신고. 자격은 위험물관리법 시행령 별표 6 확인','L:제15조;E:제13조·별표 6','manager'));
- out.push(resultDuty('prevention','예방규정 작성·제출',p[0],p[1]+' · 대상인 경우 사용 시작 전 제출','L:제17조;E:제15조','prevention'));
+ out.push(resultDuty('prevention','예방규정 작성·제출',p[0],p[1]+(p[0]==='yes'?' · 사용을 시작하기 전에 제출':''),'L:제17조;E:제15조','prevention'));
  let period=p[0],reason=p[1];
  if(['5','7'].includes(facId)){period='yes';reason='지하탱크저장소 또는 이동탱크저장소는 시설 유형 자체가 대상';}
  else if(['1','10','13'].includes(facId)){
@@ -249,6 +262,7 @@ function legalDutiesRaw(c,facId=c.facility){
   else if(site!==null&&local&&cmp(site,local)<0&&!excluded){why+=' · 사업소 합계가 현재 시설 제4류 배수보다 작아 재확인';}
   else if(site!==null){b=yesAt(site,limit);why='입력한 적격 시설군 사업소 합계 '+fmt(site)+'배 · 기준 '+limit.toLocaleString('ko-KR')+'배';}
   else if(!excluded&&local&&cmp(local,integer(limit))>=0){b='yes';why='현재 시설 제4류 배수 '+fmt(local)+'배가 이미 기준 충족(사업소 전체와 예외 확인)';}
+  else if(!excluded&&!site&&local&&cmp(local,integer(limit))<0){b='no';why='이 시설만으로는 대상 아님(기준 제4류 '+limit.toLocaleString('ko-KR')+'배). 같은 사업소에 다른 시설이 있으면 합계 배수를 넣으세요';}
   else if(excluded)why='선택한 일반취급소는 자체소방대 산정 제외 유형 · 사업소 다른 적격 시설은 별도 합산';
   out.push(resultDuty('brigade','자체소방대 (사업소 단위)',b,why,'L:제19조;E:제18조·별표 8;R:제73조','brigade'));
  }
@@ -261,7 +275,7 @@ function legalDutiesRaw(c,facId=c.facility){
    const big=volumeAt(l,V('tankGround'));
    out.push(resultDuty('tankGround','탱크안전성능검사: 기초·지반 및 용접부',big,'개별 액체위험물탱크 용량 '+num(V('tankGround'))+'L 이상 기준(허가도면 용량과 변경공사 예외 확인)','L:제8조;E:제8조·별표 4','tanktest'));
  }
- if(['3','4','5','6','7','9','1','10','13'].includes(facId))out.push(resultDuty('tankBasic','탱크안전성능검사: 충수·수압 등',facId==='9'?'yes':'conditional',facId==='9'?'암반탱크검사 대상 · 기타 검사 종류 확인':'액체위험물탱크 적용 대상·용량, 제외 및 면제 증명 확인(제조소·일반취급소 지정수량 미만 취급탱크 등)','E:제8·9조;R:제12~18조','tanktest'));
+ if(['3','4','5','6','7','9','1','10','13'].includes(facId))out.push(resultDuty('tankBasic','탱크안전성능검사: 충수·수압 등',TANK_FAC.includes(facId)?'yes':condOf(c,'tank')==='yes'?'yes':condOf(c,'tank')==='no'?'no':'conditional',facId==='9'?'암반탱크검사 대상 · 기타 검사 종류 확인':condOf(c,'tank')==='no'?'지정수량 이상인 액체위험물 취급탱크가 없음':'액체위험물탱크를 설치하거나 변경할 때 대상. 완공검사를 받기 전에 검사받음','E:제8·9조;R:제12~18조','tanktest'));
  out.push(resultDuty('maintenance','시설 유지관리·저장취급기준','yes','선택 시설의 기술기준 및 소화·경보·피난설비 유지관리, 저장취급기준 준수','L:제14조;R:별표 '+x.annex+';R:별표 17·18','inspection'));
  return out;
 }

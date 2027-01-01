@@ -54,7 +54,7 @@ function techReview(X){
  return [X.x?'no':'unknown','제조소·일반취급소 '+num(X.V('techRatio'))+'배 이상, 옥외탱크 '+num(X.V('techTank'))+' L 이상, 암반탱크'];
 }
 const permitForm=(X,a,b)=>X.id==='12'?b:a;
-const dutyWhy=(X,i)=>{const d=X.duty(i);return d?DUTY_TEXT[d.status]+' · '+d.why:''};
+const dutyWhy=(X,i)=>{const d=X.duty(i);return !d?'':['unknown','conditional'].includes(d.status)&&!d.held?dutyMiss(X.c,[d]).map(x=>x+' 입력 후 판정').join(', '):dutyText(d)+' · '+d.why};
 const due=X=>{const r=caseFiling(X.c);return r.date?' 입력한 날짜 기준 기한은 '+kday(r.date)+'입니다.':''};
 // 품목에 맞는 소화기(규칙 별표 17 '소화설비의 적응성' 표). 마른모래·팽창질석은 모든 유별에 맞는다.
 const EXT_NAME={abc:'분말(ABC)',bc:'분말(탄산수소염류)',foam:'포',co2:'이산화탄소',halo:'할로젠화합물',load:'강화액(안개 분사형)',water:'물'};
@@ -86,12 +86,12 @@ install:[
  ['설치허가 신청서',X=>({t:'설치허가 신청서',h:permitForm(X,'별지 제1호서식','별지 제2호서식')})],
  ['위치·구조·설비 도면',X=>'사업소 안과 주위의 배치, 건축물·설비 구조, 전기·피뢰·소화·경보·피난설비 개요'+(['1','13'].includes(X.id)?', 공정 개요':'')+(X.id==='3'?'. 지중탱크·해상탱크는 지반·정치설비 자료 추가':'')],
  ['해당 구조설비명세표',X=>X.x?'별지 제'+SPEC_FORM[X.id]+'호서식('+X.x.name+(['1','13'].includes(X.id)?', 제조소·일반취급소 공용':'')+')':PICK_FAC],
- ['소화설비 및 화재탐지설비',X=>{const t='소화설비·화재탐지설비 설계도서',al=X.row('경보설비')||'',det=al.startsWith('자동화재탐지설비')?'자동화재탐지설비':al.startsWith('옥내에서 취급하면')?'자동화재탐지설비(옥내에서 취급할 때)':'',lv=X.n?.level;
+ ['소화설비 및 화재탐지설비',X=>{const t='소화설비·화재탐지설비 설계도서',al=X.row('경보설비')||'',det=al.startsWith('자동화재탐지설비')?'자동화재탐지설비':'',lv=X.n?.level;
   if(['5','6','7'].includes(X.id))return null;
   const w=[lv==='Ⅰ'?'소화설비(소화난이도 Ⅰ)':'',det].filter(Boolean);
   if(w.length)return {t,h:w.join(', ')+' 설치 대상이라 설계도서 제출'};
   if(!X.x||X.N===null&&!lv)return {t,h:'시설 유형과 품목을 입력하면 제출 대상인지 표시됩니다.'};
-  return {t,h:'소화기구 외의 소화설비나 화재탐지설비를 설치할 때만 제출. 입력한 조건만으로는 설치 대상 아님'+(X.n?.asks.some(a=>/소화난이도 Ⅰ|자동화재탐지/.test(a))?'(면적·높이·건물 형태에 따라 달라짐)':'')}}],
+  return {t,h:'소화기구 외의 소화설비나 화재탐지설비를 설치할 때만 제출. 입력한 조건으로는 설치 대상 아님'}}],
  ['특정 시설의 추가서류',X=>{const [s,w]=techReview(X),t='추가서류와 기술검토서';
   if(X.id==='12')return {t:'추가서류',h:'공사계획서, 공사공정표, 위험물관리법 시행규칙 별표 1의 서류'};
   if(s==='no')return null;
@@ -220,7 +220,7 @@ inspection:[
  ['결과통보',()=>'입건, 과태료, 행정명령 중 해당하는 조치를 모두 병행. 시정명령은 이행기한 다음날부터 5일 이내 이행 확인'],
  ['안전관리자 선임 신고',X=>dutyWhy(X,'manager')],['예방규정 제출',X=>dutyWhy(X,'prevention')],['연 1회',X=>dutyWhy(X,'periodic')],['정기검사(정밀',X=>dutyWhy(X,'regular')],['예방규정 이행실태',X=>dutyWhy(X,'evaluation')],['자체소방대 편성',X=>dutyWhy(X,'brigade')],['안전교육 대상자',X=>dutyWhy(X,'education')],['위험물운송자',X=>dutyWhy(X,'transport')],
  ['특정·준특정',()=>'완공 후 12년, 최근 정밀정기검사 후 11년(안전조치 인정 13년) 이내 1회 이상. 기록은 25년(연장 인정 30년) 보존'],
- ['법정대상 추가',X=>legalDuties(X.c).filter(d=>d.status==='unknown').map(d=>d.name+': '+d.why).join('\n')]],
+ ['개정된 법정대상',X=>legalDuties(X.c).filter(d=>d.held).map(d=>d.name+': '+d.why).join('\n')]],
 enforce:[
  ['위반 확인',()=>'출입·검사, 질문, 보고·자료제출 명령으로 위반한 날, 위반한 사람, 위반 내용을 확인하고 자료로 남김'],
  ['처분 종류와 기준',()=>'같은 위반이라도 각각 검토. 허가취소·사용정지는 규칙 별표 2, 과태료는 시행령 별표 9, 벌칙은 위험물관리법 제33조부터 제38조까지\n위반한 날에 시행 중이던 법령으로 판단. 그 뒤 법령이 바뀌어 위반이 아니게 되거나 제재가 가벼워졌으면 바뀐 법령 적용\n시정 등으로 경감하면 사용정지 10일은 5일, 15일은 8일, 30일은 15일. 최근 1년 이내 같은 위반이나 사고를 유발한 위반은 경감 불가'],
@@ -284,11 +284,9 @@ const USE_RULE={'2':'용기에 담아 저장, 온도 55℃ 이하','3':'방유�
 const fireHint=X=>['소화설비','경보설비','피난설비'].map(k=>X.row(k)?k+': '+X.row(k):'').filter(Boolean).join('\n');
 // 임시저장: 소화기는 조례 항목에서 보므로 그 밖의 설비만 남긴다. 남는 것이 없으면 항목을 뺀다.
 function tempFire(X){
- const r=X.row('소화설비')||'',lv=X.n?.level,al=X.row('경보설비')||'',one=r.match(/Ⅰ등급이면 (.+)$/)?.[1],w=[];
+ const r=X.row('소화설비')||'',lv=X.n?.level,al=X.row('경보설비')||'',w=[];
  if(!lv&&!['7'].includes(X.id))w.push('소화설비: '+r);
  else if(lv==='Ⅰ')w.push('소화설비: '+r.replace(/, 소형수동식소화기 등 2개 이상/,''));
- else if(one)w.push('소화설비: 소화난이도 Ⅰ에 해당하면 '+one);
- else w.push(...(X.n?.asks||[]).filter(a=>/소화난이도 Ⅰ/.test(a)&&!/낮아질/.test(a)).map(a=>'소화설비: '+a));
  if(X.id==='7'&&/마른모래/.test(r))w.push('알킬알루미늄등: 마른모래나 팽창질석 추가');
  if(al&&!al.includes('의무 없음'))w.push('경보설비: '+al);
  return w.length?{t:'소화기 외 소화설비와 경보설비',h:w.join('\n')}:null;

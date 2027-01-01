@@ -39,7 +39,7 @@ function holdsFor(ref,date){const out=[];for(const v of String(ref||'').split(';
 const holdText=hs=>hs.map(x=>LAW[x.law].name+' '+x.part+'('+kday(x.ef)+' 시행)').join(', ');
 function changeSummary(x){
  if(x.kind==='auto'){const before=dayAdd(x.ef,-1);return x.keys.map(k=>{const b=LAW_BASE.values[k];return b.label+' '+num(val(k,before))+' → '+num(val(k,x.ef))+b.unit}).join(' / ')||'기준 숫자 변경'}
- return {hold:'조문 내용이 바뀜. 시행일부터 이 조문에 따른 판정을 보류하고 추가 확인으로 표시',wording:'문구 정비. 판정 기준은 그대로',notice:'조문 내용이 바뀜. 원문 확인 필요'}[x.kind];
+ return {hold:'조문 내용이 바뀜. 시행일부터 이 조문에 따른 판정을 보류하고 「원문 확인」으로 표시',wording:'문구 정비. 판정 기준은 그대로',notice:'조문 내용이 바뀜. 원문 확인 필요'}[x.kind];
 }
 const KIND={auto:['자동 반영','good'],hold:['판정 보류','bad'],wording:['문구 변경','blue'],notice:['원문 확인','warn']};
 const MARK_DAYS=365;
@@ -72,7 +72,7 @@ function lawStale(){const c=LAW_DATA.checkedAt;if(!c)return '법령 자동 점�
 function futureImpact(c,only=null){
  const now=lawDate(c),days=[...new Set([...LAW_DATA.values.map(x=>x.from),...LAW_DATA.changes.filter(x=>x.kind==='hold').map(x=>x.ef)])].filter(d=>d>now).sort().slice(0,4);
  if(!c.facility)return '';let prev=legalDuties(c);const out=[];
- for(const d of days){const next=legalDuties({...c,basis:d}),diff=next.filter(n=>{if(only&&!only.includes(n.id))return false;const p=prev.find(x=>x.id===n.id);return p&&p.status!==n.status}).map(n=>n.name+' '+DUTY_TEXT[prev.find(x=>x.id===n.id).status]+' → '+DUTY_TEXT[n.status]);if(diff.length)out.push(kday(d)+'부터: '+diff.join(', '));prev=next}
+ for(const d of days){const next=legalDuties({...c,basis:d}),diff=next.filter(n=>{if(only&&!only.includes(n.id))return false;const p=prev.find(x=>x.id===n.id);return p&&p.status!==n.status}).map(n=>n.name+' '+dutyText(prev.find(x=>x.id===n.id))+' → '+dutyText(n));if(diff.length)out.push(kday(d)+'부터: '+diff.join(', '));prev=next}
  return out.length?'<div class="notice warn"><strong>개정으로 판정이 바뀝니다</strong><br>'+out.map(esc).join('<br>')+'</div>':'';
 }
 function lawVersionRow(k){const v=LAW_DATA.versions[k]||[],t=TODAY(),cur=v.filter(d=>d<=t).sort().pop(),next=v.filter(d=>d>t).sort();return (cur?'시행 중 '+cur:'앱 기준 '+LAW[k].date)+(next.length?' · 시행 예정 '+next.join(', '):'')}

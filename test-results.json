@@ -778,6 +778,10 @@
       "pass": true
     },
     {
+      "name": "시설 조건: 별표 17의 경계와 예외, 고른 것만 표시",
+      "pass": true
+    },
+    {
       "name": "설치 요약: 배수 미입력·주유취급소·이동탱크·임시저장",
       "pass": true
     },
@@ -826,7 +830,7 @@
       "pass": true
     }
   ],
-  "passed": 206,
-  "total": 206,
+  "passed": 207,
+  "total": 207,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
