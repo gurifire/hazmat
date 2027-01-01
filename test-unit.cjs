@@ -598,6 +598,17 @@ test('시설 조건 「모름」: 판정은 고르지 않은 것과 같고, 달�
  const L=JSON.parse(run(mk('10',['31','200','20000'],{indoor:'unk'},"return JSON.stringify(siteItems(c).filter(x=>/에 해당하면: /.test(x.hint)).map(x=>x.title+': '+x.hint))"))).join('\n');assert.match(L,/피난설비: 옥내주유취급소에 해당하면: 유도등/);assert.match(L,/경보설비: .*\n옥내주유취급소에 해당하면: 자동화재탐지설비/);
  equalExpr("sanitizeCase({...makeCase('inspection'),facility:'13',cond:{spt:'hyd',gasType:'ship',third:'w',floor:'unk',mixed:'open',bad:'<b>'}}).cond",{spt:'hyd',gasType:'ship',third:'w',floor:'unk',mixed:'open'});
 });
+test('경보·피난설비: 하나만 맞아도 설치하는지를 설비 이름 아래에 표시',()=>{
+ const G=f=>run("fireGrades(FIRE['"+f+"'],'"+f+"')");
+ for(const f of ['1','2','13'])assert.match(G(f),/자동화재탐지설비<small>지정수량의 10배 이상이고, 하나라도 맞으면 설치<\/small>/);
+ for(const f of ['4','10'])assert.match(G(f),/자동화재탐지설비<small>지정수량의 10배 이상이고, 아래에 맞으면 설치<\/small>/);
+ assert.match(G('10'),/유도등<small>하나라도 맞으면 설치<\/small>/);assert.equal((G('3').match(/하나라도 맞으면 생략 가능/g)||[]).length,2);
+ for(let f=1;f<14;f++)if(run("!!FIRE['"+f+"']"))assert.doesNotMatch(G(String(f)),/설치하는 경우/);
+});
+test('설계도서: 경보설비를 골라 설치하는 10배 이상이면 자동화재탐지설비 선택 시 제출 안내',()=>{
+ const P=/경보설비로 자동화재탐지설비를 선택하면 설계도서 제출/,h=(q,cond)=>run("(()=>{const c=makeCase('install');c.facility='2';c.samePlace='yes';c.materials=[{mid:MATERIALS.find(m=>m.name==='금속분').id,d:'500',q:'"+q+"',confirm:true}];c.cond="+JSON.stringify(cond)+";return checklist(c).find(x=>/설계도서/.test(x.title)).hint})()");
+ assert.match(h(40000,{}),P);assert.doesNotMatch(h(4000,{}),P);assert.doesNotMatch(h(4000,{floor:'600'}),P);assert.doesNotMatch(h(40000,{floor:'600'}),P);assert.match(h(40000,{floor:'unk',high:'unk'}),P);
+});
 test('「모름」이 둘 이상: 함께 해당할 때만 달라지는 결과 표시, 하나로 알 수 있는 것은 반복하지 않음',()=>{
  const by=(f,m,d,q,cond)=>JSON.parse(run("(()=>{const c=makeCase('install');c.permitMode='permitted';c.facility='"+f+"';c.samePlace='yes';c.materials=[{mid:'"+m+"',d:'"+d+"',q:'"+q+"',confirm:true}];c.cond="+JSON.stringify(cond)+";return JSON.stringify(needsAlt(c,facilityNeeds(c)).by)})()")),two=x=>(x||[]).filter(([w])=>w.includes('이면서'));
  const t=two(by('4','31',200,4000,{surf:'unk',multi:'unk'})['경보설비']);assert.equal(t.length,1);assert.match(t[0][0],/^액표면적 40㎡ 이상 .*이면서 단층이 아닌 건축물의 탱크전용실$/);assert.equal(t[0][1],'자동화재탐지설비');
