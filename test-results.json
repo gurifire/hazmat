@@ -278,7 +278,7 @@
       "pass": true
     },
     {
-      "name": "화면 마크업 생성: enforce",
+      "name": "화면 마크업 생성: guide",
       "pass": true
     },
     {
@@ -646,6 +646,14 @@
       "pass": true
     },
     {
+      "name": "업무별 흐름도: 업무 검토의 업무가 같은 묶음으로 빠짐없이 나오고, 처분 다섯 가지는 한눈에 보기 안에 있음",
+      "pass": true
+    },
+    {
+      "name": "메뉴를 누르면 첫 화면: 보던 업무·탭·서식 검색어가 남지 않음",
+      "pass": true
+    },
+    {
       "name": "시설별 업무흐름도: 모든 업무가 빠짐없이 한 단계에만 들어감",
       "pass": true
     },
@@ -806,7 +814,7 @@
       "pass": true
     }
   ],
-  "passed": 201,
-  "total": 201,
+  "passed": 203,
+  "total": 203,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

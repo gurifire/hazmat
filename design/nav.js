@@ -2,8 +2,8 @@
    - 메뉴 화면, 검토 건, 검토 단계를 옮기면 기록을 하나 쌓는다. 화면 안의 탭(계산기·편람·검토함 구분)은 쌓지 않고 마지막 탭만 기억한다.
    - 업무 메뉴와 설치 창이 열려 있으면 그것부터 닫는다. 첫 화면에서는 두 번 눌러야 앱을 나간다(아래 armExit).
    - 단추로 바로 앞 화면에 돌아가면 새로 쌓지 않고 기록을 되돌려, 두 화면을 오가는 반복이 생기지 않는다. */
-const navPos=new Map(),navKey=()=>state.view+(['case','report'].includes(state.view)?'|'+state.active:'')+(state.view==='case'?'|'+state.step:'');
-const navNow=()=>history.state?.nav||null,navSnap=o=>({...o,key:navKey(),view:state.view,active:state.active,step:state.step,tools:state.tools,filter:state.caseFilter,group:state.group,q:state.filter,tab:state.guide.tab,fac:state.guide.facility});
+const navPos=new Map(),navKey=()=>state.view+(['case','report'].includes(state.view)?'|'+state.active:'')+(state.view==='case'?'|'+state.step:'')+(state.view==='guide'&&state.guide.work?'|'+(WC_MAP[state.guide.work]?.[0]||state.guide.work):'');
+const navNow=()=>history.state?.nav||null,navSnap=o=>({...o,key:navKey(),view:state.view,active:state.active,step:state.step,tools:state.tools,filter:state.caseFilter,group:state.group,q:state.filter,tab:state.guide.tab,fac:state.guide.facility,flow:state.guide.flow,work:state.guide.work,br:state.guide.br});
 const navWrite=(o,push)=>{try{history[push?'pushState':'replaceState']({nav:navSnap(o)},'')}catch(e){}};
 let navRestoring=false,navWaiting=0,navReady=false,navId=0;
 const newId=()=>Date.now().toString(36)+'-'+(++navId);
@@ -50,7 +50,7 @@ window.addEventListener('popstate',()=>{
  // 지운 검토 건의 화면은 건너뛴다.
  if(['case','report'].includes(s.view)&&s.active&&!state.cases.some(c=>c.id===s.active)){if(s.idx>0){history.back();return}s.view='cases'}
  Object.assign(state,{view:s.view,step:s.step,tools:s.tools,caseFilter:s.filter,group:s.group,filter:s.q||''});if(s.active&&state.cases.some(c=>c.id===s.active))state.active=s.active;
- state.guide.tab=s.tab;state.guide.facility=s.fac;
+ state.guide.tab=s.tab;state.guide.facility=s.fac;Object.assign(state.guide,{flow:s.flow||'work',work:s.work||'',br:s.br||0});if(s.work)Object.assign(state.guide,{situ:wcGroup(s.work),last:s.work});
  navRestoring=true;render();navRestoring=false;
  navWrite({id:s.id,idx:s.idx,prev:s.prev,g:s.g},false);
  window.scrollTo({top:navPos.get(s.id)||0,behavior:'instant'});

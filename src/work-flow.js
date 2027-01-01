@@ -1,4 +1,4 @@
-/* 업무별·처분별 흐름도. 처분은 행정처분 메뉴, 나머지는 실무 편람의 업무흐름도에 나온다.
+/* 업무별·처분별 흐름도. 업무흐름 및 기준 메뉴의 업무별 흐름도에 나온다.
    단계: [그림, 이름, 설명, 담당]. 담당: 없음=우리 부서, in=우리 부서 결재, sb=사법담당자, sbin=사법담당자 결재, gw=관계인. 기한·처리기간은 앱 값(법령 자동 반영)을 쓴다. */
 const WORK_ICON={
  doc:FLOW_ICON.plan,ok:FLOW_ICON.done,cal:FLOW_ICON.use,loop:FLOW_ICON.change,
@@ -56,9 +56,41 @@ const wfNode=([i,t,s,w=''],k)=>'<li class="wf-node'+(w?' '+w:'')+'"><svg viewBox
 function wfBody(x){
  return (x.note||'')+(x.b?'<p class="wf-q">'+esc(x.q)+'</p><div class="wf-br b'+x.b.length+(x.list?' list':'')+'">'+x.b.map(([h,a])=>'<section><h4>'+esc(h)+'</h4><ol>'+a.map(n=>wfNode(n)).join('')+'</ol></section>').join('')+'</div>':'<ol class="wf-map">'+x.n.map(wfNode).join('')+'</ol>')+(x.foot||'')+'<div class="refs">'+refs(x.r||T(x.id).ref)+'</div>';
 }
-function wfList(kind){
- const a=workFlows(kind),nodes=x=>x.b?x.b.flatMap(b=>b[1]):x.n,used=new Set(a.flatMap(nodes).map(n=>n[3]||''));let g='';
- const head=kind==='enforce'?'<h2>처분 흐름도</h2>':'<h2>업무별 흐름도</h2>';
- return '<div class="wf-wrap"><div class="wf-head">'+head+'<div class="wf-legend">'+Object.entries(WORK_WHO).filter(([k])=>used.has(k)).map(([k,t])=>'<span><i class="'+k+'"></i>'+t+'</span>').join('')+'</div></div>'+
- a.map((x,i)=>{const h=x.g&&x.g!==g?'<h2 class="wf-g">'+esc(g=x.g)+'</h2>':'';return h+'<details class="guide-row flow-stage wf" data-wf="'+x.id+'"'+(kind==='enforce'&&!i?' open':'')+'><summary><span><b>'+esc(x.t)+'</b><small>'+(x.list?'처분 종류 한눈에 보기':x.b?x.b.map(b=>b[0]).join(' / '):x.n.length+'단계')+'</small></span></summary>'+wfBody(x)+'</details>'}).join('')+'</div>';
+/* ===== 업무별 흐름도 화면: 업무 검토와 같은 묶음으로 찾고, 업무마다 요약과 순서를 보여 준다 ===== */
+const WC_ICON={'허가·검사':'doc','신고·승계':'swap','임시저장·소량위험물':'cal','안전관리':'man','검사·처분':'warn'};
+// 업무 검토의 업무 → [흐름도, 갈래]
+const WC_MAP={quantity:['change',1],resume:['pause',1]},WC_ENF=['order','stop','surcharge','fine','crime'];
+const wcAll=()=>[...workFlows('work'),...workFlows('enforce')],wcGet=id=>wcAll().find(x=>x.id===(WC_MAP[id]?.[0]||id));
+const wcGroup=id=>TASKS.find(t=>t.id===id)?.group||'검사·처분';
+const WC_FOR={all:'처분 종류를 비교하고 처분별 순서 보기',order:'기준에 맞게 고치도록 명령',fine:'신고 지연, 저장·취급 기준 위반 등',stop:'허가 없이 변경, 완공검사 전 사용 등',surcharge:'사용정지 대신 부과',crime:'징역·벌금에 해당하는 위반'};
+const wcSteps0=id=>{const x=wcGet(id);return x.b?x.b[WC_MAP[id]?.[1]||0][1]:x.n};
+const wcDue=id=>{const n=wcSteps0(id).find(n=>/^처리|즉시/.test(n[2]));return n?n[2].split(',')[0]:''};
+const wcRow=id=>{const t=TASKS.find(t=>t.id===id),d=id==='all'||WC_ENF.includes(id)?'':wcDue(id);return '<button type="button" class="wc-row'+(state.guide.last===id||id==='all'&&WC_ENF.includes(state.guide.last)?' last':'')+'" data-wc="'+id+'"><span><b>'+esc(t?t.name:id==='all'?'처분 종류 한눈에 보기':wcGet(id).t)+'</b><small>'+esc(t?t.desc:WC_FOR[id])+'</small></span>'+(d?'<em>'+esc(d)+'</em>':'')+'<i aria-hidden="true">›</i></button>'};
+function situList(){
+ const G=[...new Set(TASKS.map(t=>t.group))];
+ return '<div class="wc-situ">'+G.map(g=>{const ids=TASKS.filter(t=>t.group===g&&t.id!=='enforce').map(t=>t.id),enf=g==='검사·처분',all=enf?[...ids,'all']:ids;
+  return '<details class="guide-row flow-stage wc-s" data-situ="'+g+'"'+(state.guide.situ===g?' open':'')+'><summary><svg viewBox="0 0 52 52" aria-hidden="true">'+WORK_ICON[WC_ICON[g]]+'</svg><span><b>'+g+'</b><small>'+(enf?'현장점검, 행정처분, 과태료, 벌칙':ids.map(i=>TASKS.find(t=>t.id===i).name.replace(/ \(.*| 선임·해임|위험물(?=안전)|·정기검사| 변경신고|변경공사 중 /g,'')).join(', '))+'</small></span></summary><div class="wc-rows">'+
+  all.map(wcRow).join('')+'</div></details>'}).join('')+'</div>';
 }
+function wcFacts(x,a,id){
+ const warn=WC_ENF.includes(x.id),cone=x.id==='inspection',f=[],obj=a.find(n=>/^이의제기/.test(n[1])),form=FORMS.flatMap(g=>g[1]===x.id?g[2]:[]).find(v=>v[1].startsWith('서식')&&v[3]),proc=a.find(n=>/^처리|즉시/.test(n[2])),lim=!warn&&a.find(n=>/접수/.test(n[1])&&/(이내|전까지)/.test(n[2])),site=a.find(n=>/^현장 (확인|검사)/.test(n[1])),pre=a.find(n=>n[1]==='사전통지'),sign=a.filter(n=>n[3]==='in').length;
+ if(proc)f.push(['처리기한',proc[2].replace('처리 ','').replace(/, 기술검토서 (\S+)$/,' (기술검토서 있으면 $1)'),1]);if(lim)f.push(['신고기한',lim[2],1]);if(pre)f.push(['의견제출 기간',pre[2].replace(/^의견(제출)? /,''),1]);
+ if(a.some(n=>/^청문 요청/.test(n[1])))f.push(['청문 요청','청문 20일 전까지',1],['당사자 통지','청문 10일 전까지',1],['요청하는 곳','경기도 법무담당관']);if(obj)f.push(['이의제기 기한',obj[2],1]);if(id==='quantity')f.push(['받을 서류','변경신고서 (서식 19)']);else if(form)f.push([cone?'쓸 서식':'받을 서류',form[2]+' ('+form[1]+')']);if(site)f.push([site[1],site[2]]);if(a.some(n=>/^sb/.test(n[3]||'')))f.push(['담당','우리 부서 → 사법담당자']);f.push(['우리 부서 결재',a.some(n=>n[2]==='받는 관서만')?'받는 관서만':sign?sign+'번':'없음']);
+ return '<dl class="wc-facts">'+f.map(([t,d,hot])=>'<div'+(hot?' class="hot"':/서류|서식/.test(t)?' class="wide"':'')+'><dt>'+t+'</dt><dd>'+esc(d)+'</dd></div>').join('')+'</dl>';
+}
+function workCard(id){
+ const x=wcGet(id),g=wcGroup(id),task=TASKS.find(t=>t.id===id),enf=g==='검사·처분'&&id!=='inspection',base=WC_MAP[id]?.[0]||id,k=x.b?Math.min(state.guide.br||0,x.b.length-1):0;
+ const back='<button type="button" class="wc-back" data-wc-back>‹ '+(WC_ENF.includes(id)?'처분 종류 한눈에 보기':g)+'</button><div class="wc-head"><h1>'+esc(task?task.name:id==='all'?'처분 종류 한눈에 보기':x.t)+'</h1><p>'+esc(task?task.desc:WC_FOR[id])+'</p></div>',start=button(enf?'처분 검토 시작':'검토 시작','new-case','primary','data-id="'+(enf?'enforce':id)+'"'),ref='<section class="card wc-ref"><h2>근거</h2>'+(x.foot||'')+'<div class="refs">'+refs(x.r||T(base).ref)+'</div></section>';
+ if(id==='all')return back+'<section class="card">'+wcLegend(x.b.flatMap(b=>b[1]))+'<div class="wf">'+wfBody({...x,r:x.r}).replace(/<div class="refs">.*$/,'')+'</div><div class="wc-go">'+start+'</div></section><section class="card wc-ref"><h2>처분별 순서 보기</h2><div class="wc-rows">'+WC_ENF.map(wcRow).join('')+'</div></section>'+ref+enforceReference();
+ const a=x.b?x.b[k][1]:x.n,form={fine:'과태료',surcharge:'과징금',stop:'행정처분',pause:'중지',resume:'재개',manager:'안전관리자 선임',periodic:'정기점검',usepart:'가사용',quantity:'변경신고',temporary:'임시저장'}[id]||x.t.split('·')[0],swap=id==='stop'||base==='change'||base==='pause';
+ return back+(swap?'<div class="wc-br">'+x.b.map((b,i)=>'<button type="button" class="btn'+(i===k?' on':'')+'" data-wc-br="'+i+'">'+esc({change:['위치·구조·설비 변경','품명·수량·배수 변경'],pause:['사용 중지','사용 재개'],stop:['사용정지','허가취소 (청문)']}[base][i])+'</button>').join('')+'</div>':'')+
+ '<div class="wc-grid"><section class="card wc-sum"><h2>한눈에 보기</h2>'+wcFacts(x,a,id)+(x.note||'')+'<div class="wc-go">'+start+(['temporary','minor','order','crime'].includes(id)?'':'<button type="button" class="btn" data-wc-form="'+esc(form)+'">'+(enf?'기준표 받기':'서식 받기')+'</button>')+'</div></section>'+
+ '<section class="card"><h2>할 일 순서</h2>'+wcLegend(a)+'<div class="wf"><ol class="wf-map">'+a.map(wfNode).join('')+'</ol></div>'+'</section></div>'+ref;
+}
+const wcLegend=a=>'<div class="wf-legend wc-leg">'+Object.entries(WORK_WHO).filter(([k])=>a.some(n=>(n[3]||'')===k)).map(([k,t])=>'<span><i class="'+k+'"></i>'+t+'</span>').join('')+'</div>';
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-wc],[data-wc-back],[data-wc-tab],[data-wc-br],[data-wc-form]');if(!b)return;const g=state.guide,d=b.dataset;
+ if(d.wc){g.situ=wcGroup(d.wc);g.work=g.last=d.wc;g.br=WC_MAP[d.wc]?.[1]||0}
+ else if('wcBack' in d){const up=WC_ENF.includes(g.work)?'all':'';if((navNow()?.prev||'').replace(/^guide\|?/,'~')==='~'+up){history.back();return}g.work=up;render();$('.wc-row.last')?.scrollIntoView({block:'center'});return}
+ else if(d.wcBr){g.br=Number(d.wcBr);g.work={change:['change','quantity'],quantity:['change','quantity'],pause:['pause','resume'],resume:['pause','resume']}[g.work]?.[g.br]||g.work;render();return}
+ else if(d.wcForm){g.q=d.wcForm;go('forms');return}else{g.work='';g.tab=d.wcTab==='std'?'std':'duty';g.flow=d.wcTab==='fac'?'fac':'work';render();return}
+ render();scrollTo({top:0,behavior:'instant'})});
