@@ -80,7 +80,12 @@ with sync_playwright() as p:
     def none():
         s=g.locator('.checkstatus').first;s.locator('.check-toggle').click();n=s.locator('[data-state=none]');bg=lambda:n.evaluate("e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderColor");s.locator('[data-state=fix]').click();g.mouse.move(0,0);g.wait_for_timeout(300);a=bg();n.click();g.mouse.move(0,0);g.wait_for_timeout(300);return n.get_attribute('aria-pressed')=='true' and a!=bg()
     J("window._e=state.active;newCase('closure')");g.click('main .step[data-step="2"]');test('미확인 단추: 누르면 선택 모양으로 바뀜',none);J("state.cases.pop();selectCase(_e)")
-    test('기준일을 바꾸면 추가 확인으로 되돌리고 메모 유지',lambda:(g.fill('[data-field=basis]','2027-03-01'),J("progress(active()).done==0&&progress(active()).unknown>0&&Object.values(active().checks).some(x=>x.note=='현장사진 3매')"))[-1])
+    def auto():
+        J("window._e=state.active;newCase('install');setField(active(),'facility','2');Object.assign(active(),{samePlace:'yes',materials:[{mid:'31',d:'200',q:'4000',confirm:true}]});checklist(active()).forEach(a=>active().checks[a.id]={status:'ok',note:'메모'});state.step=1;render()")
+        n=J("progress(active()).done");g.fill('[data-cond=floor]','200');g.wait_for_timeout(100);a=J("[progress(active()).done,progress(active()).unknown,Object.values(active().checks).every(x=>x.note==='메모')]")
+        J("state.step=2;render()");m=g.locator('main .site-again').count();J("state.step=1;render()");g.fill('[data-cond=floor]','');g.wait_for_timeout(100);z=J("progress(active()).done");J("state.cases.pop();selectCase(_e)")
+        return (0<a[0]<n and a[1]==0 and a[2] and m==n-a[0] and z==n) or print(n,a,m,z)
+    test('조건 변경: 기준이 달라진 항목만 확인을 풀고, 되돌리면 확인도 되돌림',auto)
     n=J("state.cases.length")
     g.wait_for_timeout(500);g.reload();g.wait_for_timeout(250)
     test('새로고침 후 전체 기록·메모·계산값 복원',lambda:J("state.cases.length")==n and J("Object.values(state.cases.at(-1).checks).some(x=>x.note=='현장사진 3매')&&state.standalone.materials.length==1&&state.standalone.materials[0].q=='5000'"))
@@ -162,7 +167,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.61' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.62' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -246,7 +251,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.61.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.62.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -366,7 +371,7 @@ with sync_playwright() as p:
     def homelogo():
         r=[]
         for vw,sels in ((390,['.top-logo','.crumb']),(1280,['.brand'])):
-            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.61.html').as_uri())
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.62.html').as_uri())
             for s in sels:x.evaluate("go('guide')");x.click(s);r.append(x.evaluate("state.view")=='home')
             x.evaluate("go('forms')");x.focus(sels[-1]);x.keyboard.press('Enter');r.append(x.evaluate("state.view")=='home');x.close()
         return all(r) or bool(print(r))
@@ -374,12 +379,12 @@ with sync_playwright() as p:
     def toastmid():
         r=[]
         for vw in (320,390,1280):
-            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.61.html').as_uri())
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.62.html').as_uri())
             for s in ('뒤로가기를 한 번 더 누르면 종료됩니다.','복사하지 못했습니다. 문장을 길게 눌러 직접 복사하세요. 그래도 안 되면 다시 시도하세요.'):r.append(x.evaluate("s=>{toast(s);const q=$('#toast').getBoundingClientRect();return Math.abs(q.left-(innerWidth-q.right))<2&&q.left>=12}",s))
             x.close()
         return all(r) or bool(print(r))
     test('안내문: 화면 가운데',toastmid)
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.61.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.61.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.62.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.62.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
