@@ -383,6 +383,8 @@ function applyHints(c,list){
   const r=typeof h==='object'?{...v,title:h.t,hint:h.h}:{...v,hint:h||''};
   if(v.h===undefined)r.ref=fixRef(c,v,r.title,r.hint,X.id);else if(v.rx)r.ref=v.rx;
   if(v.nx)r.ref=r.ref.replace(/N:제10조(?!제)/,'N:제10조'+v.nx);
+  // 개정 조례: 표지·게시판은 제10조제3항제4호, 그 밖의 준용 기준은 제2호
+  else if(v.gid==='facility')r.ref=r.ref.replace(/N:제10조(?!제)/,'N:제10조제3항제'+(/표지/.test(v.title)?4:2)+'호');
   if(r.hint&&hintStale(r.ref,X.D))r.hint='개정된 조문이 있어 원문을 먼저 확인하세요. 개정 전 기준: '+r.hint;
   r.hint=plainRatio(r.hint);
   out.push(exemptNote(c,v,r));

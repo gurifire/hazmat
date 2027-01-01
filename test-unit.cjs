@@ -231,7 +231,7 @@ test('현장점검 처분: 위반 표시에 맞는 처분 연결, 지정수량 �
  assert.deepEqual(S("facility:'2'",['저장 온도'])[0],['m2','c36-1']);assert.deepEqual(S("facility:'7'",['누설·손상'])[0],['m3','f2']);assert.deepEqual(S("facility:'2'",['지난 위반과 사고']),[[],['지난 위반과 사고']]);
  const bad=JSON.parse(run(`(()=>{const s=new Set(),T=new Set();for(const fa of FACILITIES.map(x=>x.id))for(const pm of ['permitted','none','exempt']){const c={...makeCase('inspection'),facility:pm==='none'?'':fa,permitMode:pm,samePlace:'yes',buried:'yes',liquid:'2000000',siteIV:'9000000',materials:[{mid:'31',d:'200',q:'900000000',confirm:true},{mid:'18',d:'1000',q:'5000',confirm:true}]};for(const a of siteItems(c)){T.add(a.title);const ks=sanctionKeys(c,a).split(' ').filter(Boolean);for(const k of ks)if(!violation(k))s.add('없는 처분 '+k);if(a.fact&&ks.length)s.add('사실 확인 항목 '+a.title);if(pm==='none'&&!a.fact&&!ks.length)s.add('처분 없음 '+a.title);
   if(pm!=='permitted'||!/별표 18/.test(a.ref))continue;const h=a.ref.split(';').filter(r=>/별표 18/.test(r)).map(r=>annexHTML('R',r.slice(2)).split('class="hit"').slice(1).join('').split('</article>')[0]).join('');const hit=[...a.ref.split(';').filter(r=>/별표 18/.test(r))].map(r=>[...annexHTML('R',r.slice(2)).matchAll(/<(\\w+)[^>]*class="[^"]*hit[^"]*"[^>]*>([\\s\\S]*?)<\\/\\1>/g)].map(y=>y[2]).join('')).join('');
-  const major=/중요기준/.test(hit),want=ks.includes('c36-1');if(!hit)s.add('원문 못 찾음 '+a.title);if(major!==want&&!/^(주차 위치|주입할 때|셀프 주유 감시|주유할 때)/.test(a.title))s.add('중요·세부 다름 '+a.title)}}for(const t of [...Object.keys(SANCTION),...Object.keys(SANCTION_ILLEGAL)])if(!T.has(t))s.add('쓰이지 않는 제목 '+t);return JSON.stringify([...s])})()`));assert.deepEqual(bad,[])});
+  const major=/중요기준/.test(hit),want=ks.includes('c36-1');if(!hit)s.add('원문 못 찾음 '+a.title);if(major!==want&&!/^(주차 위치|탱크에 주입할 때|주입할 때|셀프 주유 감시|주유할 때)/.test(a.title))s.add('중요·세부 다름 '+a.title)}}for(const t of [...Object.keys(SANCTION),...Object.keys(SANCTION_ILLEGAL)])if(!T.has(t))s.add('쓰이지 않는 제목 '+t);return JSON.stringify([...s])})()`));assert.deepEqual(bad,[])});
 test('소량위험물 현장점검: 소량위험물 검토와 같은 조례 기준을 쓰고, 단계·구역이 정해지며 지정수량 이상이면 멈춤',()=>{
  const bad=JSON.parse(run(`(()=>{const s=[];for(const basis of ['2026-12-28','2027-03-01'])for(const [pl] of MINOR_PLACES)for(const bu of ['old','new'])for(const [mid,d,q] of [['34','1000','500'],['34','1000','100'],['39','10000','5000'],['19','10','4'],['34','1000','5000']]){const c={...makeCase('inspection'),permitMode:'minor',basis,minorPlace:pl,minorBuilt:bu,minorWork:MINOR_WORKS.map(x=>x[0]).join(','),materials:[{mid,d,q,confirm:true}]},L=checklist(c),R=checklist({...c,task:'minor'}).filter(a=>!a.title.startsWith('소량위험물 해당')),w=[basis,pl,bu,mid,q].join('|')+' ';
   if(q==='5000'&&d==='1000'){if(L.length!==3)s.push(w+'이상인데 조례 항목 표시');if(!blockers(c).some(x=>/지정수량 이상/.test(x)))s.push(w+'안내 없음');continue}
@@ -580,6 +580,13 @@ test('원문 대조(V4.67): 옥내저장소 유형·옥내탱크 품명·일반�
  assert.doesNotMatch(site('3',[['19','10','2000']],{solid:'yes'}),/방유제/);assert.match(site('3',[['19','10','2000']],{solid:'yes'}),/방수성 불연재료로 만든 피복설비/);
  assert.match(x('1',[['39','10000','200000']],{hp:'yes'}),/소화난이도 Ⅲ\(고인화점위험물만 저장·취급\)/);
  assert.ok(run("VIOLATIONS.find(v=>v.k==='o4').to")==='2027-02-16');
+});
+test('원문 대조(V4.68): 이동탱크 저장 온도, 개정 조례 제3류 유리·임시저장 근거',()=>{
+ const s=(m,d)=>run("(()=>{const c=makeCase('inspection');c.permitMode='permitted';c.facility='7';c.samePlace='yes';c.materials=[{mid:'"+m+"',d:'"+d+"',q:'5000',confirm:true}];return siteItems(c).map(x=>x.title+': '+x.hint).join('\\n')})()");
+ assert.match(s('30',50),/저장 온도 유지: .*비점 이하, 없으면 40℃ 이하/);assert.doesNotMatch(s('31',200),/저장 온도 유지/);
+ const T=run("(()=>{const c=makeCase('temporary');c.facility='2';c.basis='2027-03-02';c.samePlace='yes';c.materials=[{mid:'31',d:'200',q:'30000',confirm:true}];return checklist(c).filter(x=>x.gid==='facility').map(x=>x.title+'|'+x.ref).join('\\n')})()");
+ assert.match(T,/표지·게시판·금연표지\|.*N:제10조제3항제4호/);assert.match(T,/안전거리 및 예외\|.*N:제10조제3항제2호/);
+ assert.match(run("(()=>{const c=makeCase('minor');c.basis='2027-03-02';c.minorPlace='in';c.minorBuilt='new';c.samePlace='yes';c.materials=[{mid:'19',d:'10',q:'1',confirm:true}];return checklist(c).map(x=>x.hint).join('\\n')})()"),/문·창 유리는 망입유리나 방화유리/);
 });
 const obj={method:'Node VM: 원천 로직·데이터·마크업 생성 테스트 (실제 화면 렌더링 아님)',results,passed:results.filter(r=>r.pass).length,total:results.length,browser:'실제 브라우저 검증은 별도 test-browser-results.json 참조'};
 console.log(JSON.stringify(obj,null,2));fs.writeFileSync(path.join(root,'test-results.json'),JSON.stringify(obj,null,2));if(obj.passed!==obj.total)process.exitCode=1;

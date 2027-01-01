@@ -860,9 +860,13 @@
     {
       "name": "원문 대조(V4.67): 옥내저장소 유형·옥내탱크 품명·일반취급소 특례·주유취급소 종류",
       "pass": true
+    },
+    {
+      "name": "원문 대조(V4.68): 이동탱크 저장 온도, 개정 조례 제3류 유리·임시저장 근거",
+      "pass": true
     }
   ],
-  "passed": 215,
-  "total": 215,
+  "passed": 216,
+  "total": 216,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }
