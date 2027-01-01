@@ -36,7 +36,7 @@ const FAC_SPOT={
 const SPOT13=['','Ⅰ|Ⅱ','Ⅳ','Ⅸ|Ⅹ','Ⅳ제6호|Ⅴ|Ⅵ','Ⅷ제4호|Ⅷ제6·7호|Ⅲ'];
 const USE_SPOT={'2':'Ⅲ제4호|Ⅲ제7호','3':'Ⅲ제9·10호','4':'Ⅲ제9호','5':'Ⅲ제9호','7':'Ⅲ제15호|Ⅳ제5호아목','8':'Ⅲ제17호','10':'Ⅳ제5호가목','11':'Ⅳ제5호바목','12':'Ⅳ제5호사목'};
 function criterion(title,ref,kind='C'){return I(title,ref,kind)}
-const tempNote=c=>note('보유공지·경계표시·소화기는 조례를 적용합니다. 위험물법 시행규칙 별표 기준 대신 임시승인 · 조례 기준 항목으로 확인하세요.')+'<div class="refs">'+refs(era(c)==='개정'?'N:제10조제3항':'O:제11조제3항')+'</div>';
+const tempNote=c=>note('보유공지·경계표시·소화기는 조례를 적용합니다. 위험물관리법 시행규칙 별표 기준 대신 임시승인 · 조례 기준 항목으로 확인하세요.')+'<div class="refs">'+refs(era(c)==='개정'?'N:제10조제3항':'O:제11조제3항')+'</div>';
 function facilityItems(c){
  const x=f(c.facility);if(!x)return [];
  const ref='R:별표 '+x.annex, rule='R:제'+x.article+'조', temp=isTemp(c)||c.permitMode==='temp', ord=era(c)==='개정'?'N:제10조':'O:제11조제3항제2호';
@@ -225,7 +225,7 @@ function legalDutiesRaw(c,facId=c.facility){
  const out=[],p=preventionDuty(c,facId,dr),l=liquidVolume(c,dr);
  const perm=c.permitMode||'permitted';
  const manager=facId==='7'||perm==='exempt'?'no':perm==='unknown'?'unknown':'yes';
- out.push(resultDuty('manager','위험물안전관리자 선임',manager,facId==='7'?'이동탱크저장소는 선임 의무 제외':perm==='exempt'?'위험물법 제6조제3항 허가 제외 시설로 입력함':perm==='unknown'?'위험물법 제6조제3항의 허가 제외 여부 확인':'허가 제조소등 기준 · 해임/퇴직 후 '+V('dl.4')+'일 이내 재선임, 선임 후 '+V('dl.5')+'일 이내 신고. 자격은 위험물법 시행령 별표 6 확인','L:제15조;E:제13조·별표 6','manager'));
+ out.push(resultDuty('manager','위험물안전관리자 선임',manager,facId==='7'?'이동탱크저장소는 선임 의무 제외':perm==='exempt'?'위험물관리법 제6조제3항 허가 제외 시설로 입력함':perm==='unknown'?'위험물관리법 제6조제3항의 허가 제외 여부 확인':'허가 제조소등 기준 · 해임/퇴직 후 '+V('dl.4')+'일 이내 재선임, 선임 후 '+V('dl.5')+'일 이내 신고. 자격은 위험물관리법 시행령 별표 6 확인','L:제15조;E:제13조·별표 6','manager'));
  out.push(resultDuty('prevention','예방규정 작성·제출',p[0],p[1]+' · 대상인 경우 사용 시작 전 제출','L:제17조;E:제15조','prevention'));
  let period=p[0],reason=p[1];
  if(['5','7'].includes(facId)){period='yes';reason='지하탱크저장소 또는 이동탱크저장소는 시설 유형 자체가 대상';}
