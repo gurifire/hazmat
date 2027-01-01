@@ -32,7 +32,8 @@ function dutyGuide(D){
 }
 // 안전관리자 자격: 이 범위 안이면 기능사(경력 무관)·교육이수자·소방공무원경력자도 가능. 그 밖은 기능장·산업기사 또는 2년 이상 경력 기능사.
 const O2='제2석유류·제3석유류·제4석유류·동식물유류';
-const MANAGER_EASY={'1':'제4류만 5배 이하','2':'제4류만 5배 이하, 또는 알코올류·'+O2+'만 40배 이하','3':'제4류만 5배 이하, 또는 '+O2+'만 40배 이하','4':'제4류만 5배 이하, 또는 '+O2+'만','5':'제4류만 40배 이하, 또는 제1석유류·알코올류·'+O2+'만 250배 이하','6':'제4류만','8':'제4류만 40배 이하','10':'모든 주유취급소','11':'제4류만 5배 이하, 또는 제1석유류·알코올류·'+O2+'만','13':'보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외) 50배 이하(제1석유류·알코올류 10배 이하), 제4류만 10배 이하, '+O2+'만 20배 이하, 농어촌 자가발전시설'};
+const SUPPLY_TANK=', 또는 보일러·버너 등에 공급하는 탱크저장소, 또는 선박·철도·항공기 주유취급소의 고정주유설비에 공급하는 탱크저장소로서 250배 이하(제1석유류는 100배 이하)';
+const MANAGER_EASY={'1':'제4류만 5배 이하','2':'제4류만 5배 이하, 또는 알코올류·'+O2+'만 40배 이하','3':'제4류만 5배 이하, 또는 '+O2+'만 40배 이하'+SUPPLY_TANK,'4':'제4류만 5배 이하, 또는 '+O2+'만'+SUPPLY_TANK,'5':'제4류만 40배 이하, 또는 제1석유류·알코올류·'+O2+'만 250배 이하'+SUPPLY_TANK,'6':'제4류만','8':'제4류만 40배 이하','9':SUPPLY_TANK.slice(5),'10':'모든 주유취급소','11':'제4류만 5배 이하, 또는 제1석유류·알코올류·'+O2+'만','13':'보일러 등 소비, 옮겨 담기·차량탱크 주입으로 제4류(특수인화물 제외) 50배 이하(제1석유류·알코올류 10배 이하), 제4류만 10배 이하, '+O2+'만 20배 이하, 농어촌 자가발전시설'};
 const guideHold=(r,D)=>holdsFor(r,D).length?' <span class="needs-open">개정, 원문 확인</span>':'';
 const refRow=r=>'<section class="guide-row"><h3>원문</h3><div class="refs">'+refs(r)+'</div></section>';
 function parseGuide(raw){const G={};let c,p;for(const l of raw.split('\n')){if(!l)continue;if(l[0]==='@'){c=G[l.slice(1)]=[];continue}const i=l.indexOf('|');if(l[0]==='='){p={k:l.slice(1,i),t:l.slice(i+1),a:[]};c.push(p)}else (p&&c.length?p.a:c).push([l.slice(0,i),l.slice(i+1)])}return G}
@@ -73,7 +74,7 @@ function fireGrades(a,fac){
  const li=x=>{const [c,ex]=x.split('~'),[m,but]=c.split('%');return '<li>'+esc(m)+(but?'<small>단, '+esc(but)+'</small>':'')+(ex?'<small>제외: '+esc(ex)+'</small>':'')+'</li>'};
  return a.map(([k,t])=>{const [c,s]=t.split('^'),cs=c?c.split(';'):[],rows=s.split(';').map(x=>x.split('=')),grade=/^소화난이도|^Ⅰ·Ⅱ/.test(k);
   return '<div class="fg"><h3>'+esc(k)+(grade?'<small>소화설비</small>':'')+'</h3>'+'<div class="fg-s">'+(cs.length?'<h4>해당하는 곳'+(cs.length>1?'<small>하나라도 맞으면 해당'+(k==='소화난이도 Ⅱ'?'(Ⅰ이면 Ⅰ 기준)':'')+'</small>':'')+'</h4><ul class="gl">'+cs.map(li).join('')+'</ul></div><div class="fg-s"><h4>'+(grade?'설치할 소화설비':'설치할 것')+'</h4>':grade?'<h4>설치할 소화설비</h4>':'')+
-  (grade?factRows(rows)+'</div>':'</div>'+rows.map(([n,v])=>'<div class="fg-s"><h4>'+esc(n)+'</h4>'+(/위치$|아님$|비상전원/.test(n)||/설치(?:\(|$)/.test(v)?'':'<p class="fg-w">설치하는 경우</p>')+'<ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+'<div class="refs">'+refs(k==='경보설비'&&fac==='7'?'R:제42조':'R:별표 17 '+GRADE_REF[k]+(k==='경보설비'&&fac==='12'?';R:별표 15 Ⅳ제14호':''))+'</div></div>'}).join('');
+  (grade?factRows(rows)+'</div>':'</div>'+rows.map(([n,v])=>'<div class="fg-s"><h4>'+esc(n)+'</h4>'+(/위치$|아님$|비상전원/.test(n)||/설치(?:\(|$)/.test(v)?'':'<p class="fg-w">설치하는 경우</p>')+'<ul class="gl">'+v.split('&').map(li).join('')+'</ul></div>').join(''))+(k==='경보설비'&&['1','2','4','10','13'].includes(fac)?'<p class="fg-w">지정수량의 10배 미만이면 의무 대상이 아님(위험물관리법 시행규칙 제42조제1항). 별표 17의 자동화재탐지설비 기준에 해당하면 설치 검토</p>':'')+'<div class="refs">'+refs(k==='경보설비'&&fac==='7'?'R:제42조':'R:별표 17 '+GRADE_REF[k]+(k==='경보설비'&&fac==='12'?';R:별표 15 Ⅳ제14호':'')+(k==='경보설비'&&fac!=='12'?';R:제42조제1항':''))+'</div></div>'}).join('');
 }
 // 소화·경보설비 공통(별표 17 Ⅰ-4·5, Ⅱ-2): 무엇을, 얼마나, 어디에 차례로 보여 준다.
 const fireCommon=k=>{const [s,r]=FIRE['0'].find(x=>x[0]===k)[1].split('^');return {s,r:r.split(';').map(x=>x.split('='))}};

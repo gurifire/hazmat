@@ -4,7 +4,12 @@
    고르지 않은 조건은 해당 없음으로 보고 그 이름만 한 줄로 알린다(miss). */
 const NEEDS_ID=ids=>m=>ids.includes(Number(m.id));
 const isG=(...gs)=>m=>gs.includes(m.group);
-const M_FLASH70=NEEDS_ID([36,37,38,39]),M_VAPOR=NEEDS_ID([30,31,32,33,34,35]),M_WATER=NEEDS_ID([19,20,21,22,24,25,26,27,28]),M_ANNEX11=NEEDS_ID([18,31,32,33]);
+const M_FLASH70=NEEDS_ID([36,37,38,39]),M_VAPOR=NEEDS_ID([18,30,31,32,33,34,35]),M_WATER=NEEDS_ID([19,20,21,22,24,25,26,27,28]),M_ANNEX11=NEEDS_ID([18,31,32,33]),M_METAL=NEEDS_ID([14,15,16]),M_PEROX=NEEDS_ID([4,10]),M_THIRD=NEEDS_ID([24,25,26,27,28,29]);
+// 물이 스며들지 않는 바닥(별표 5 Ⅰ제11호): 알칼리금속의 과산화물, 철분·금속분·마그네슘, 금수성물질, 제4류
+const hasMetal=(c,some)=>some(M_METAL)||some(NEEDS_ID([17]))&&condOf(c,'metal')==='yes';
+const waterFloor=(c,some)=>some(isG('제4류'))||some(M_WATER)||hasMetal(c,some)||some(NEEDS_ID([29]))&&condOf(c,'third')!=='p'||some(M_PEROX)&&condOf(c,'alkali')==='yes';
+// 고체위험물만(별표 17): 제1·2류는 정의상 고체, 제3·5류는 고른 조건으로 가린다
+const solidOnly=(c,B)=>B.all(isG('제1류','제2류'))||B.all(isG('제1류','제2류','제3류','제5류'))&&condOf(c,'solid')==='yes';
 // 배수 구간표: [이하 배수, 너비…]. 마지막 줄은 초과 구간.
 const GAP={'1':[[10,3],[0,5]],'2':[[5,0,.5],[10,1,1.5],[20,2,3],[50,3,5],[200,5,10],[0,10,15]],'3':[[500,3],[1000,5],[2000,9],[3000,12],[4000,15]],'8':[[10,3],[20,5],[50,9],[200,12],[0,15]]};
 const gapRow=(id,N)=>GAP[id].find(r=>!r[0]||cmp(N,integer(r[0]))<=0);
@@ -18,11 +23,12 @@ const isSolidOrHigh=m=>m.group==='제2류'&&m.id!=='18'||M_FLASH70(m);
 function condsFor(c){
  const id=c.facility,out=[],put=(k,label,opts=YN)=>out.push({k,label,opts}),B=needsBase(c),Y=k=>condOf(c,k)==='yes',mix=[['no','없음'],['open','있음'],['sep','있음(내화구조로 개구부 없이 구획)']];
  if(!f(id))return out;
- if(['1','2','3','4','8','9','13'].includes(id)&&B.hi)put('hp','인화점 100℃ 이상인 제4류만 100℃ 미만으로 저장·취급');
+ if(['1','2','3','4','8','9','13'].includes(id)&&B.hi)put('hp',['2','8'].includes(id)?'인화점 100℃ 이상인 제4류만 저장':'인화점 100℃ 이상인 제4류만 100℃ 미만으로 저장·취급');
  if(id==='1'||id==='13'){
   put('floor','연면적 (㎡)',null);put('high','지반면에서 6m 이상 높이에 취급설비');
   if(B.ge(100)&&!Y('hp'))put('inside','옥내에서 지정수량 100배 이상 취급');
   if(id==='13'){put('mixed','같은 건축물에 다른 용도 부분',mix);put('sp16','별표 16 특례(분무도장·세정·열처리·보일러·유압·절삭·열매체유·화학실험) 적용')}
+  if(id==='13'&&Y('sp16')&&condOf(c,'mixed')==='open')put('chem','그 특례가 화학실험의 일반취급소(별표 16 Ⅹ의2)');
   put('tank','지정수량 이상인 액체위험물 취급탱크');
  }
  if(id==='2'){
@@ -30,13 +36,16 @@ function condsFor(c){
   const a=dec(condOf(c,'floor'));if(a&&cmp(a,integer(150))>0)put('split','150㎡ 이내마다 불연재료로 개구부 없이 구획');
   if(B.N!==null&&!B.over(50))put('small','소규모 옥내저장소 특례(별표 5 Ⅳ제1호) 적용');put('proof','벽·기둥·바닥이 내화구조');
  }
- if(id==='3'){if(!B.six&&!Y('hp')&&!(B.volGe(240000)&&!B.some(m=>m.units==='kg'))&&!(B.all(isG('제2류'))&&B.ge(100)))put('surf','액표면적 40㎡ 이상 또는 지반면에서 옆판 상단까지 6m 이상');if(B.M.length&&!B.some(isG('제4류'))&&B.some(isG('제3류','제5류')))put('infl','인화성이 있는 액체')}
- if(id==='4'&&!B.six){if(!Y('hp'))put('surf','액표면적 40㎡ 이상 또는 바닥면에서 옆판 상단까지 6m 이상');put('multi','탱크전용실이 있는 건축물',[['no','단층'],['open','단층 아님'],['sep','단층 아님(내화구조로 개구부 없이 구획)']]);if(condOf(c,'multi')==='open'&&B.some(NEEDS_ID([34,35])))put('f38','인화점 38℃ 이상 70℃ 미만인 위험물을 5배 이상 저장')}
- if(id==='9'&&!B.six&&!Y('hp')&&!(B.all(isG('제2류'))&&B.ge(100)))put('surf','액표면적 40㎡ 이상');
+ if((id==='3'||id==='9')&&B.ge(100)&&!B.all(isG('제1류','제2류'))&&B.all(isG('제1류','제2류','제3류','제5류')))put('solid','고체 상태의 위험물만 저장');
+ if(id==='3'){if(!B.six&&!Y('hp')&&!(B.volGe(240000)&&!B.some(m=>m.units==='kg'))&&!(solidOnly(c,B)&&B.ge(100)))put('surf','액표면적 40㎡ 이상 또는 지반면에서 옆판 상단까지 6m 이상');if(B.M.length&&!B.some(isG('제4류'))&&B.some(isG('제3류','제5류'))&&!solidOnly(c,B))put('infl','인화성이 있는 액체')}
+ if(id==='4'&&!B.six){if(!Y('hp'))put('surf','액표면적 40㎡ 이상 또는 바닥면에서 옆판 상단까지 6m 이상');put('multi','탱크전용실이 있는 건축물',[['no','단층'],['open','단층 아님'],['sep','단층 아님(내화구조로 개구부 없이 구획)']]);if(['open','sep'].includes(condOf(c,'multi')))put('up','탱크전용실이 2층 이상의 층에 있음');if(condOf(c,'multi')==='open'&&B.some(NEEDS_ID([34,35])))put('f38','인화점 38℃ 이상 70℃ 미만인 위험물을 5배 이상 저장')}
+ if(id==='9'&&!B.six&&!Y('hp')&&!(solidOnly(c,B)&&B.ge(100)))put('surf','액표면적 40㎡ 이상');
  if(id==='8'){if(B.some(NEEDS_ID([13])))put('sulf','덩어리 황 경계표시 안의 면적 합계 (㎡)',null);if(B.some(NEEDS_ID([18])))put('f21','인화성고체의 인화점이 21℃ 미만')}
  if(id==='10'){put('indoor','옥내주유취급소');put('a500','직원 외 출입 부분(사무소·정비·점포 등) 면적 합 500㎡ 초과');put('upper','2층 이상에 점포·휴게음식점·전시장')}
  if(['1','8','12','13'].includes(id)&&fireGrade(c,B).lv==='Ⅰ')put('smoke','화재 때 연기가 찰 우려가 있는 장소');
- if(B.some(NEEDS_ID([4])))put('alkali','무기과산화물이 알칼리금속의 과산화물');
+ if(B.some(M_PEROX))put('alkali','알칼리금속의 과산화물(함유한 것 포함)');
+ if(B.some(NEEDS_ID([17])))put('metal','철분·금속분·마그네슘을 함유한 위험물');
+ if(id!=='7'&&B.some(M_THIRD))put('third','제3류의 성질(칼륨·나트륨·알킬류·황린 외)',[['w','금수성물질'],['p','자연발화성물질'],['b','둘 다 해당']]);
  return out;
 }
 // 소화난이도등급(별표 17 Ⅰ제1호~제3호가목). 해당하는 기준을 by에 적는다.
@@ -44,7 +53,7 @@ function fireGrade(c,B=needsBase(c)){
  const id=c.facility,Y=k=>condOf(c,k)==='yes',V=k=>condOf(c,k),{N,all,some,ge,over,six,items,volGe}=B,hp=B.hi&&Y('hp'),ar=dec(V('floor')),big=n=>ar&&cmp(ar,integer(n))>=0,g1=[],g2=[],r=(lv,by)=>({lv,by});
  const end=(why='Ⅰ·Ⅱ 기준 미만')=>g1.length?r('Ⅰ',g1.join(', ')):g2.length?r('Ⅱ',g2.join(', ')):N===null?r('',''):r('Ⅲ',why);
  if(id==='1'||id==='13'){
-  if(ge(100)&&!hp)g1.push('100배 이상');if(big(1000))g1.push('연면적 1,000㎡ 이상');if(Y('high')&&!hp)g1.push('6m 이상 높이의 취급설비');if(id==='13'&&V('mixed')==='open'&&!hp)g1.push('다른 용도가 함께 있는 건축물');
+  if(ge(100)&&!hp)g1.push('100배 이상');if(big(1000))g1.push('연면적 1,000㎡ 이상');if(Y('high')&&!hp)g1.push('6m 이상 높이의 취급설비');if(id==='13'&&V('mixed')==='open'&&!hp&&!(Y('sp16')&&Y('chem')))g1.push('다른 용도가 함께 있는 건축물');
   if(ge(10)&&!hp)g2.push('10배 이상');if(big(600))g2.push('연면적 600㎡ 이상');if(id==='13'&&Y('sp16')&&!hp)g2.push('별표 16 특례 시설');return end('10배 미만');
  }
  if(id==='2'){
@@ -56,7 +65,7 @@ function fireGrade(c,B=needsBase(c)){
   if(six)return r('Ⅲ','제6류만 저장');if(hp)return r('Ⅲ','고인화점위험물만 100℃ 미만으로 저장');
   if(id==='3'&&volGe(240000)&&!some(m=>m.units==='kg'))g1.push('24만 L 이상 지상탱크는 액표면적 40㎡ 이상이거나 높이 6m 이상');
   else if(Y('surf'))g1.push('액표면적 40㎡ 이상 또는 높이 6m 이상');
-  if(id==='3'&&all(isG('제2류'))&&ge(100))g1.push('고체위험물 100배 이상');if(id==='4'&&V('multi')==='open'&&Y('f38'))g1.push('단층이 아닌 건축물에 인화점 38℃ 이상 70℃ 미만 5배 이상');
+  if(id==='3'&&solidOnly(c,B)&&ge(100))g1.push('고체위험물 100배 이상');if(id==='4'&&V('multi')==='open'&&Y('f38'))g1.push('단층이 아닌 건축물에 인화점 38℃ 이상 70℃ 미만 5배 이상');
   return g1.length?end():r('Ⅱ','Ⅰ등급이 아닌 탱크');
  }
  if(id==='8'){
@@ -64,7 +73,7 @@ function fireGrade(c,B=needsBase(c)){
   if(sGe(100))g1.push('제1석유류·알코올류·인화성고체 100배 이상');if(sBig(100))g1.push('덩어리 황 면적 100㎡ 이상');
   if(sGe(10))g2.push('제1석유류·알코올류·인화성고체 10배 이상');if(sBig(5))g2.push('덩어리 황 면적 5㎡ 이상');if(B.dr.r?cmp(rest,integer(100))>=0&&!hp:ge(100))g2.push('100배 이상');return end();
  }
- if(id==='9')return all(isG('제2류'))&&ge(100)?r('Ⅰ','고체위험물 100배 이상'):!six&&!hp&&Y('surf')?r('Ⅰ','액표면적 40㎡ 이상'):r('Ⅲ','Ⅰ등급 기준 미만');
+ if(id==='9')return solidOnly(c,B)&&ge(100)?r('Ⅰ','고체위험물 100배 이상'):!six&&!hp&&Y('surf')?r('Ⅰ','액표면적 40㎡ 이상'):r('Ⅲ','Ⅰ등급 기준 미만');
  if(id==='10')return Y('a500')?r('Ⅰ','직원 외 출입 부분 500㎡ 초과'):Y('indoor')?r('Ⅱ','옥내주유취급소'):r('Ⅲ','옥내주유취급소가 아님');
  if(id==='11')return N===null?r('',''):over(20)?r('Ⅱ','제2종 판매취급소'):r('Ⅲ','제1종 판매취급소');
  if(id==='12')return r('Ⅰ','이송취급소는 모두 해당');
@@ -85,6 +94,8 @@ function bindConds(c){main.querySelectorAll('[data-cond]').forEach(el=>{const k=
  if(el.tagName==='BUTTON')el.addEventListener('click',()=>{setCond(c,k,condOf(c,k)===el.dataset.v?'':el.dataset.v);render();main.querySelector('[data-cond="'+k+'"][data-v="'+el.dataset.v+'"]')?.focus({preventScroll:true})});
  else if(el.tagName==='SELECT')el.addEventListener('change',()=>{setCond(c,k,el.value);render()});
  else{el.addEventListener('input',()=>{setCond(c,k,el.value.trim());refreshBasic(c)});el.addEventListener('change',()=>{const n=condsFor(c).length;if(n!==main.querySelectorAll('.cond').length)render()})}})}
+// 옥내저장탱크 용량 한도(별표 7 Ⅰ제1호다목, 제2호차목)
+const itankCap=c=>{const a='40배 이하(제4석유류·동식물유류 외 제4류는 2만 L 이하)',b='10배 이하(제4석유류·동식물유류 외 제4류는 5천 L 이하)',m=['open','sep'].includes(condOf(c,'multi')),u=condOf(c,'up');return m&&u==='yes'?'2층 이상의 층이라 '+b:m&&u!=='no'?'1층 이하의 층은 '+a+', 2층 이상의 층은 '+b:a};
 function facilityNeeds(c){
  const x=f(c.facility);if(!x||isTemp(c)||c.permitMode==='temp')return null;
  const id=x.id,B=needsBase(c),{dr,N,M,all,some,ge,over,six,hi,vol,volGe}=B,D=lawDate(c),oil=some(isG('제4류')),Y=k=>condOf(c,k)==='yes',V=k=>condOf(c,k),hp=hi&&Y('hp');
@@ -98,15 +109,16 @@ function facilityNeeds(c){
  let fire='';
  if(id==='7')fire='자동차용소화기 2개 이상(예: 분말 3.3kg 이상)'+(some(NEEDS_ID([21,22]))?', 마른모래나 팽창질석 추가':'');
  else if(id==='5')fire='능력단위 3 이상인 소형수동식소화기 등 2개 이상';
- else if(lv==='Ⅰ')fire=['3','4','9'].includes(id)?foam+(id==='3'&&oil?', 소형수동식소화기 등 2개 이상':''):id==='2'?(Y('high')&&!Y('multi')||['open','sep'].includes(V('mixed'))?fixedOnly:'옥외소화전·스프링클러·고정식 물분무등소화설비 중 선택'):id==='10'?'스프링클러설비(건축물), 소형수동식소화기 등 능력단위 합이 소요단위 이상':Y('smoke')?fixedOnly:'옥내소화전·옥외소화전·스프링클러·물분무등소화설비 중 선택';
+ else if(lv==='Ⅰ')fire=['3','4','9'].includes(id)?foam+(id!=='9'&&oil?', 소형수동식소화기 등 2개 이상':''):id==='2'?(Y('high')&&!Y('multi')||['open','sep'].includes(V('mixed'))?fixedOnly:'옥외소화전·스프링클러·고정식 물분무등소화설비·이동식 포소화설비(포소화전을 옥외에 설치) 중 선택'):id==='10'?'스프링클러설비(건축물), 소형수동식소화기 등 능력단위 합이 소요단위 이상':Y('smoke')?fixedOnly:'옥내소화전·옥외소화전·스프링클러·물분무등소화설비 중 선택';
  else if(lv==='Ⅱ')fire=['3','4'].includes(id)?'대형수동식소화기와 소형수동식소화기 등 각 1개 이상':'대형수동식소화기, 소형수동식소화기 등 능력단위 합 '+(fifth?fifth+' 이상(위험물 소요단위 '+units+'의 1/5)':'위험물 소요단위의 1/5 이상');
  else if(lv==='Ⅲ')fire='소형수동식소화기 등 능력단위 합이 소요단위 이상'+(units?'(위험물분 '+units+' + 건축물·공작물분)':'');
  else fire='배수를 입력하면 등급과 설비가 표시됩니다';
  if(lv==='Ⅰ'&&['1','2','8','12','13'].includes(id)&&oil&&/소화전/.test(fire))fire+='. 제4류에는 옥내·옥외소화전이 적응하지 않음';
- if(some(M_WATER)||Y('alkali')&&some(NEEDS_ID([4])))fire+='. 금수성 물질에는 물·포가 적응하지 않음';
+ if(some(M_WATER)||Y('alkali')&&some(M_PEROX))fire+='. 금수성 물질에는 물·포가 적응하지 않음';
+ if(hasMetal(c,some))fire+='. 철분·금속분·마그네슘에는 물·포가 적응하지 않음';
  put('소화설비',(lv?'소화난이도 '+lv+(by?'('+by+')':'')+'. ':'')+fire,!lv);
 
- // 2. 경보설비 (제42조, 별표 17 Ⅱ제1호). 자동화재탐지설비 대상이면 그 이유를, 아니면 10배 이상일 때 1종 이상
+ // 2. 경보설비 (제42조, 별표 17 Ⅱ제1호). 10배 미만은 의무 대상이 아니고, 별표 17의 자동화재탐지설비 기준에 해당하면 설치 검토로 알린다
  const any='자동화재탐지·비상경보·확성장치·비상방송설비 중 1종 이상';
  if(id==='12')put('경보설비','이송기지에 비상벨장치와 확성장치, 가연성 증기가 생기는 펌프실 등에 가연성증기 경보설비');
  else if(id!=='7'){
@@ -116,9 +128,9 @@ function facilityNeeds(c){
   if(id==='4'&&['open','sep'].includes(V('multi'))&&lv==='Ⅰ')det.push('단층이 아닌 건축물의 소화난이도 Ⅰ');
   if(id==='10'&&Y('indoor'))det.push('옥내주유취급소');
   if(id==='3'&&some(NEEDS_ID([30,31,32,33]))&&volGe(10000000))put('경보설비','자동화재탐지설비와 자동화재속보설비(1,000만 L 이상, 특수인화물·제1석유류·알코올류). 별표 17의 제외 조건 확인');
-  else if(det.length)put('경보설비','자동화재탐지설비('+det.join(', ')+')');
   else if(N===null)put('경보설비','배수를 입력하면 표시됩니다',true);
-  else put('경보설비',ge(10)?any+'(10배 이상)':'설치 의무 없음(10배 미만)');
+  else if(!ge(10))put('경보설비','의무 대상 아님(지정수량 10배 미만, 위험물관리법 시행규칙 제42조제1항)'+(det.length?'. 별표 17의 기준('+det.join(', ')+')에는 해당하므로 자동화재탐지설비 설치 검토':''));
+  else put('경보설비',det.length?'자동화재탐지설비('+det.join(', ')+')':any+'(10배 이상)');
  }
  // 3. 피난설비 (제43조, 별표 17 Ⅲ)
  if(id==='10'&&(Y('indoor')||Y('upper')))put('피난설비','유도등(비상전원 포함)');
@@ -132,19 +144,20 @@ function facilityNeeds(c){
   if(N===null)put('보유공지','배수를 입력하면 너비가 표시됩니다',true);
   else{const r=gapRow(gid,N);put('보유공지',!r?'탱크 지름(긴 변)과 높이 중 큰 값 이상(4,000배 초과). 최소 15m, 30m를 넘으면 30m까지':id==='2'?(Y('proof')?r[1]?r[1]+'m 이상(내화구조)':'필요 없음(내화구조, 5배 이하)':V('proof')==='no'?r[2]+'m 이상(내화구조 아님)':r[1]?'내화구조 '+r[1]+'m, 그 밖 '+r[2]+'m 이상':'내화구조가 아니면 '+r[2]+'m 이상')+(over(50)?'':'. 소규모 특례(별표 5 Ⅳ) 별도'):r[1]+'m'+(six&&id==='3'?third:' 이상')+(id==='8'&&(six||all(NEEDS_ID([38])))?'의 1/3까지 줄일 수 있음':''))}
   const free=six||(id==='2'&&all(NEEDS_ID([38,39]))&&N!==null&&!ge(20));
-  if(!free)put('안전거리','주거 10m, 학교·병원·극장 등 30m, 지정문화유산 50m, 가스시설 20m 이상(담 설치 등 단축·예외 확인)');
+  if(!free)put('안전거리','주거 10m, 학교·병원·극장 등 30m, 지정문화유산 50m, 가스시설 20m, 7,000V 초과 특고압가공전선 3m(35,000V 초과는 5m) 이상(담 설치 등 단축·예외 확인)');
  }
  if(id==='6')put('공지·간격','옥외 1m 이상, 전용실 안은 벽과 0.5m 이상');
  if(id==='10')put('주유공지','너비 15m, 길이 6m 이상 콘크리트 등 포장. 고정급유설비가 있으면 급유공지도 확보');
  // 6. 시설별 필수 설비
  const vent=oil||!M.length?'통기관(압력탱크는 안전장치), ':'';
  if(['1','13'].includes(id))put('시설설비','채광·조명·환기설비, 증기·미분이 찰 우려가 있으면 배출설비, 액체는 스며들지 않는 바닥과 집유설비, 방화문');
- if(id==='2')put('시설설비','채광·조명·환기설비'+(some(M_VAPOR)?', 증기를 지붕 위로 빼는 배출설비':'')+', 액체는 스며들지 않는 바닥과 집유설비, 방화문');
+ if(id==='2')put('시설설비','채광·조명·환기설비'+(some(M_VAPOR)?', 증기를 지붕 위로 빼는 배출설비':'')+(waterFloor(c,some)?', 물이 스며들지 않는 바닥':'')+', 액체는 스며들지 않는 바닥과 집유설비, 방화문');
  if(id==='3'){
   if(oil||Y('infl')&&some(isG('제3류','제5류')))put('방유제','가장 큰 탱크 용량의 110% 이상'+(vol!==null&&!some(m=>m.units==='kg')?'(입력 용량 기준 '+prettyNumber(fmt(frac(vol.n*11n,vol.d*10n),0))+' L)':'')+', 높이 0.5~3m'+(volGe(10000000)?', 1,000만 L 이상 탱크마다 간막이 둑':'')+(some(NEEDS_ID([30]))?'. 이황화탄소는 제외':''));
+  else if(six||V('infl')==='no'&&!solidOnly(c,B))put('방유제','가장 큰 탱크 용량의 100% 이상(인화성이 없는 액체)'+(vol!==null&&!some(m=>m.units==='kg')?', 입력 용량 기준 '+prettyNumber(fmt(vol,0))+' L':'')+', 높이 0.5~3m'+(volGe(10000000)?', 1,000만 L 이상 탱크마다 간막이 둑':''));
   put('탱크설비',vent+'자동계량장치, 주입구·밸브·배수관 기준');
  }
- if(id==='4')put('탱크설비','탱크전용실, '+vent+'자동계량장치, 유출방지 문턱과 집유설비. 용량은 40배 이하(제4석유류·동식물유류 외 제4류는 2만 L 이하)');
+ if(id==='4')put('탱크설비','탱크전용실, '+vent+'자동계량장치, 유출방지 문턱과 집유설비. 용량은 '+itankCap(c));
  if(id==='5')put('탱크설비','누설검사관 4개소 이상(이중벽탱크는 누설감지설비), '+vent+'과충전방지장치, 자동계량장치, 탱크전용실 또는 법정 매설구조');
  if(id==='6')put('탱크설비',vent+'600L 이하, 3기 이하, 같은 품질의 위험물은 1기만');
  if(id==='7')put('차량설비','4,000L 이하마다 칸막이, 칸마다 안전장치·방파판, 방호틀·측면틀, 배출밸브 폐쇄장치'+(some(NEEDS_ID([30,31,32,34,35]))?', 접지도선':M.length?'':', 특수인화물·제1·2석유류는 접지도선'));
@@ -154,7 +167,7 @@ function facilityNeeds(c){
  if(id==='11')put('시설설비','건축물 1층, 내화구조 격벽, 방화문. 배합실은 6~15㎡에 집유설비·증기 배출설비'+(over(40)?'. 40배를 넘으면 판매취급소로 둘 수 없음':''));
  if(id==='12')put('배관설비','운전상태 감시장치, 안전제어·압력안전장치, 누설검지장치, 긴급차단밸브, 지진감지장치, 비상전원');
  // 7. 표지
- const signs=[];if(some(isG('제4류','제5류'))||some(NEEDS_ID([18]))||some(isG('제3류')))signs.push('화기엄금');if(some(m=>m.group==='제2류'&&m.id!=='18'))signs.push('화기주의');if(some(M_WATER)||Y('alkali')&&some(NEEDS_ID([4])))signs.push('물기엄금');
+ const signs=[],t3=V('third'),etc=NEEDS_ID([29]);if(some(isG('제4류','제5류'))||some(NEEDS_ID([18,19,20,21,22,23]))||some(M_THIRD)&&['p','b'].includes(t3)||some(etc)&&!t3)signs.push('화기엄금');if(some(m=>m.group==='제2류'&&m.id!=='18'))signs.push('화기주의');if(some(NEEDS_ID([19,20,21,22]))||some(M_THIRD)&&t3!=='p'||Y('alkali')&&some(M_PEROX))signs.push('물기엄금');
  put('표지',id==='7'?'위험성 표지, 상치장소 표시, 금연구역 표지':'시설 표지, 방화 게시판'+(signs.length?'('+signs.join('·')+')':'')+(id==='10'?', 주유중엔진정지':'')+', 금연구역 표지');
  if(id==='13'&&Y('sp16'))put('특례','공지와 구조는 별표 16의 해당 특례 기준을 따름');
  const changed=['별표 17','별표 '+x.annex].flatMap(p=>changesOf('R',p)).filter(z=>z.ef<=D&&z.kind!=='wording');

@@ -413,7 +413,7 @@ test('설치 요약: 옥외탱크 1,000만 L 경계에서 자동화재속보·�
 test('설치 요약: 옥외탱크 24만 L 미만은 난이도 Ⅰ로 단정하지 않음',()=>{const t=need('3',[['31','200','239999']]);assert.match(t,/소화난이도 Ⅱ/);assert.match(t,/\*액표면적 40㎡/);assert.match(need('3',[['31','200','239999']],"{cond:{surf:'yes'}}"),/소화난이도 Ⅰ/)});
 test('설치 요약: 제조소 보유공지·피뢰·경보의 10배, 난이도의 100배 경계',()=>{
  const t=n=>need('1',[['31','200',String(200*n)]]);
- assert.match(t(9),/경보설비: 설치 의무 없음/);assert.doesNotMatch(t(9),/피뢰/);assert.match(t(9),/소화난이도 Ⅲ/);
+ assert.match(t(9),/경보설비: 의무 대상 아님/);assert.doesNotMatch(t(9),/피뢰/);assert.match(t(9),/소화난이도 Ⅲ/);
  assert.match(t(10),/보유공지: 3m/);assert.match(t(10),/피뢰침/);assert.match(t(10),/소화난이도 Ⅱ/);assert.match(t(10.5),/보유공지: 5m/);
  assert.match(t(99),/소화난이도 Ⅱ/);assert.match(t(100),/소화난이도 Ⅰ/)});
 test('설치 요약: 옥내·옥외저장소·옥외탱크 보유공지 표 전 구간',()=>{
@@ -421,7 +421,29 @@ test('설치 요약: 옥내·옥외저장소·옥외탱크 보유공지 표 전 
  for(const [n,w] of [[10,3],[20,5],[50,9],[200,12],[201,15]])assert.ok(need('8',[['31','200',String(200*n)]]).includes('보유공지: '+w+'m'),n);
  for(const [n,w] of [[500,3],[1000,5],[2000,9],[3000,12],[4000,15]])assert.ok(need('3',[['31','200',String(200*n)]]).includes('보유공지: '+w+'m'),n);
  assert.match(need('3',[['31','200','800200']]),/지름\(긴 변\)과 높이/)});
-test('설치 요약: 제6류만이면 피뢰침·안전거리·방유제 제외',()=>{const t=need('3',[['53','300','900000']]);assert.doesNotMatch(t,/피뢰|안전거리|방유제/);assert.match(t,/소화난이도 Ⅲ/)});
+test('원문 대조(V4.64): 경보설비 10배 경계와 별표 17 검토 안내',()=>{
+ const x=(i,q,cond)=>need(i,[['34','1000',String(q)]],'{cond:'+JSON.stringify(cond)+'}'),a=x('1',9999,{floor:'600'}),b=x('1',10000,{floor:'600'}),c=x('1',9999,{floor:'499'});
+ assert.match(a,/경보설비: 의무 대상 아님\(지정수량 10배 미만[^]*?연면적 500㎡ 이상\)에는 해당하므로 자동화재탐지설비 설치 검토/);assert.match(b,/^경보설비: 자동화재탐지설비\(연면적 500㎡ 이상\)/m);assert.match(c,/경보설비: 의무 대상 아님/);assert.doesNotMatch(c,/설치 검토/);
+ assert.match(need('10',[['31','200','1000']],"{cond:{indoor:'yes'}}"),/옥내주유취급소\)에는 해당하므로 자동화재탐지설비 설치 검토/);
+});
+test('원문 대조(V4.64): 바닥·배출·소화설비·표지·한도',()=>{
+ const x=(i,m,cond={})=>need(i,m,'{cond:'+JSON.stringify(cond)+'}');
+ for(const m of [['14','500','500'],['15','500','500'],['16','500','500'],['34','1000','1000'],['28','300','300']])assert.match(x('2',[m]),/물이 스며들지 않는 바닥/);
+ assert.doesNotMatch(x('2',[['13','100','100']]),/물이 스며들지/);assert.doesNotMatch(x('2',[['4','50','50']]),/물이 스며들지/);assert.match(x('2',[['4','50','50']],{alkali:'yes'}),/물이 스며들지/);
+ assert.doesNotMatch(x('2',[['17','500','500']]),/물이 스며들지/);assert.match(x('2',[['17','500','500']],{metal:'yes'}),/물이 스며들지/);assert.match(x('2',[['18','1000','1000']]),/지붕 위로 빼는 배출설비/);assert.doesNotMatch(x('2',[['36','2000','2000']]),/지붕 위로 빼는/);
+ assert.match(x('2',[['31','200','30000']]),/이동식 포소화설비\(포소화전을 옥외에 설치\)/);
+ assert.match(x('3',[['1','50','5000']]),/소화난이도 Ⅰ\(고체위험물 100배 이상\)/);assert.match(x('3',[['1','50','4999']]),/소화난이도 Ⅱ/);assert.match(x('3',[['28','300','30000']]),/소화난이도 Ⅱ/);assert.match(x('3',[['28','300','30000']],{solid:'yes'}),/소화난이도 Ⅰ/);assert.match(x('9',[['1','50','5000']]),/소화난이도 Ⅰ/);
+ assert.match(x('3',[['53','300','900000']]),/방유제: 가장 큰 탱크 용량의 100% 이상/);assert.match(x('3',[['34','1000','10000']]),/방유제: 가장 큰 탱크 용량의 110% 이상/);
+ const t=c=>x('4',[['34','1000','4000']],c);assert.match(t({}),/용량은 40배 이하\(/);assert.match(t({multi:'open',up:'yes'}),/2층 이상의 층이라 10배 이하\([^)]*5천 L 이하\)/);assert.match(t({multi:'open',up:'no'}),/용량은 40배 이하/);assert.match(t({surf:'yes'}),/소화난이도 Ⅰ[^\n]*소형수동식소화기 등 2개 이상/);
+ const s=(m,c)=>x('2',[m],c).match(/방화 게시판(\([^)]*\))?/)[0];
+ assert.equal(s(['28','300','300']),'방화 게시판(물기엄금)');assert.equal(s(['28','300','300'],{third:'b'}),'방화 게시판(화기엄금·물기엄금)');assert.equal(s(['25','50','50'],{third:'p'}),'방화 게시판(화기엄금)');assert.equal(s(['23','20','20']),'방화 게시판(화기엄금)');assert.equal(s(['19','10','10']),'방화 게시판(화기엄금·물기엄금)');
+ const g=c=>x('13',[['31','200','1000']],{mixed:'open',...c});assert.match(g({}),/소화난이도 Ⅰ/);assert.match(g({sp16:'yes'}),/소화난이도 Ⅰ/);assert.match(g({sp16:'yes',chem:'yes'}),/소화난이도 Ⅱ/);
+ assert.match(x('2',[['38','6000','6000']]),/인화점 100℃ 이상인 제4류만 저장$/m);assert.match(x('1',[['31','200','2000']]),/특고압가공전선 3m\(35,000V 초과는 5m\)/);
+ for(const i of ['3','4','5','9'])assert.match(run("MANAGER_EASY['"+i+"']"),/보일러·버너 등에 공급하는 탱크저장소/);
+ assert.match(run("LAW_MORE.R['별표 16']"),/있어서는 Ⅺ에 정하는 특례/);assert.match(run("LAW_MORE.R['별표 16']"),/강화되는 기준은 Ⅻ에 따라야/);
+ assert.match(run("GUIDE_TEXT"),/탱크 1기면 그 용량의 110% 이상/);
+});
+test('설치 요약: 제6류만이면 피뢰침·안전거리 제외, 방유제 100%',()=>{const t=need('3',[['53','300','900000']]);assert.doesNotMatch(t,/피뢰|안전거리|110%/);assert.match(t,/소화난이도 Ⅲ/)});
 test('임시저장 처리기한 5일, 없앤 업무 기록 옮기기',()=>{
  equalExpr("processResult({procId:'temporary',receipt:'2026-12-14T09:00'},'temporary').date",'2026-12-18');equalExpr("processLabel(PROCESS.find(p=>p.id==='temporary'))",'유기 · 5일');
  equalExpr("['tempchange','small'].map(x=>!!T(x))",[false,false]);
@@ -458,12 +480,12 @@ test('변경 일정 제목: 조례만·법령만·둘 다·없음',()=>{const T=
 test('시설 조건: 별표 17의 경계와 예외, 고른 것만 표시',()=>{
  const c=(o)=>'{cond:'+JSON.stringify(o)+'}',G=(f,m,o)=>need(f,m,c(o)),gas=q=>[['31','200',String(q)]],lo=[['38','6000','3000']];
  for(const [v,w] of [['599','Ⅲ'],['600','Ⅱ'],['999','Ⅱ'],['1000','Ⅰ']])assert.ok(G('1',gas(400),{floor:v}).includes('소화난이도 '+w+'('),v);
- assert.match(G('1',gas(400),{floor:'500'}),/경보설비: 자동화재탐지설비\(연면적 500㎡ 이상\)/);assert.match(G('1',gas(400),{floor:'499'}),/설치 의무 없음/);assert.match(G('1',gas(400),{high:'yes'}),/소화난이도 Ⅰ\(6m/);
+ assert.match(G('1',gas(2000),{floor:'500'}),/경보설비: 자동화재탐지설비\(연면적 500㎡ 이상\)/);assert.match(G('1',gas(400),{floor:'499'}),/의무 대상 아님/);assert.match(G('1',gas(400),{high:'yes'}),/소화난이도 Ⅰ\(6m/);
  assert.match(G('1',gas(20000),{inside:'yes'}),/자동화재탐지설비\(옥내에서/);assert.match(G('1',gas(20000),{inside:'no'}),/중 1종 이상/);
  for(const [v,w] of [['150','Ⅲ'],['151','Ⅰ']])assert.ok(G('2',gas(400),{floor:v}).includes('소화난이도 '+w+'('),v);
- assert.match(G('2',gas(400),{floor:'151',split:'yes'}),/소화난이도 Ⅱ[^]*설치 의무 없음/);assert.match(G('2',gas(400),{floor:'500',split:'yes'}),/자동화재탐지설비\(연면적 500㎡/);
- assert.match(G('2',lo,{floor:'499',mixed:'open'}),/소화난이도 Ⅱ[^]*설치 의무 없음/);assert.match(G('2',gas(400),{mixed:'open'}),/소화난이도 Ⅰ[^]*스프링클러 또는 고정식/);assert.match(G('2',gas(400),{multi:'yes',high:'yes'}),/소화난이도 Ⅱ/);
- assert.match(G('4',[['34','1000','5000']],{multi:'open',f38:'yes'}),/소화난이도 Ⅰ[^]*자동화재탐지설비/);assert.match(G('10',gas(4000),{a500:'yes'}),/소화난이도 Ⅰ[^]*스프링클러설비\(건축물\)/);
+ assert.match(G('2',gas(400),{floor:'151',split:'yes'}),/소화난이도 Ⅱ[^]*의무 대상 아님\([^)]*\)\n/);assert.match(G('2',gas(2000),{floor:'500',split:'yes'}),/자동화재탐지설비\(연면적 500㎡/);
+ assert.match(G('2',lo,{floor:'499',mixed:'open'}),/소화난이도 Ⅱ[^]*의무 대상 아님\([^)]*\)\n/);assert.match(G('2',gas(400),{mixed:'open'}),/소화난이도 Ⅰ[^]*스프링클러 또는 고정식/);assert.match(G('2',gas(400),{multi:'yes',high:'yes'}),/소화난이도 Ⅱ/);
+ assert.match(G('4',[['34','1000','10000']],{multi:'open',f38:'yes'}),/소화난이도 Ⅰ[^]*자동화재탐지설비/);assert.match(G('10',gas(4000),{a500:'yes'}),/소화난이도 Ⅰ[^]*스프링클러설비\(건축물\)/);
  assert.match(G('9',gas(4000),{surf:'yes'}),/소화난이도 Ⅰ/);assert.match(G('3',[['38','6000','6000000']],{hp:'yes'}),/소화난이도 Ⅲ/);assert.match(G('8',[['13','100','50000']],{sulf:'100'}),/소화난이도 Ⅰ/);assert.match(G('8',[['13','100','50000']],{sulf:'4.9'}),/소화난이도 Ⅲ/);
  for(const f of ['1','2','3','4','5','6','7','8','9','10','11','12','13']){const h=run("(()=>{const c={...makeCase('inspection'),facility:'"+f+"',samePlace:'yes',materials:[{mid:'31',d:'200',q:'4000',confirm:true}]};return dutyOverview(c)+JSON.stringify(checklist(c).map(a=>[a.title,a.hint]))})()");assert.doesNotMatch(h,/추가 확인|더 확인할 조건|확인 필요<|이면 소화난이도|이면 자동화재탐지|Ⅰ등급이면/,f)}
  equalExpr("(()=>{const c={...makeCase('install'),facility:'2',cond:{floor:'200',high:'yes'}};const b=sanitizeCase({...c,cond:{...c.cond,bad:'<b>',x:'yes'}});setField(c,'facility','3');return [b.cond,c.cond]})()",[{floor:'200',high:'yes'},{}]);
