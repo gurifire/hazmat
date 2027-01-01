@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 205,
-  "total": 205,
+  "passed": 206,
+  "total": 206,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -425,6 +425,10 @@
     },
     {
       "name": "로고·앱 이름을 누르면 홈",
+      "pass": true
+    },
+    {
+      "name": "안내문: 화면 가운데",
       "pass": true
     },
     {

@@ -570,3 +570,7 @@ w-k{white-space:nowrap}body{text-wrap:pretty}h1,h2,h3,h4,.empty,.btn,.tile p{tex
 .lf-grid :is(.ud,.ur,.ul,.udr,.udl,.ulr,.udlr){--u:1}.lf-grid :is(.ud,.dr,.dl,.udr,.udl,.dlr,.udlr){--d:1}.lf-grid :is(.lr,.dl,.ul,.udl,.dlr,.ulr,.udlr){--l:1}.lf-grid :is(.lr,.dr,.ur,.udr,.dlr,.ulr,.udlr){--r:1}
 .lf-grid .hitr{background:var(--soft);box-shadow:-5px 0 0 var(--blue)}.lawtext .lf-grid p.now{outline:0}
 [data-home]{cursor:pointer;touch-action:manipulation}.brand[data-home]:focus-visible,.crumb[data-home]:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
+body #toast{left:50%;right:auto;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));width:max-content;max-width:min(calc(100vw - 32px),440px);text-align:center;word-break:keep-all;z-index:70}
+details:is(.excluded-duties,.manual-override,.reference-details)>summary{min-height:44px;padding-top:11px;padding-bottom:11px}
+footer,.sidefoot,.brand small{font-size:12px!important}.checktitle .tag{font-size:12px}.ref-arrow{font-size:12px}
+@media print{footer{font-size:10px!important}}

@@ -108,7 +108,7 @@ function standardGuideView(fac){
  return (ch.length?note('개정된 '+ch.map(z=>z.part+'('+kday(z.ef)+' 시행)').join(', ')+'이 있습니다. 아래 요약은 개정 전 기준이니 원문을 먼저 확인하세요.','bad'):'')+
  '<section class="card"><div class="row spread"><h2>위치·구조·설비 기준</h2>'+button('모두 펼치기','guide-open','small')+'</div><div class="refs">'+refs('R:제'+x.article+'조·별표 '+x.annex)+'</div><p class="muted">"60분 방화문"은 60분+방화문 또는 60분방화문, "30분 이상 방화문"은 여기에 30분방화문까지 포함합니다. "호"는 별표의 호 번호입니다.</p>'+
  guideParts(GUIDE[fac])+(fac==='13'?'<h3 class="guide-sub">준용하는 제조소 기준(별표 4 Ⅰ~Ⅹ)</h3>'+guideParts(GUIDE['1'].filter(p=>!['Ⅺ','Ⅻ'].includes(p.k))):'')+'</section>'+
- '<section class="card"><h2>'+esc(x.name)+'의 소화·경보·피난설비</h2>'+(FIRE[fac].filter(([k,v])=>/^소화난이도/.test(k)&&v[0]!=='^').length>1?'<p class="muted">소화설비는 소화난이도 등급마다 다릅니다. 「해당하는 곳」으로 등급을 찾고, 그 상자의 「설치할 소화설비」를 봅니다.</p>':'')+'<div class="refs">'+refs('R:제41~43조')+'</div>'+fireGrades(FIRE[fac],fac)+'<button type="button" class="btn topgap" data-std="fire">소화·경보설비 설치기준 보기</button></section>'+
+ '<section class="card"><h2>'+esc(x.name)+'의 소화·경보·피난설비</h2>'+(FIRE[fac].filter(([k,v])=>/^소화난이도/.test(k)&&v[0]!=='^').length>1?'<p class="muted">소화설비는 소화난이도 등급마다 다릅니다. 「해당하는 곳」으로 등급을 찾고, 그 상자의 「설치할 소화설비」를 봅니다.</p>':'')+'<div class="refs">'+refs('R:제41~43조')+'</div>'+fireGrades(FIRE[fac],fac)+'</section>'+
  note('실무 확인용 요약입니다. 처분·허가 판단은 원문의 단서와 소방청 고시까지 확인하세요.','warn');
 }
 // ③ [법령, 별표·서식, 이름, 핵심 여부]
