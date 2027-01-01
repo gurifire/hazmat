@@ -150,6 +150,10 @@
       "pass": true
     },
     {
+      "name": "개정 시행: 근거 조문이 바뀐 항목만 확인을 풀고, 완료 기록과 무관한 항목은 유지, 조건을 바꿔도 되살리지 않음",
+      "pass": true
+    },
+    {
       "name": "sig·was는 저장 파일을 다시 읽어도 유지, 이상한 값은 버림",
       "pass": true
     },
@@ -838,7 +842,7 @@
       "pass": true
     }
   ],
-  "passed": 209,
-  "total": 209,
+  "passed": 210,
+  "total": 210,
   "browser": "실제 브라우저 검증은 별도 test-browser-results.json 참조"
 }

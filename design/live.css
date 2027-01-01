@@ -586,3 +586,6 @@ footer,.sidefoot,.brand small{font-size:12px!important}.checktitle .tag{font-siz
 .gt th,.gt td,.rl-t th{overflow-wrap:normal}.rl-t th,.cond>span,.wf-node :is(b,small),.fd-r :is(b,span),.wc-facts :is(dd,span,b),.fc-rows dd{text-wrap:balance}.cmp-pair{text-wrap:pretty}
 .needs dd span{display:block}.needs dd span+span{margin-top:2px}
 @media(max-width:340px){.gt:not(.s){font-size:12.5px}.gt:not(.s) :is(th,td){padding:6px 3px}}
+
+/* 누르기 쉬운 크기 */
+.tap{padding:12px 0}.ref-in{min-width:32px;justify-content:flex-start}@media print{.ref-in{min-width:0}}

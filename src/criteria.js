@@ -167,7 +167,7 @@ function checklist(c){
  const changed=[];for(const [,,items] of groups)for(const v of items)for(const s of String(v.ref||'').split(';')){const [k,...q]=s.split(':');if(LAW[k])for(const p of refParts(q.join(':')))for(const x of changesOf(k,lawPart(p)))if(x.ef<=D&&x.kind!=='wording'&&!changed.includes(x))changed.push(x)}
  if(changed.length)groups.unshift(['law','개정 확인',changed.map(x=>I(LAW[x.law].name+' '+x.part+' ('+kday(x.ef)+' 시행): '+changeSummary(x),x.law+':'+x.part,'C'))]);
  // 항목 id는 원래 제목으로 만들어 저장된 확인 기록이 이어진다. 답 표시·제외는 그 다음에 한다(hints.js).
- return applyHints(c,groups.flatMap(([id,label,items])=>items.map(v=>({...v,id:criterionKey(id,v),group:label,gid:id}))));
+ return applyHints(c,groups.flatMap(([id,label,items])=>items.map(v=>({...v,id:criterionKey(id,v),group:label,gid:id})))).map(v=>({...v,title:v.title.replace(/(?<!위험물관리법 )시행령 (?=제\d|별표)/g,'위험물관리법 시행령 ')}));
 }
 // 항목 문구 속 법정기한을 기준일의 값으로 바꾼다.
 const TERM_TITLES=[['dl.0',/(예정일 )\d+(일 전까지 신고 여부)/,x=>!/중지|재개/.test(x)],['dl.1',/(승계일부터 )\d+(일)/],['dl.2',/(폐지일부터 )\d+(일)/],['dl.3',/((?:중지|재개) 예정일 )\d+(일 전)/],['dl.4',/(해임·퇴직일부터 )\d+(일)/],['dl.5',/(선임일부터 )\d+(일)/],['dl.6',/(보존 및 (?:점검일부터 )?)\d+(일 이내)/]];
@@ -212,7 +212,7 @@ function preventionDuty(c,id,dr){
  if(!f(id))return ['unknown','시설 유형을 선택하세요.'];
  if(id==='9'||id==='12')return ['yes','시설 유형 자체가 해당합니다.'];
  const n=['1','2','3','8','13'].includes(id)?v(id):0;
- if(!n)return ['no','시행령 제15조제1항에 열거된 시설 유형이 아닙니다.'];
+ if(!n)return ['no','위험물관리법 시행령 제15조제1항에 열거된 시설 유형이 아닙니다.'];
  let st=yesAt(dr.total,n);
  if(st==='unknown')return [st,'지정수량 '+n+'배 이상이면 대상. 허가대장의 최대수량을 넣으면 자동 판정'];
  if(st==='no')return [st,n+'배 미만 (확인한 최대수량 기준)'];
@@ -253,7 +253,7 @@ function legalDutiesRaw(c,facId=c.facility){
  out.push(resultDuty('regular','정기검사',reg,regWhy+(reg==='yes'?' · 중간 4년, 정밀 최초 12년·최근 정밀검사 후 11년 이내(지정 시기·특례 확인)':''),'E:제17조;L:제18조제3항;R:제70조','periodic'));
  if(facId==='3')out.push(resultDuty('structure','특정·준특정 옥외탱크 구조안전점검',reg,regWhy+(reg==='yes'?' · 최초 12년, 최근 정밀검사 후 11년, 인정된 안전조치 13년 등 적용 시기 및 기록 보존 25년/30년 확인':''),'R:제65조·제68조','periodic'));
  const evaluation=p[0]==='no'||(dr.total!==null&&cmp(dr.total,integer(V('evaluation')))<0)?'no':p[0]==='yes'&&dr.total!==null?yesAt(dr.total,V('evaluation')):'unknown';
- out.push(resultDuty('evaluation','예방규정 이행실태 평가',evaluation,p[0]==='no'?'예방규정 대상이 아님':'예방규정 대상 중 '+num(V('evaluation'))+'배 이상인지 확인 · 평가 가능 대상','L:제17조제4항;E:제15조제2항','prevention'));
+ out.push(resultDuty('evaluation','예방규정 이행실태 평가',evaluation,p[0]==='no'?'예방규정 대상이 아님':({no:'예방규정 대상 중 지정수량 '+num(V('evaluation'))+'배 이상만 평가 대상',yes:'예방규정 대상이며 지정수량 '+num(V('evaluation'))+'배 이상'})[evaluation]||'예방규정 대상 중 지정수량 '+num(V('evaluation'))+'배 이상이면 평가 대상','L:제17조제4항;E:제15조제2항','prevention'));
  if(['1','3','13'].includes(facId)){
   const local=facilityIVRatio(dr);
   const site=dec(c.siteIV||''),limit=facId==='3'?V('brigadeTank'):V('brigade'),excluded=facId==='13'&&['burner','fill','hydraulic','mine'].includes(c.gen);
@@ -270,7 +270,7 @@ function legalDutiesRaw(c,facId=c.facility){
  if(facId==='7')out.push(resultDuty('transport','위험물운송자 자격·운송기준','yes','위험물 국가기술자격이나 운송자 교육수료증이 있는 사람이 운송. 알킬알루미늄·알킬리튬(함유 포함)은 운송책임자의 감독·지원도 필요','L:제20조제2항·제21조;E:제19조;R:별표 21','education'));
  // Installation-related duties, shown separately from ongoing duties.
  const technology=facId==='9'?'yes':facId==='3'?volumeAt(l,V('techTank')):['1','13'].includes(facId)?yesAt(dr.total,V('techRatio')):'no';
- out.push(resultDuty('technology','설치·변경허가 기술원 기술검토',technology,(facId==='9'?'암반탱크저장소':facId==='3'?'옥외탱크저장소 저장용량 '+num(V('techTank'))+'L 이상 기준(허가도면 용량 확인)':['1','13'].includes(facId)?'제조소·일반취급소 '+num(V('techRatio'))+'배 이상 기준':'시행령 제6조제2항제3호 열거 시설 아님')+' · 보수 등 부분변경 고시 특례 확인','E:제6조제2항제3호','install'));
+ out.push(resultDuty('technology','설치·변경허가 기술원 기술검토',technology,(facId==='9'?'암반탱크저장소':facId==='3'?'옥외탱크저장소 저장용량 '+num(V('techTank'))+'L 이상 기준(허가도면 용량 확인)':['1','13'].includes(facId)?'제조소·일반취급소 '+num(V('techRatio'))+'배 이상 기준':'위험물관리법 시행령 제6조제2항제3호 열거 시설 아님')+' · 보수 등 부분변경 고시 특례 확인','E:제6조제2항제3호','install'));
  if(facId==='3'){
    const big=volumeAt(l,V('tankGround'));
    out.push(resultDuty('tankGround','탱크안전성능검사: 기초·지반 및 용접부',big,'개별 액체위험물탱크 용량 '+num(V('tankGround'))+'L 이상 기준(허가도면 용량과 변경공사 예외 확인)','L:제8조;E:제8조·별표 4','tanktest'));

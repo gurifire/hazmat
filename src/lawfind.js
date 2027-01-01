@@ -156,7 +156,7 @@ function lawHits(r,w){
   const s=l.match(/^([Ⅰ-Ⅻ]+(?:의\d)?)\. /),c='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.indexOf(l[0]),n=l.match(/^(\d+(?:의\d+)?)\. /),m=l.match(/^([가-하])\. /);
   if(s||m)note=0;
   if(note&&n){if(n[1]===String(note)&&(/[.]$/.test(l)||l.length>60))note++;else note=0}
-  if(s){sec=s[1];ho=mok='';weak=false}else if(c>=0&&r.p.startsWith('제')){hang=String(c+1);ho=mok=''}else if(n&&!note){ho=n[1];mok='';weak=false}else if(m){mok=m[1];weak=weak&&r.k==='E'}
+  if(s){sec=s[1].replace('Ⅺ','ⅩⅠ').replace('Ⅻ','ⅩⅡ');ho=mok='';weak=false}else if(c>=0&&r.p.startsWith('제')){hang=String(c+1);ho=mok=''}else if(n&&!note){ho=n[1];mok='';weak=false}else if(m){mok=m[1];weak=weak&&r.k==='E'}
   if(l==='▦'){weak=true;run=false;return}
   if(l[0]==='▦'){
    const S=gridOf(l).s,left=Math.min(...S.map(c=>c[2])),set=new Set(),add=(a,b)=>{for(let n=a;n<=b;n++)set.add(n)},first=S.filter(c=>c[2]===left);

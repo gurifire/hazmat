@@ -102,4 +102,19 @@ need([f for _,f in fit]==[''.join({'○':'o','△':'a','':'-'}[c] for c in r) fo
 KEY={'봉상강화액소화기':'강화액(굵은','무상강화액소화기':'강화액(안개','봉상수':'봉상수','무상수':'무상수','건조사':'마른모래','그 밖의 것':'그 밖의 것','인산염류':'분말(인산','탄산수소염류':'분말(탄산','옥내소화전':'옥내소화전','스프링클러':'스프링클러','물분무':'물분무','포소화':'포','불활성가스':'불활성가스','할로젠':'할로젠','이산화탄소':'이산화탄소','물통':'물통','팽창질석':'팽창질석'}
 for r,(n,_) in zip(T[3:],fit):
     a=r[-13][0].replace('\n','');k=next((v for k,v in KEY.items() if a.startswith(k)),None);need(bool(k) and k in n,f'맞는 소화설비 이름 {a} {n}')
+# 시행규칙 별표: 줄 안의 띄어쓰기와 따옴표는 받은 원문 그대로여야 한다(원문의 줄 끝과 깨진 기호 자리만 뺀다)
+import make_lawmore as LM
+def chop(s):
+    c=[];g=[];x=''
+    for ch in s:
+        if ch.isspace():x='\n' if '\n' in (ch,x) else ' '
+        else:c.append(ch);g.append(x);x=''
+    return ''.join(c),g
+for a,t in MORE['R'].items():
+    if not a.startswith('별표'):continue
+    B,sb=chop(LM.BOX.sub(' ',LM.clean(LM.romans(a.replace(' 부표',''),H.unescape(H.unescape(FU['R'][a.replace(' 부표','')]['x'][0]))))))
+    for l in t.split('\n')[1:]:
+        if l[:1] in '⊞▦':continue
+        A,sa=chop(l);j=B.find(A);j>=0 or need('<' in B and any(x in l for x in ('개정','신설')) or False,f'별표 줄 {a} {l[:50]}')
+        if j>=0:need(sum(1 for i in range(1,len(A)) if sb[j+i]!='\n' and bool(sb[j+i])!=bool(sa[i]))<=1,f'별표 띄어쓰기 {a} {l[:60]}')
 seen=sorted(set(bad));print('\n'.join(seen));print(f'{ok} / {ok+len(bad)}');raise SystemExit(bool(bad))

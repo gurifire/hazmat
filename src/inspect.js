@@ -1,6 +1,6 @@
 /* 현장점검·소방검사: 서류단계와 현장확인단계 항목.
    한 항목에 확인할 것 하나. [구역, 제목, 근거, 기준, 실측]. 기준은 글자이거나 X(hints.js의 hintContext)를 받는 함수이고 null이면 해당하지 않아 뺀다.
-   근거의 별표 위치(Ⅱ제1호 등)는 lawtext-annex.js 원문과 test_refs.py가 대조한다. 실측 {n 이름, u 단위, min, max, under(미만), note}. */
+   근거의 별표 위치(Ⅱ제1호 등)는 lawtext-more.js 원문과 test_refs.py가 대조한다. 실측 {n 이름, u 단위, min, max, under(미만), note}. */
 const STAGES=['서류단계','현장확인단계'];
 const isSite=c=>c?.task==='inspection'&&c.inspectV===2&&c.permitMode!=='temp';
 // 허가 없이 저장·취급하는 장소. 시설 기준이 아니라 위반 사실을 확인한다.

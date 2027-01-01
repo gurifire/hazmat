@@ -15,7 +15,7 @@ def clean(s):
     return s.replace('H?pD2+α','H≤pD²+α').replace('H>pD2+α','H>pD²+α').replace('h=H-p(D2-d2)','h=H-p(D²-d²)').replace('?','·')
 HIST=re.compile(r'\s*<(?:개정|신설|본조신설|전문개정|제목개정|단서|종전|삭제|시행일)[^>]*>|\[(?:본조신설|전문개정|제목개정|시행일|종전|본조)[^\]]*\]|\[제\d+조(?:의\d+)?(?:에서|는|로)[^\]]*\]|</?[a-zA-Z][^>]*>')
 FULL={Path(f).name.split('-')[0]:json.loads(Path(f).read_text()) for f in sorted(glob.glob(str(root/'law_snapshots/full/*.json')))}
-HAVE=json.loads(subprocess.check_output(['node','-e',"const fs=require('fs'),vm=require('vm'),c=vm.createContext({});vm.runInContext(['lawtext','lawtext-law','lawtext-ord','lawtext-annex'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\\n')+';globalThis.T=LAW_TEXT',c);console.log(JSON.stringify(Object.fromEntries(Object.entries(c.T).map(([k,v])=>[k,v]))))"],cwd=root))
+HAVE=json.loads(subprocess.check_output(['node','-e',"const fs=require('fs'),vm=require('vm'),c=vm.createContext({});vm.runInContext(['lawtext','lawtext-law','lawtext-ord'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\\n')+';globalThis.T=LAW_TEXT',c);console.log(JSON.stringify(Object.fromEntries(Object.entries(c.T).map(([k,v])=>[k,v]))))"],cwd=root))
 # 낱말 쓰임: 줄 가운데에 있는 말만 센다(줄 끝·처음은 끊겼을 수 있다)
 WORD=Counter()
 for d in FULL.values():
@@ -32,9 +32,14 @@ PRE=Counter()
 for t,n in WORD.items():
     for i in range(1,len(t)+1):PRE[t[:i]]+=n
 JOSA=re.compile(r'^(?:은|는|이|가|을|를|의|에|에서|에게|으로|로|와|과|도|만|까지|부터|및|또는)(?=[\s,.)]|$)')
+# 낱말 쓰임만으로 가리지 못하는 줄 끝. 눈으로 확인해 적었다(앞말|뒷말).
+APART=[x.split('|') for x in re.split(r' (?=\S+\|)','하여야|한다 그|밖의 대신|옥내소화전설비 돌출하도록|할 청색바탕에|백색문자로 스파크로|인한 작동이|곤란한 가동되도록|할 이상|인접하여 하중의|크기와 호에서|"미소침하 미소침하측정기간의|최종일까지의 평판재하시험의|평판재하시험값이 비정상적으로|상승하는 직사각형으로|할 공인시험기관에서|시험 것이거나|이와 지표면은|불연성과 이들과|동등 옆판까지의|사이에 46.7kPa|이상인 입자지름|5㎜ 1.1배|이하의 직선과의|내각이 동력원을|이용하여 오일모터를|경유하여 완충용이음은|내압 합성수지제품을|사용할 발진되지|아니하는 천연암반내에|설치할 방화지구안에|위치하는 구획실의|면적이 기기를|말한다 고정급유설비로부터|4m 개방상태에|있는 제4호까지에서|규정한 하천관리상|필요한 버스터미널로부터|45m 출입하거나|근무하는 두거나|단열재 접촉하지|아니하도록 과대한|응력이 비파괴시험으로|갈음할 점검상자에는|가연성증기를 이내마다의|방재상 이하|"분무도장작업등의 이하|"감지층 "△"|표시는 정전시|등의 비상용전원과|관련되는 보호상자에|수납되어 주입하는데|필요한 공조설비는|제1호마목에서 소화장치가|내장 스프링클러헤드까지의|수평거리가 일제개방밸브에|의하여 설치개수에|2.4㎥를 수납하기|위한 종이포대를|내장용기로 톤수가|300미만인 이송취급을|하는 이동탱크저장소로부터|해당 주입관내의|유속을 물류터미널의|주차장으로서 보냉|컨테이너에 밸브와|폐쇄장치 검사방법에|따른')]
+JOIN=[x.split('|') for x in re.split(r' (?=\S+\|)','90%|[미소한 50%|에 가스|탐지기 안전|설비 배|수) 직사|각형으로 직|사각형으로 제3|류 제4|류 제5|류 포함|될 지하층|으로서 10㎏|인 표준관입시험(標|準貫 유|면의 경질유|리 적|색문자 가|동(可動) 압력배출장치]|는 수|치중 부|상(浮 벽이|나 구|조이어야 70|㎪ 130|㎪ Ⅲ|에서 표지|에는 들어|가지 80ℓ|를 주유작업|자의 내|려 한다)|는 같다]|는 안전관리법」|에 펌프실등”|이라 수|압, 浮標)|에 지|지할 방|지시설)이 계획|하상 계획|하폭이 한한다)|을 한한다)|로서 유지|하여야 단|층의 60분|+방화문 바닥|면적이 산|정할 배|합실에서 제1항제|1호에 제외한다]|의 기체]|를 기|능점검 충|격등을 한|다(중요기준) 표|시에 직|선과 층|고를 벽|면에 천|연기념물등에 제2조|제1호에 주의|표시')]
 def glue(a,b):
     """줄 끝 a와 다음 줄 처음 b 사이에 띄어쓰기가 있어야 하면 ' '"""
     if not a or not b:return ''
+    for l,o in ((APART,' '),(JOIN,'')):
+        if any((re.search(r'(?:^|[\s(「“"·:])'+re.escape(p)+'$',a) if len(p)<3 else a.endswith(p)) and b.startswith(q) for p,q in l):return o
     x=a.split()[-1];y=b.split()[0]
     if not re.search(r'[가-힣A-Za-z0-9]$',x):return '' if x[-1] in '(「『·["“' else ' '
     if not re.match(r'[가-힣A-Za-z0-9]',y):return '' if y[0] in ')」』,.·]”"%℃㎡㎥㎜㎝ℓ' or y[0]=='(' else ' '
@@ -54,8 +59,8 @@ def glue(a,b):
     if not WORD[y] and not WORD[core] and joined:return ''
     if len(core)==1 and core in '은는이가을를의에로와과도만다':return ''
     return '' if joined>apart*1.5 else ' '
-MARK=re.compile(r'^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+(?:의\d)?\. |\d+(?:의\d+)?\. |[가-하]\. |\(?\d+\) |\(?[가-하]\) |[①-⑮] ?|비고|※|\[부표|■|◎|○ |- )')
-KA='가나다라마바사아자차카타파하'
+MARK=re.compile(r'^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+(?:의\d)?\. |\d+(?:의\d+)?\. |[가-하거너더러머버서어저처커터퍼허]\. |\(?\d+\) |\(?[가-하]\) |[①-⑮] ?|비고|※|\[부표|■|◎|○ |- )')
+KA='가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허'
 def paras(lines,W):
     """폭이 정해진 줄들을 문단으로"""
     out=[];mok='';prev=''
@@ -64,7 +69,7 @@ def paras(lines,W):
         if not s:
             prev='';continue
         m=MARK.match(s);new=bool(m)
-        if m and re.match(r'[가-하][.)] ',s):
+        if m and re.match(r'[가-힣][.)] ',s) and s[0] in KA:
             k=s[0];new=k=='가' and not re.search(r'[가-힣]$',prev.strip()) or mok and KA.find(k)==KA.find(mok)+1
             if k=='다' and re.search(r'(?:아니한|하여야 한|한|있|없|는|된|않는|본|니한|야 한)$',prev.strip()):new=False
             if new:mok=k
@@ -259,6 +264,17 @@ def article(k,label,v):
     m=re.match(r'(제\s*\d+\s*조(?:의\s*\d+)?\s*\([^)]*\))\s*(.*)',out[0])
     if m:out[:1]=[m.group(1)]+([m.group(2)] if m.group(2) else [])
     return out
+def romans(p,x):
+    """원문 자료에서 '?'로 깨진 로마숫자 11·12를 자리에 맞게 되살린다. 제목은 차례로, 인용은 그 별표의 어느 부를 가리키는지로 가린다"""
+    n=iter('ⅪⅫ');x=re.sub(r'(?m)^(\s*)\?(?=\. \S)',lambda m:m.group(1)+next(n,'?'),x)
+    # 필렛용접 사이즈 식: '?'는 ≥가 깨진 것이고, 근호 줄과 아래첨자 줄이 나뉘어 있다
+    if p=='별표 6':x=re.sub(r'[^\n]*──+[^\n]*\n\s*t₁\?S\s+√\s+2t\s+\(단, S\?4\.5\)[^\n]*\n\s*\?\s+₂',lambda m:'  t₁ ≥ S ≥ √(2t₂) (단, S ≥ 4.5)'+'\n'*m.group(0).count('\n'),x)
+    if p in ('별표 5','별표 6','별표 11'):x=re.sub(r'(별표\s*4\s*)\?(?=\s*(?:제|각))',r'\1Ⅺ',x)
+    if p in ('별표 7','별표 8','별표 10'):x=re.sub(r'(별표\s*6\s*)\?',r'\1Ⅺ',x)
+    if p=='별표 16':
+        x=re.sub(r'(별표\s*4\s*)\?(?=\s*(?:각|제1호))',r'\1Ⅺ',x);x=re.sub(r'(별표\s*4\s*)\?(?=\s*제[234]호)',r'\1Ⅻ',x)
+        x=re.sub(r'(위험물만을\s*)\?(?=\s*의)',r'\1Ⅺ',x);x=re.sub(r'((?:있어서는|기준은)\s*)\?(?=\s*에)',r'\1Ⅻ',x)
+    return x
 def safe_annex(x,t,label):
     """새 시행본의 모양이 예상과 달라 바꾸지 못하면 표 없이 글만 싣는다"""
     try:return annex(x,t,label)
@@ -275,8 +291,9 @@ def convert(k,d):
                     if m:items.setdefault('제'+m.group(1)+'조'+('의'+m.group(2) if m.group(2) else ''),{'t':'','x':[seg]})
     for p,v in items.items():
         x=v['x'][0]
-        if p.startswith('별표') and '[부표' in x and '부표는' in HAVE.get(k,{}).get(p,''):
-            y=x[x.index('[부표'):];x=x[:x.index('[부표')];t,f=safe_annex(y,'',p+' 부표')
+        if k=='R' and p.startswith('별표'):x=romans(p,html.unescape(html.unescape(x)))
+        if k=='R' and p in ('별표 4','별표 5','별표 18') and '[부표' in x:
+            y=x[x.index('[부표'):];x=re.sub(r'\n\s*■[^\n]*$','\n',x[:x.index('[부표')]);t,f=safe_annex(y,'',p+' 부표')
             if f:bad.append((k,p+' 부표',f))
             text[p+' 부표']=p+' 부표 '+v['t']+'\n'+'\n'.join(t)
         if p.startswith('부칙'):continue
