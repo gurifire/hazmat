@@ -71,7 +71,7 @@ for c in D:
     elif f==7:w=None
     elif N<10:w='의무 대상 아님'
     else:w='자동화재탐지설비(' if det else '1종 이상'
-    if (w is None and b) or (w and w not in b) or (w=='1종 이상' and '자동화재탐지설비(' in b) or (w=='의무 대상 아님' and det!=('설치할지 검토' in b)):bad1['경보',f].append((w,c))
+    if (w is None and b) or (w and w not in b) or (w=='1종 이상' and '자동화재탐지설비(' in b) or (w=='의무 대상 아님' and '검토' in b):bad1['경보',f].append((w,c))
     # 피뢰
     w=f==12 or (f in(1,2,3,13) and N>=10 and not six)
     if w!=('피뢰설비' in R):bad1['피뢰',f].append((w,c))

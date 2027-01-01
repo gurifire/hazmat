@@ -423,8 +423,8 @@ test('설치 요약: 옥내·옥외저장소·옥외탱크 보유공지 표 전 
  assert.match(need('3',[['31','200','800200']]),/지름\(긴 변\)과 높이/)});
 test('원문 대조(V4.64): 경보설비 10배 경계와 별표 17 검토 안내',()=>{
  const x=(i,q,cond)=>need(i,[['34','1000',String(q)]],'{cond:'+JSON.stringify(cond)+'}'),a=x('1',9999,{floor:'600'}),b=x('1',10000,{floor:'600'}),c=x('1',9999,{floor:'499'});
- assert.match(a,/경보설비: 의무 대상 아님\(지정수량 10배 미만[^]*?연면적 500㎡ 이상\)에는 해당하므로, 의무는 아니어도 자동화재탐지설비를 설치할지 검토/);assert.match(b,/^경보설비: 자동화재탐지설비\(연면적 500㎡ 이상\)/m);assert.match(c,/경보설비: 의무 대상 아님/);assert.doesNotMatch(c,/설치할지 검토/);
- assert.match(need('10',[['31','200','1000']],"{cond:{indoor:'yes'}}"),/옥내주유취급소\)에는 해당하므로, 의무는 아니어도 자동화재탐지설비를 설치할지 검토/);
+ assert.match(a,/^경보설비: 의무 대상 아님\(지정수량 10배 미만, 위험물관리법 시행규칙 제42조제1항\)$/m);assert.match(b,/^경보설비: 자동화재탐지설비\(연면적 500㎡ 이상\)/m);assert.match(c,/경보설비: 의무 대상 아님/);assert.doesNotMatch(c,/설치할지 검토/);
+ assert.match(need('10',[['31','200','1000']],"{cond:{indoor:'yes'}}"),/^경보설비: 의무 대상 아님\(지정수량 10배 미만[^)]*\)$/m);
 });
 test('원문 대조(V4.64): 바닥·배출·소화설비·표지·한도',()=>{
  const x=(i,m,cond={})=>need(i,m,'{cond:'+JSON.stringify(cond)+'}');
@@ -592,7 +592,7 @@ test('시설 조건 「모름」: 판정은 고르지 않은 것과 같고, 달�
  const mk=(f,m,cond,x='')=>"(()=>{const c=makeCase('inspection');c.permitMode='permitted';c.facility='"+f+"';c.samePlace='yes';c.materials=["+JSON.stringify({mid:m[0],d:m[1],q:m[2],confirm:true})+"];c.cond="+JSON.stringify(cond)+";"+x+"})()";
  const by=(f,m,cond)=>JSON.parse(run(mk(f,m,cond,'return JSON.stringify(needsAlt(c,facilityNeeds(c)).by)'))),g=['34','1000','20000'];
  const a=by('1',g,{floor:'unk',high:'unk',tank:'no'});assert.match(a['소화설비'][0].join(),/연면적 1,000㎡ 이상 또는 지반면에서 6m 이상 높이에 취급설비,소화난이도 Ⅰ\. /);assert.deepEqual(a['경보설비'],[['연면적 500㎡ 이상','자동화재탐지설비']]);
- assert.deepEqual(by('1',g,{floor:'1200',high:'unk'}),{});assert.match(JSON.stringify(by('1',['34','1000','3000'],{floor:'unk'})['경보설비']),/의무는 아니지만 자동화재탐지설비를 설치할지 검토/);
+ assert.deepEqual(by('1',g,{floor:'1200',high:'unk'}),{});assert.equal(by('1',['34','1000','3000'],{floor:'unk'})['경보설비'],undefined);
  assert.match(JSON.stringify(by('1',g,{tank:'unk'})),/충수·수압/);assert.match(by('10',['31','200','20000'],{indoor:'unk',upper:'unk'})['피난설비'][0][0],/옥내주유취급소 또는 2층 이상/);
  assert.equal(run(mk('1',g,{floor:'unk',high:'unk'},"const d={...c,cond:{}};return JSON.stringify(facilityNeeds(c).rows)===JSON.stringify(facilityNeeds(d).rows)&&condMiss(c).length===1")),true);
  const L=JSON.parse(run(mk('10',['31','200','20000'],{indoor:'unk'},"return JSON.stringify(siteItems(c).filter(x=>/에 해당하면: /.test(x.hint)).map(x=>x.title+': '+x.hint))"))).join('\n');assert.match(L,/피난설비: 옥내주유취급소에 해당하면: 유도등/);assert.match(L,/경보설비: .*\n옥내주유취급소에 해당하면: 자동화재탐지설비/);
