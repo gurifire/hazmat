@@ -46,6 +46,7 @@ const QR='{{QR}}';
 let dialogMode='';
 function drawDialog(){
  if(!dialogMode)return;
+ if(dialogMode==='pc'){$('#installBody').innerHTML='<h2>PC용 새 파일 받기</h2><p>V'+APP_VERSION+' 파일을 내려받아 Chrome 또는 Edge로 엽니다.</p><a class="btn primary wide-btn" href="{{FILE}}" download="{{FILE}}">새 파일 받기</a>';return}
  const share=dialogMode==='share';
  $('#installBody').innerHTML='<h2>'+(share?'설치와 공유':'홈 화면에 설치')+'</h2>'+installGuide()+(share?
   '<h3>휴대폰에 전달</h3><p>QR을 찍으면 설치 안내가 열립니다.</p><div class="qr">'+QR+'</div><p class="qr-url">'+esc(APP_URL)+'</p>'+
@@ -75,7 +76,8 @@ home=function(){homeBase();if(WEB&&(IOS||ANDROID)&&!installed()&&!appHere&&!inst
 // - 카카오톡·네이버 앱 안에서는 설치할 수 없어 Chrome으로 넘긴다(접속당 한 번).
 // - 아이폰: 설치 여부를 알 수 없어 처음 한 번과 QR로 왔을 때만.
 async function autoInstall(){
- const q=new URLSearchParams(location.search).has('install'),fresh=!['reload','back_forward'].includes(performance.getEntriesByType?.('navigation')[0]?.type),qr=q||fresh&&/^https?:\/\/([\w-]+\.)*naver\.(com|me)\//.test(document.referrer);
+ const u=new URLSearchParams(location.search);if(u.has('pcfile')){history.replaceState(history.state,'',location.pathname);openDialog('pc',true);return}
+ const q=u.has('install'),fresh=!['reload','back_forward'].includes(performance.getEntriesByType?.('navigation')[0]?.type),qr=q||fresh&&/^https?:\/\/([\w-]+\.)*naver\.(com|me)\//.test(document.referrer);
  if(q)history.replaceState(history.state,'',location.pathname);
  if(installed()||!(IOS||ANDROID)&&!q)return;
  const first=!prefs().installSeen&&!installNo();let known=false;

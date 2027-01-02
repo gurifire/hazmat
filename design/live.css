@@ -208,7 +208,7 @@ body[data-theme^=d] .ref{border-bottom:0}.ref-label{text-decoration:underline;te
 .dialog-close{position:absolute;top:16px;right:16px}.wide-btn{width:100%;margin-top:14px;min-height:56px!important;font-size:16px!important}
 .steps-list{margin:10px 0 0;padding-left:24px;font-size:16px;line-height:1.75}.steps-list li{margin:8px 0}
 .qr{width:216px;margin:14px auto 8px;padding:12px;background:#fff;border-radius:10px}.qr svg{display:block;width:100%;height:auto}.qr-url{text-align:center;font-size:14px;overflow-wrap:anywhere}
-.installbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}.appnews .btn{margin-left:8px}
+.installbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 footer .btn{margin-top:10px}
 .top{padding-top:max(12px,env(safe-area-inset-top))!important}
 @media print{#installDialog,#lawDialog{display:none}}
@@ -401,6 +401,8 @@ body{--exempt:var(--blue)}
 .strip .strip-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;text-align:left;font-size:15px;white-space:nowrap;transition:opacity calc(var(--ms)*.8) var(--ez),transform var(--ms) var(--ez)}
 .strip-go i{flex:none;position:relative;width:7px;height:7px;border-radius:50%;background:var(--warn)}.strip-go i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--warn);opacity:0}
 .strip.ping .strip-go i::after{animation:strip-ping calc(var(--ms)*2) var(--ez) calc(var(--ms)*.8) 1}@keyframes strip-ping{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.6)}}
+a.strip-go{color:inherit;text-decoration:none;min-height:48px}.strip-go:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:8px}
+.up-list{list-style:none;margin:4px 0 0;padding:0}.up-list li:first-child{border-top:0!important}.up-list li{display:grid;gap:3px;padding:13px 0;border-top:1px solid var(--line);word-break:keep-all}.up-list .muted{font-size:14px}
 .strip-go b{font-weight:700}.strip-go .wide{display:none}.strip-go em{font-style:normal;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.strip-go u{margin-left:auto;text-decoration:none;font-size:14px;font-weight:700;color:var(--warn)}.strip-go .arrow{display:inline-block;margin-left:4px;transition:transform .2s ease-out}.strip-go:active{opacity:.6}
 .strip .strip-x{flex:none;width:44px;margin-left:4px;padding:0;color:var(--muted);display:grid;place-items:center;transition:opacity var(--ms) var(--ez)}.strip-x svg{display:block}.strip .strip-go:last-child{margin-right:14px}
 .strip button:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:8px}

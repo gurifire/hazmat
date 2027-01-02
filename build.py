@@ -22,14 +22,16 @@ data='\n'.join((src/x).read_text() for x in ['materials.js','lawbase.js','data.j
 meta=json.loads((root/'app.json').read_text());FILE=meta['name'].replace(' ','_')+'_V'+meta['version']+'.html'
 assert f"APP_VERSION='{meta['version']}'" in (src/'data.js').read_text(),'app.json과 src/data.js의 버전이 다릅니다'
 lf=root/'hazmat-law.json';law=json.loads(lf.read_text()) if lf.exists() else None
-if law and law.get('app')!=meta['version']:law['app']=meta['version'];lf.write_text(json.dumps(law,ensure_ascii=False,indent=1))
+ups=json.loads((src/'updates.json').read_text())
+if law and (law.get('app'),law.get('updates'))!=(meta['version'],ups):law['app']=meta['version'];law['updates']=ups;lf.write_text(json.dumps(law,ensure_ascii=False,indent=1))
 man=root/'manual';short=lambda f:json.dumps(json.loads((man/f).read_text()),ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 from urllib.parse import quote
 for k,v in {'/*__MANUAL__*/{parts:[],quick:[]}':short('content.json'),'/*__MANUAL_POS__*/{}':short('shots.json'),'/*__MANUAL_PPT__*/':meta['url']+'manual/'+quote(meta['name']+'_사용설명서.pptx')}.items():
  assert data.count(k)==1,k;data=data.replace(k,v)
 # 점검 자료가 있을 때만 내장
+data=data.replace('/*__UPDATES__*/[]',json.dumps(ups,ensure_ascii=False).replace('</','<\\/'))
 data=data.replace('/*__LAW_EMBED__*/null',json.dumps(law,ensure_ascii=False).replace('</','<\\/'))
-app=(src/'app.js').read_text().replace('/*__LAW_REMOTE__*/',meta['url']+'hazmat-law.json');motion=(design/'motion.js').read_text();studio=(design/'live.js').read_text()+'\n'+(design/'strip.js').read_text()+'\n'+(design/'nav.js').read_text()+'\n'+(design/'install.js').read_text().replace('{{QR}}',(design/'qr.svg').read_text().strip())
+app=(src/'app.js').read_text().replace('/*__LAW_REMOTE__*/',meta['url']+'hazmat-law.json');motion=(design/'motion.js').read_text();studio=(design/'live.js').read_text()+'\n'+(design/'strip.js').read_text()+'\n'+(design/'nav.js').read_text()+'\n'+(design/'install.js').read_text().replace('{{QR}}',(design/'qr.svg').read_text().strip())+'\n'+(design/'updates.js').read_text()
 TOK={'{{NAME}}':meta['name'],'{{SHORT}}':meta['short_name'],'{{TAGLINE}}':meta['tagline'],'{{VERSION}}':meta['version'],'{{URL}}':meta['url'],'{{FILE}}':FILE}
 def fill(s):
  for k,v in TOK.items():s=s.replace(k,v)

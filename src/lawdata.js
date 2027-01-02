@@ -2,8 +2,8 @@
    LAW_BASE  : 앱에 들어 있는 기준값(기준 시행본)
    LAW_DATA  : law_update.py가 매일 국가법령정보센터 원문에서 만든 개정 내역(hazmat-law.json)
    val(key,date): 그 날짜에 시행 중인 값. 판정·기한은 모두 이 함수를 거친다. */
-const LAW_EMBED=/*__LAW_EMBED__*/null;
-let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{},texts:[]};
+const LAW_EMBED=/*__LAW_EMBED__*/null,UPDATES=/*__UPDATES__*/[];
+let LAW_DATA={schema:1,checkedAt:'',versions:{},values:[],changes:[],files:{},texts:[],updates:[]};
 const PART_RE=/^(제\d+조(?:의\d+)?|별표 \d+(?:의\d+)?|서식 \d+(?:의\d+)?)$/;
 const lawPart=label=>{const m=String(label||'').match(/^제\d+조(?:의\d+)?|^별표\s*\d+(?:의\d+)?|^서식\s*\d+(?:의\d+)?/);return m?m[0].replace(/^(별표|서식)\s*/,'$1 '):''};
 const formPart=source=>{const m=String(source||'').match(/제(\d+)호(?:의(\d+))?서식/);return m?'서식 '+m[1]+(m[2]?'의'+m[2]:''):''};
@@ -15,7 +15,8 @@ function readLawData(d){
  const changes=d.changes.map(x=>{if(!LAW[x.law]||!PART_RE.test(x.part)||!validDate(x.ef)||!['auto','hold','wording','notice'].includes(x.kind))throw Error('개정 내역 형식 오류');return {id:x.law+'|'+x.part+'|'+x.ef,law:x.law,part:x.part,title:str(x.title,80),ef:x.ef,no:str(x.no,60),kind:x.kind,old:str(x.old,20000),new:str(x.new,20000),gone:x.gone===true,keys:Array.isArray(x.keys)?x.keys.filter(k=>LAW_BASE.values[k]):[]}}).sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:0);
  const versions={};for(const k of Object.keys(LAW))if(Array.isArray(d.versions?.[k]))versions[k]=d.versions[k].filter(validDate).slice(0,50);
  const files={};for(const [k,a] of Object.entries(d.files||{}))if(/^[RE]\|(별표|서식) \d+(의\d+)?$/.test(k)&&Array.isArray(a)&&a.length===2&&a.every(n=>Number.isInteger(n)&&n>=0&&n<1e12))files[k]=a;
- return {schema:1,texts:readLawTexts(d.texts),files,checkedAt:d.checkedAt,app:/^\d{1,3}(\.\d{1,3}){1,2}$/.test(d.app||'')?d.app:'',versions,values,changes};
+ const ver=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v||''),updates=(Array.isArray(d.updates)?d.updates.slice(0,20):[]).filter(x=>x&&ver(x.v)&&validDate(x.d)&&x.t).map(x=>({v:x.v,d:x.d,t:str(x.t,40),x:str(x.x,300)}));
+ return {schema:1,updates,texts:readLawTexts(d.texts),files,checkedAt:d.checkedAt,app:/^\d{1,3}(\.\d{1,3}){1,2}$/.test(d.app||'')?d.app:'',versions,values,changes};
 }
 // 새 시행본에서 달라진 글. 모양이 어긋난 항목만 버린다(판정에는 쓰지 않는다).
 function readLawTexts(a){
@@ -60,12 +61,11 @@ function lawSchedule(t=TODAY()){
  const whole=near(ORDINANCE_DAY),law=cards(false),ord=(whole?card(badge('종전 시행본'),'2024. 3. 20.','종전 제11조를 기준으로 임시저장·취급 승인 검토',refs('O:제11조'))+card(badge('전부개정 '+left(ORDINANCE_DAY),'warn'),'2027. 2. 17.','제9009호(2026. 12. 16. 공포): 제10조 승인절차 및 부칙 적용관계',refs('N:제10조·부칙')):'')+cards(true);
  const title=law&&!ord?'법령 변경 일정':ord&&!law?'조례 변경 일정':'법령·조례 변경 일정',grid=h=>'<div class="grid two">'+h+'</div>';
  return '<div class="card" id="lawSchedule"><h2>'+title+'</h2>'+(law&&ord?'<h3>법령</h3>'+grid(law)+'<h3 class="topgap">조례</h3>'+grid(ord):law||ord?grid(law||ord):'<p>예정된 변경이 없습니다.</p>')+(law||ord?note('기존 시설, 처분·신청, 시행일 경계는 부칙을 개별 확인하세요. 기준일에 따른 체크리스트 분기는 법률상 경과조치 판단을 대체하지 않습니다.','warn'):'')+'</div>'}
-// 내려받은 파일을 쓰는 PC에 새 앱이 나왔음을 알린다(웹·설치 앱은 항상 최신).
+// 앱 버전 비교(새 버전 안내는 design/updates.js)
 const verNum=v=>String(v).split('.').reduce((a,x)=>a*1000+Number(x),0);
-function appNews(){return !location.protocol.startsWith('http')&&LAW_DATA.app&&verNum(LAW_DATA.app)>verNum(APP_VERSION)?'<section class="notice warn appnews"><strong>새 버전 V'+esc(LAW_DATA.app)+'이 있습니다</strong> (지금 V'+APP_VERSION+'). 새 파일을 받아 쓰세요. <a class="btn small" target="_blank" rel="noopener noreferrer" href="'+LAW_REMOTE.replace('hazmat-law.json','')+'">새 파일 받으러 가기 ↗</a></section>':''}
 function lawAlert(){
  const a=newChanges(),old=lawStale();
- return appNews()+(a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+(a.some(x=>x.ef<=TODAY())?button('확인했음','law-seen','small primary'):'')+'</div></section>':'')+(old?note(old,'warn'):'');
+ return (a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+(a.some(x=>x.ef<=TODAY())?button('확인했음','law-seen','small primary'):'')+'</div></section>':'')+(old?note(old,'warn'):'');
 }
 const LAW_STALE=10;
 function lawStale(){const c=LAW_DATA.checkedAt;if(!c)return '법령 자동 점검 자료를 아직 받지 못했습니다. 앱 기준일('+kday(LAW_BASE.dates.E)+' 시행령) 이후 개정은 원문에서 확인하세요.';const n=daysBetween(c,TODAY());return n>LAW_STALE?'법령 자동 점검 자료가 '+n+'일 지났습니다('+kday(c)+'). 인터넷에 연결해 다시 열거나 원문을 확인하세요.':''}

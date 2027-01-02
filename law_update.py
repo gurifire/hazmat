@@ -234,8 +234,10 @@ def law_texts(api, base, data):
 
 def app_version():
     f = ROOT/'app.json'; return json.loads(f.read_text(encoding='utf-8'))['version'] if f.exists() else ''
+def app_updates():
+    f = ROOT/'src/updates.json'; return json.loads(f.read_text(encoding='utf-8')) if f.exists() else []
 def analyse(api, base, refs, today):
-    data = {'schema': 1, 'checkedAt': today, 'app': app_version(), 'versions': {}, 'values': [], 'changes': []}; notes = []
+    data = {'schema': 1, 'checkedAt': today, 'app': app_version(), 'updates': app_updates(), 'versions': {}, 'values': [], 'changes': []}; notes = []
     for k in NAMES:
         b0 = base['dates'][k]; vs = versions(api, k); later = sorted((v for e, v in vs.items() if e > b0), key=lambda v: v['ef'])
         data['versions'][k] = sorted(e for e in vs if e >= b0) or [b0]

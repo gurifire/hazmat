@@ -5,14 +5,14 @@ const MOVE_MS=700,moveMs=()=>reduction.matches?0:MOVE_MS,isPhone=()=>window.matc
 let stripShown=false;
 const stripPhase=(t=TODAY())=>t<ORDINANCE_DAY?'before':'after';
 const stripDue=()=>state.view==='home'&&daysBetween(ORDINANCE_DAY,TODAY())<=SCHEDULE_DAYS&&(stripPhase()==='before'||prefs().ordNews!=='after');
-function joinStrip(){const l=$('#ordNews');document.body.classList.toggle('strip-on',!!l&&!l.classList.contains('shut')&&window.scrollY<l.offsetHeight)}
-function alignStrip(){const l=$('#ordNews');if(!l)return;const p=parseFloat(getComputedStyle(main).paddingLeft)+main.getBoundingClientRect().left-l.getBoundingClientRect().left;l.style.setProperty('--sl',p+'px');l.style.setProperty('--sr',Math.max(4,p-14)+'px')}
+function joinStrip(){const l=$('.strip');document.body.classList.toggle('strip-on',!!l&&!l.classList.contains('shut')&&window.scrollY<l.offsetHeight)}
+function alignStrip(){for(const l of document.querySelectorAll('.strip')){const p=parseFloat(getComputedStyle(main).paddingLeft)+main.getBoundingClientRect().left-l.getBoundingClientRect().left;l.style.setProperty('--sl',p+'px');l.style.setProperty('--sr',Math.max(4,p-14)+'px')}}
 function drawStrip(){
  const old=$('#ordNews'),ph=stripPhase();if(!stripDue()){old?.remove();joinStrip();return}if(old?.dataset.phase===ph)return;old?.remove();
  const n=daysBetween(TODAY(),ORDINANCE_DAY),day=kday(ORDINANCE_DAY),l=document.createElement('div'),enter=!stripShown&&!reduction.matches;
  l.id='ordNews';l.dataset.phase=ph;l.className='strip'+(enter?' hide ping':'');
  l.innerHTML='<div><button type="button" class="strip-go" data-strip="open" aria-label="경기도 위험물안전관리 조례 전부개정, '+day+' 시행. 신구대비표 보기"><i></i><b><span class="wide">경기도 위험물안전관리 </span>조례 전부개정</b><em>'+day+' 시행</em><u>'+(n>0?n+'일 남음':'시행 중')+'<span class="wide"> · 신구대비표 보기</span><span class="arrow" aria-hidden="true">›</span></u></button>'+(ph==='before'?'':'<button type="button" class="strip-x" data-strip="seen" aria-label="확인했음, 소식 닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>')+'</div>';
- main.before(l);alignStrip();joinStrip();stripShown=true;if(enter)setTimeout(()=>l.classList.remove('hide'),MOVE_MS*.45);
+ ($('#upNews')||main).before(l);alignStrip();joinStrip();stripShown=true;if(enter)setTimeout(()=>l.classList.remove('hide'),MOVE_MS*.45);
 }
 function closeStrip(){
  const l=$('#ordNews');setPref('ordNews',stripPhase());toast('확인했습니다. 개정 내역에서 다시 볼 수 있습니다.');if(!l)return;
