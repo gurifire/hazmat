@@ -603,7 +603,7 @@ test('경보·피난설비: 하나만 맞아도 설치하는지를 설비 이름
  for(const f of ['1','2','13'])assert.match(G(f),/자동화재탐지설비<small>지정수량의 10배 이상이고, 하나라도 맞으면 설치<\/small>/);
  for(const f of ['4','10'])assert.match(G(f),/자동화재탐지설비<small>지정수량의 10배 이상이고, 아래에 맞으면 설치<\/small>/);
  assert.match(G('10'),/유도등<small>하나라도 맞으면 설치<\/small>/);assert.equal((G('3').match(/하나라도 맞으면 생략 가능/g)||[]).length,2);
- for(let f=1;f<14;f++)if(run("!!FIRE['"+f+"']"))assert.doesNotMatch(G(String(f)),/설치하는 경우/);
+ for(let f=1;f<14;f++)if(run("!!FIRE['"+f+"']")){const h=G(String(f));assert.doesNotMatch(h,/설치하는 경우/);assert.equal((h.match(/<h4>경보설비 의무 대상이 아닌 경우<\/h4><ul class="gl"><li>지정수량의 10배 미만/g)||[]).length,f===7||f===12?0:1)}
 });
 test('설계도서: 경보설비를 골라 설치하는 10배 이상이면 자동화재탐지설비 선택 시 제출 안내',()=>{
  const P=/경보설비로 자동화재탐지설비를 선택하면 설계도서 제출/,h=(q,cond)=>run("(()=>{const c=makeCase('install');c.facility='2';c.samePlace='yes';c.materials=[{mid:MATERIALS.find(m=>m.name==='금속분').id,d:'500',q:'"+q+"',confirm:true}];c.cond="+JSON.stringify(cond)+";return checklist(c).find(x=>/설계도서/.test(x.title)).hint})()");
