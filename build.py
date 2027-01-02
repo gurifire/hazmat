@@ -34,14 +34,15 @@ TOK={'{{NAME}}':meta['name'],'{{SHORT}}':meta['short_name'],'{{TAGLINE}}':meta['
 def fill(s):
  for k,v in TOK.items():s=s.replace(k,v)
  return s
-studio=fill(studio);html=fill((src/'index.template.html').read_text())
+studio=fill(studio)+"\ndocument.documentElement.classList.remove('boot','lt');";html=fill((src/'index.template.html').read_text())
 for key,content in [('/*__STYLE__*/',style),('/*__DATA__*/',data),('/*__APP__*/',app)]:
  assert html.count(key)==1;html=html.replace(key,content)
 logo=(root/'icons/logo.svg').read_text()
 for k,v in {'<!--LOGO-->':logo,'<!--ICON_SVG-->':'data:image/svg+xml;base64,'+b64encode(logo.encode()).decode(),'<!--ICON_PNG-->':'data:image/png;base64,'+b64encode((root/'icons/icon-180.png').read_bytes()).decode()}.items():
  assert html.count(k)==(2 if k=='<!--LOGO-->' else 1);html=html.replace(k,v)
 html=html.replace('</body>','<script>'+motion+'</script>\n<script>'+studio+'</script>\n</body>')
-hashes=['sha256-'+b64encode(sha256(x.encode()).digest()).decode() for x in (data,app,motion,studio)]
+boot=(design/'boot.js').read_text();assert html.count('/*__BOOT__*/')==1;html=html.replace('/*__BOOT__*/',boot)
+hashes=['sha256-'+b64encode(sha256(x.encode()).digest()).decode() for x in (boot,data,app,motion,studio)]
 html=html.replace("script-src 'unsafe-inline'","script-src "+" ".join("'"+h+"'" for h in hashes))
 for f in root.glob('위험물*_V*.html'):f.unlink()  # 이전 버전 배포 파일은 남기지 않는다(git 기록에 있음)
 # 앱 관제 오비트 이용자 카운터: 웹 첫 화면은 오비트 track.js, PC용 파일은 design/counter.js를 쓴다. 허용 주소는 아래 두 곳뿐이다.

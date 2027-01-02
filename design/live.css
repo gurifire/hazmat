@@ -392,6 +392,8 @@ body[data-theme^=d] .checkstatus .site-btns button.s-ok.on{background:#1f7a45;bo
 .check .exempt-note b,.exempt-note b{font-size:14px;line-height:1.5}.exempt-note span{font-size:13px;opacity:.85}
 body{--exempt:var(--blue)}
 @media print{.exempt-note{color:#111;background:none;border-color:#777;padding:2px 8px;margin:4px 0}}
+/* 첫 화면: 화면 구성이 끝날 때까지 바탕색만 보이고 한 번에 나타난다(design/boot.js). 구성 중 오류가 나도 3초 뒤에는 보인다 */
+@media screen{html.boot,html.boot body{background:#101113}html.boot.lt,html.boot.lt body{background:#f6f3ed}html.boot body{visibility:hidden;animation:boot-show 0s 3s forwards}@keyframes boot-show{to{visibility:visible}}}
 /* 홈 상단 개정 소식 한 줄(strip.js): 상단 바와 같은 바탕, 본문과 같은 좌우 선 */
 .strip{--ms:.7s;--ez:cubic-bezier(.22,.61,.36,1);display:grid;grid-template-rows:1fr;background:var(--paper);border-bottom:1px solid var(--line);transition:grid-template-rows var(--ms) var(--ez),border-color var(--ms) var(--ez)}
 .strip>div{overflow:hidden;min-height:0;display:flex;align-items:stretch;padding:0 var(--sr,8px) 0 var(--sl,14px)}

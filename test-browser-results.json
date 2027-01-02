@@ -1,7 +1,7 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 207,
-  "total": 207,
+  "passed": 208,
+  "total": 208,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
@@ -549,6 +549,10 @@
     },
     {
       "name": "뒤로가기: 홈에서는 안내 후 두 번째에 종료, 예전 화면으로 가지 않음",
+      "pass": true
+    },
+    {
+      "name": "첫 화면: 구성이 끝난 뒤 한 번에 보이고 자리가 밀리지 않음",
       "pass": true
     },
     {

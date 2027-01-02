@@ -1,0 +1,1 @@
+try{if(JSON.parse(localStorage.getItem('hazmat-review:v1:prefs')||'{}').appearance==='light')document.documentElement.classList.add('lt')}catch(e){}
