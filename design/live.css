@@ -400,7 +400,7 @@ body{--exempt:var(--blue)}
 .strip-go i{flex:none;position:relative;width:7px;height:7px;border-radius:50%;background:var(--warn)}.strip-go i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--warn);opacity:0}
 .strip.ping .strip-go i::after{animation:strip-ping calc(var(--ms)*2) var(--ez) calc(var(--ms)*.8) 1}@keyframes strip-ping{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.6)}}
 .strip-go b{font-weight:700}.strip-go .wide{display:none}.strip-go em{font-style:normal;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.strip-go u{margin-left:auto;text-decoration:none;font-size:14px;font-weight:700;color:var(--warn)}.strip-go .arrow{display:inline-block;margin-left:4px;transition:transform .2s ease-out}.strip-go:active{opacity:.6}
-.strip .strip-x{flex:none;width:44px;margin-left:4px;padding:0;color:var(--muted);display:grid;place-items:center;transition:opacity var(--ms) var(--ez)}.strip-x svg{display:block}
+.strip .strip-x{flex:none;width:44px;margin-left:4px;padding:0;color:var(--muted);display:grid;place-items:center;transition:opacity var(--ms) var(--ez)}.strip-x svg{display:block}.strip .strip-go:last-child{margin-right:14px}
 .strip button:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:8px}
 .strip.hide .strip-go{opacity:0;transform:translateY(6px)}.strip.hide .strip-x{opacity:0}.strip.bye .strip-go,.strip.bye .strip-x{opacity:0;transition-duration:calc(var(--ms)*.4)}.strip.shut{grid-template-rows:0fr;border-color:transparent}
 @media(max-width:720px){.strip{background:var(--bg)}body[data-theme^=d].strip-on .top{border-bottom-color:transparent}}

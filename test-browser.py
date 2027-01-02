@@ -167,7 +167,7 @@ with sync_playwright() as p:
     test('결과 화면: 남은 항목과 핵심 표시, 항목으로 이동 후 뒤로가기',left)
     J("document.querySelectorAll('.result-more').forEach(d=>d.open=true)")
     test('TXT·엑셀·보완사항 파일 저장',lambda:(lambda t:'임시저장' in t and '3m 이상' in t)(dl('main [data-action=report-txt]')) and xl() and (lambda t:'보완하시기 바랍니다' in t and '현재 상태: 보완 메모' in t and '근거: ' in t and 'O:' not in t and 'R:' not in t)(dl('main [data-action=fix-txt]')))
-    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.74' in g.inner_text('main'))[-1])
+    test('출력물 버전 표기',lambda:(A('report'),'앱 V4.75' in g.inner_text('main'))[-1])
     def rt():
         t=J("JSON.stringify(snapshot())");before=J("JSON.stringify(state.cases.map(c=>[c.id,c.task,c.status,c.checks]))");g.click('#nav [data-view=cases]');A('erase-all')
         if J("state.cases.length")!=0 or J("localStorage.getItem(STORE)") is not None:return False
@@ -227,7 +227,7 @@ with sync_playwright() as p:
     test('민원 처리기간 5일→3일 (접수일 기준)',lambda:J("d=>processResult({procId:'closure',receipt:d+'T09:00'},'closure').days",D(0))==3 and J("d=>processResult({procId:'closure',receipt:d+'T09:00'},'closure').days",D(-6))==5)
     test('조문 옆 개정 표시를 누르면 개정 내역으로 이동',lambda:(g.locator('main .lawmark').first.click(),J("state.view")=='sources' and '개정 내역과 자동 반영' in T())[-1])
     if shots:g.screenshot(path=str(shots/'law_sources.png'),full_page=True)
-    test('확인했음: 알림 닫힘, 새로고침해도 유지',lambda:(g.click('#nav [data-view=home]'),g.click('main [data-action=law-seen]'),g.wait_for_timeout(100),g.reload(),g.wait_for_timeout(500),g.locator('.lawnews').count()==0 and g.locator('.navcount').count()==0)[-1])
+    test('확인했음: 시행된 개정만 닫히고, 시행 전 개정은 닫는 단추 없이 계속 보임',lambda:(g.click('#nav [data-view=home]'),g.click('main [data-action=law-seen]'),g.wait_for_timeout(100),g.reload(),g.wait_for_timeout(500),'법령 개정 알림 3건' in T() and g.locator('.lawnews li').count()==3 and g.locator('main [data-action=law-seen]').count()==0 and g.inner_text('.navcount')=='3')[-1])
     def later():
         law([{'key':'regular','from':D(-1),'v':300000}],[ch('E','제17조',D(-1),'auto',['regular'])]);J("lawFetched=0;updateLaw()");g.wait_for_timeout(500);return g.locator('.lawnews').count()==1 and J("val('regular')")==300000
     test('열어 둔 화면도 새 개정을 받아 알림',later)
@@ -251,7 +251,7 @@ with sync_playwright() as p:
     if shots:g.screenshot(path=str(shots/'law_phone.png'))
     c.close()
     # 설치(PWA)·QR·오프라인
-    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.74.html'):shutil.copy(root/f,srv/f)
+    for f in ('index.html','sw.js','app.webmanifest','위험물어봐_V4.75.html'):shutil.copy(root/f,srv/f)
     shutil.copytree(root/'icons',srv/'icons',dirs_exist_ok=True);law()
     base=web.rsplit('/',1)[0]+'/';AND='Mozilla/5.0 (Linux; Android 15; SM-S931N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
     def phone(ua,q='?install=1'):
@@ -371,7 +371,7 @@ with sync_playwright() as p:
     def homelogo():
         r=[]
         for vw,sels in ((390,['.top-logo','.crumb']),(1280,['.brand'])):
-            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.74.html').as_uri())
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.75.html').as_uri())
             for s in sels:x.evaluate("go('guide')");x.click(s);r.append(x.evaluate("state.view")=='home')
             x.evaluate("go('forms')");x.focus(sels[-1]);x.keyboard.press('Enter');r.append(x.evaluate("state.view")=='home');x.close()
         return all(r) or bool(print(r))
@@ -379,12 +379,12 @@ with sync_playwright() as p:
     def toastmid():
         r=[]
         for vw in (320,390,1280):
-            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.74.html').as_uri())
+            x=b.new_page(viewport={'width':vw,'height':800});x.goto((root/'위험물어봐_V4.75.html').as_uri())
             for s in ('뒤로가기를 한 번 더 누르면 종료됩니다.','복사하지 못했습니다. 문장을 길게 눌러 직접 복사하세요. 그래도 안 되면 다시 시도하세요.'):r.append(x.evaluate("s=>{toast(s);const q=$('#toast').getBoundingClientRect();return Math.abs(q.left-(innerWidth-q.right))<2&&q.left>=12}",s))
             x.close()
         return all(r) or bool(print(r))
     test('안내문: 화면 가운데',toastmid)
-    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.74.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.74.html').read_text())(dlw(g)))
+    test('PC용 파일 받기: 파일명·내용',lambda:(lambda d:d.suggested_filename.endswith('_V4.75.html') and Path(d.path()).read_text()==(root/'위험물어봐_V4.75.html').read_text())(dlw(g)))
     c.close()
     # PC에서 파일로 직접 열기
     good=json.loads((srv/'hazmat-law.json').read_text());good.update(app='9.1',values=[{'key':'prevent.3','from':D(30),'v':4000}],changes=[ch('E','제15조',D(30),'auto',['prevent.3'])])
@@ -593,15 +593,17 @@ with sync_playwright() as p:
         c9,q=page(390,800,has_touch=True);K=q.evaluate;top="document.querySelector('main').offsetTop";t0=K(top);q.wait_for_timeout(1500);r=[t0==K(top),'일 남음' in q.inner_text('#ordNews'),K("!document.querySelector('.desk-notice')")]
         q.click('.strip-go');q.wait_for_timeout(2300);y=K("Math.round(lawCompare.getBoundingClientRect().top)");r+=[K("state.view=='sources'&&!document.querySelector('#ordNews')"),50<y<110]
         d=q.locator('.cmp-art').nth(1);d.locator('summary').click();q.wait_for_timeout(300);n=lambda:d.locator('.cmp-nav span').inner_text();a=n();d.locator('.cmp-nav button').nth(1).click();q.wait_for_timeout(800);r+=[a.startswith('1 /'),n().startswith('2 /'),d.locator('.cmp-row.on').count()==1,K("document.documentElement.scrollWidth")<=390]
-        q.go_back();q.wait_for_timeout(900);r.append(q.locator('#ordNews').count()==1);q.click('.strip-x');q.wait_for_timeout(1200);r.append(q.locator('#ordNews').count()==0);q.reload();q.wait_for_timeout(500);r.append(q.locator('#ordNews').count()==0)
+        q.go_back();q.wait_for_timeout(900);r+=[q.locator('#ordNews').count()==1,q.locator('.strip-x').count()==0];K("setPref('ordNews','before')");q.reload();q.wait_for_timeout(500);r.append(q.locator('#ordNews').count()==1)
         c9.close();return all(r) or (print(r,y) or False)
-    test('개정 소식 한 줄: 버튼이 밀리지 않고, 대비표로 이동·넘기기·확인 후 숨김',strip)
+    test('개정 소식 한 줄: 버튼이 밀리지 않고, 대비표로 이동·넘기기·시행 전에는 닫는 단추 없이 계속 보임',strip)
     def strip2():
         r=[]
-        for day,want in (('2027-02-16T09:00:00+09:00',0),('2027-02-17T09:00:00+09:00',1),('2027-05-18T09:00:00+09:00',1),('2027-05-19T09:00:00+09:00',0)):
-            c9=b.new_context(viewport={'width':1200,'height':800},locale='ko-KR',timezone_id='Asia/Seoul');q=c9.new_page();q.clock.set_fixed_time(day);q.goto(url);q.evaluate("setPref('ordNews','before')");q.reload();q.wait_for_timeout(300);r.append(q.locator('#ordNews').count()==want);c9.close()
+        for day,want in (('2027-02-16T09:00:00+09:00',1),('2027-02-17T09:00:00+09:00',1),('2027-05-18T09:00:00+09:00',1),('2027-05-19T09:00:00+09:00',0)):
+            c9=b.new_context(viewport={'width':1200,'height':800},locale='ko-KR',timezone_id='Asia/Seoul');q=c9.new_page();q.clock.set_fixed_time(day);q.goto(url);q.evaluate("setPref('ordNews','before')");q.reload();q.wait_for_timeout(300);r.append(q.locator('#ordNews').count()==want and q.locator('.strip-x').count()==(want if day>='2027-02-17' else 0))
+            if day[:10]=='2027-02-17':q.click('.strip-x');q.wait_for_timeout(1300);q.reload();q.wait_for_timeout(300);r.append(q.locator('#ordNews').count()==0)
+            c9.close()
         return all(r) or (print(r) or False)
-    test('개정 소식: 확인해도 시행일부터 한 번 더, 시행 90일 뒤에는 없음',strip2)
+    test('개정 소식: 시행일부터는 닫을 수 있고 닫으면 다시 안 나옴, 시행 90일 뒤에는 없음',strip2)
     # 화면
     for lab,w,h in (('폰360',360,780),('태블릿768',768,1024),('PC1440',1440,900)):
         c,g=page(w,h,device_scale_factor=1.5 if w<800 else 1);J=g.evaluate

@@ -45,8 +45,9 @@ const KIND={auto:['자동 반영','good'],hold:['판정 보류','bad'],wording:[
 const MARK_DAYS=365;
 function lawMark(law,part){return changesOf(law,lawPart(part)).filter(x=>x.ef>=dayAdd(TODAY(),-MARK_DAYS)).map(x=>'<button type="button" class="lawmark '+x.kind+'" data-action="law-change" title="'+esc(changeSummary(x))+'">'+kday(x.ef)+' '+(x.ef>TODAY()?'시행 예정':'개정 시행')+'</button>').join('')}
 const seenChanges=()=>{const v=prefs().seen;return Array.isArray(v)?v:[]};
-const newChanges=()=>{const s=seenChanges();return LAW_DATA.changes.filter(x=>x.ef>=dayAdd(TODAY(),-MARK_DAYS)&&!s.includes(x.id+'|'+x.kind))};
-function markSeen(){setPref('seen',LAW_DATA.changes.map(x=>x.id+'|'+x.kind).slice(-1000))}
+// 시행 전 개정은 확인 여부와 관계없이 시행일까지 계속 알리고, 시행된 개정은 「확인했음」을 누르면 닫는다
+const newChanges=()=>{const s=seenChanges();return LAW_DATA.changes.filter(x=>x.ef>TODAY()||x.ef>=dayAdd(TODAY(),-MARK_DAYS)&&!s.includes(x.id+'|'+x.kind))};
+function markSeen(){setPref('seen',LAW_DATA.changes.filter(x=>x.ef<=TODAY()).map(x=>x.id+'|'+x.kind).slice(-1000))}
 function changeRow(x){const n=daysBetween(TODAY(),x.ef);return '<li><strong>'+esc(LAW[x.law].name+' '+x.part)+(x.title?' ('+esc(x.title)+')':'')+'</strong> <span class="lawday">'+kday(x.ef)+' '+(n>0?'시행 예정 · '+n+'일 남음':'시행')+'</span><br>'+badge(...KIND[x.kind])+' '+esc(changeSummary(x))+' '+directLink('원문',lawLink(x.law,x.part))+'</li>'}
 // 변경 일정: 앞으로 시행되거나 시행된 지 90일이 안 된 변경. 제목은 바뀌는 것(법령·조례)에 따라 정해진다.
 const SCHEDULE_DAYS=90,ORDINANCE_DAY='2027-02-17',isOrdinance=k=>k==='O'||k==='N';
@@ -64,7 +65,7 @@ const verNum=v=>String(v).split('.').reduce((a,x)=>a*1000+Number(x),0);
 function appNews(){return !location.protocol.startsWith('http')&&LAW_DATA.app&&verNum(LAW_DATA.app)>verNum(APP_VERSION)?'<section class="notice warn appnews"><strong>새 버전 V'+esc(LAW_DATA.app)+'이 있습니다</strong> (지금 V'+APP_VERSION+'). 새 파일을 받아 쓰세요. <a class="btn small" target="_blank" rel="noopener noreferrer" href="'+LAW_REMOTE.replace('hazmat-law.json','')+'">새 파일 받으러 가기 ↗</a></section>':''}
 function lawAlert(){
  const a=newChanges(),old=lawStale();
- return appNews()+(a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+button('확인했음','law-seen','small primary')+'</div></section>':'')+(old?note(old,'warn'):'');
+ return appNews()+(a.length?'<section class="notice lawnews" role="status"><h3>법령 개정 알림 '+a.length+'건</h3><ul>'+a.slice(0,5).map(changeRow).join('')+'</ul>'+(a.length>5?'<p>외 '+(a.length-5)+'건은 판단 근거에서 볼 수 있습니다.</p>':'')+'<div class="row">'+button('전체 개정 내역','law-change','small')+(a.some(x=>x.ef<=TODAY())?button('확인했음','law-seen','small primary'):'')+'</div></section>':'')+(old?note(old,'warn'):'');
 }
 const LAW_STALE=10;
 function lawStale(){const c=LAW_DATA.checkedAt;if(!c)return '법령 자동 점검 자료를 아직 받지 못했습니다. 앱 기준일('+kday(LAW_BASE.dates.E)+' 시행령) 이후 개정은 원문에서 확인하세요.';const n=daysBetween(c,TODAY());return n>LAW_STALE?'법령 자동 점검 자료가 '+n+'일 지났습니다('+kday(c)+'). 인터넷에 연결해 다시 열거나 원문을 확인하세요.':''}
