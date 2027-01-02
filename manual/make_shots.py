@@ -8,7 +8,7 @@ M="const m={mid:'34',d:'1000',q:'20000',confirm:true};"
 NEW=lambda t,f='':"newCase('"+t+"');"+M+"Object.assign(active(),{label:'연습용 옥내저장소',"+f+"});"
 # id: (화면 만들기, 맨 위에 올 요소, [번호를 붙일 요소…])
 S={
-'home':("go('home')",None,['#menu','.hero .primary','.desk-status .stat','.desk-actions h2']),
+'home':("go('home')",None,['#menu','.hero .primary','.desk-status [data-filter=open]','.desk-actions h2']),
 'tasks':("go('tasks')",'.card',['#taskSearch','[data-group="허가·검사"]','[data-id=install]']),
 'basic':(NEW('install',"procId:'installNormal',receipt:'2027-01-04T10:00'")+"state.step=0;render()",'#workbody .card',['[data-field=label]','[data-field=basis]','[data-field=procId]','[data-dt=d]']),
 'facility':(NEW('install',"facility:'2',materials:[m]")+"state.step=1;render()",'#workbody .card',['[data-mat=mid]','[data-mat=q]','[data-action=pack-add]','.ratio-display .bigvalue']),

@@ -113,7 +113,7 @@ body[data-theme^=d] .desk>section{min-width:0}
 body[data-theme^=d] .desk .hero{padding:clamp(20px,2.3vw,36px);gap:8px;min-height:266px}
 body[data-theme^=d] .desk .hero h1{font-size:clamp(27px,2.9vw,43px);word-break:keep-all}
 body[data-theme^=d] .desk .hero .motion-art{width:46%;height:clamp(180px,20vw,280px);margin:-7px -10px -7px 0;max-width:400px}
-body[data-theme^=d] .desk-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body[data-theme^=d] .desk-status{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
 body[data-theme^=d] .desk-status .stat{min-height:102px;padding:15px;text-align:left;position:relative}
 body[data-theme^=d] .desk-status .stat strong{font-size:clamp(28px,3vw,43px)}
 body[data-theme^=d] .desk-actions,body[data-theme^=d] .desk-records{padding:17px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
@@ -144,7 +144,7 @@ body[data-theme^=d] .top{background:var(--bg);border-color:var(--line)}
 @media(max-width:1059px){
  body[data-theme^=d] .desk{grid-template-columns:1fr;grid-template-areas:"hero" "status" "actions" "records"}
  body[data-theme^=d] .desk .hero{min-height:235px}
- body[data-theme^=d] .desk-status{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-theme^=d] .desk-status{grid-template-columns:repeat(3,minmax(0,1fr))}
  body[data-theme^=d] #nav{gap:4px;flex-wrap:wrap}
  body[data-theme^=d] #nav button{font-size:12px;padding:8px 9px}
 }
@@ -596,3 +596,8 @@ footer,.sidefoot,.brand small{font-size:12px!important}.checktitle .tag{font-siz
 /* 설치할 소화설비: 이름은 강조색, 내용은 점 목록으로 구분 */
 #guideBody .fg-kit{margin:12px 0 0}#guideBody .fg-kit>div{display:block;padding:0;border:0}#guideBody .fg-kit>div+div{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#guideBody .fg-kit dt{margin:0;padding:0;color:var(--exempt);font-size:16px;font-weight:700;line-height:1.5;word-break:keep-all}.fg-kit dt small{margin-left:8px;color:var(--muted);font-size:14px;font-weight:400}#guideBody .fg-kit dd{margin:6px 0 0;padding:0;font-weight:400}
 #guideBody .fc-more .fc-rows dt{color:var(--exempt)}.needs dl>div>dt{color:var(--exempt)}
+/* 홈 상단 박스: 윗줄은 사용설명서, 아랫줄은 검토 현황 3칸. 네 칸의 높이는 같다 */
+body[data-theme^=d] .desk-status .stat-man{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}.stat-man::before{display:none}
+body[data-theme^=d] .desk .desk-status .stat-man .ticon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--blue);font-size:21px}.stat-man b{font-size:18px;color:inherit}
+body[data-theme^=d] .desk .stat-man .stat-arrow{position:static;margin-left:auto}
+@media(max-width:600px){body[data-theme^=d] .desk-status .stat{min-height:96px;padding:13px 12px}body[data-theme^=d] .desk .stat .stat-arrow{right:12px}.desk-status .stat:not(.stat-man)::before{left:12px}}

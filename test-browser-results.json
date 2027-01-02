@@ -1,14 +1,18 @@
 {
   "method": "Playwright Chromium 실제 클릭·입력",
-  "passed": 209,
-  "total": 209,
+  "passed": 210,
+  "total": 210,
   "results": [
     {
       "name": "홈: 새 검토 시작 버튼",
       "pass": true
     },
     {
-      "name": "홈: 현황 숫자 4개와 업무 검토 버튼",
+      "name": "홈: 사용설명서와 현황 3칸, 높이 같음, 판단 지원에는 설명서 없음",
+      "pass": true
+    },
+    {
+      "name": "홈: 현황 3칸 누르면 골라 보기",
       "pass": true
     },
     {
